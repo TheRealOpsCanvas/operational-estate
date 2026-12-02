@@ -654,6 +654,15 @@ declared: a `Service` of type `LoadBalancer` declares a load balancer, a `Persis
 volume, an `Ingress` an application load balancer, a Karpenter `NodePool` a fleet, a Crossplane
 managed resource anything.
 
+**A declaration that creates several resources declares each.** Where one block creates several
+resources, as Terraform's `count` and `for_each` do, each is a Declared Resource, keyed by its
+instance address, such as `google_secret_manager_secret.workload["checkout"]` or
+`google_storage_bucket.archive[0]`, not the block's address. The same holds for a module call with
+`count` or `for_each`. An instance key is read like any value computed from variables, with every
+file it is computed from cited; a block whose keys no cited file sets declares nothing yet, and
+waits until they are read or confirmed. A `count` that is zero in an applied configuration declares
+nothing in it.
+
 **A declaration may be a module call, and one root may be applied more than once.** A resource
 declared through a module, such as a cluster created by a call to a registry module, is declared by
 that call: its address is the module call's address in the root, and each resource inside the
@@ -964,6 +973,15 @@ database two identities across the moment its declaration is found.
 
 **A Declared Resource is keyed by its declaration, not its provider id.** For most resources the
 provider id exists only after apply, so two readings could never agree on it.
+
+**A Declared Resource is an instance, not the block that creates it.** A block with `count` or
+`for_each` creates distinct resources, and the questions practitioners ask are about one of them:
+which workload reads this secret, what fails if this subnet goes. Keyed by the block, every
+instance would be one Declared Resource, so a relation could not name the one a workload uses, and
+removing one instance would read as no change. The instance address is also the address the tool
+itself records for each resource. Rejected: the block address, for the reasons above; and the
+block address where `count` only switches a resource on or off, which gives one declaration two key
+forms depending on how its count is written.
 
 **An applied configuration is what is selected, not every file loaded.** The applied configuration
 is in a key to tell two applications of one root apart. A file the tool loads on every application,
