@@ -676,10 +676,11 @@ selected for one application of the root, together: its workspace where one othe
 is selected, every var file and every variable value passed to it (Terraform's `-var-file` and
 `-var`) in the order passed, its stack, or its overlay. It is part of the key whenever something is
 selected, whether the root is applied once or many times, so a key does not change when a second
-configuration is added. A file the tool loads on every application without being selected, such as
-Terraform's `terraform.tfvars` or a `*.auto.tfvars` file, is not part of it; a root applied with
-nothing selected has none. A name computed from variables is read with every file it is computed
-from cited.
+configuration is added. A variable value is part of it only as a cited file sets it; one read from a
+secret, or that no cited file sets, is left out, and no key carries a secret value. A file the tool
+loads on every application without being selected, such as Terraform's `terraform.tfvars` or a
+`*.auto.tfvars` file, is not part of it; a root applied with nothing selected has none. A name
+computed from variables is read with every file it is computed from cited.
 
 **Identity and Cloud Account are keyed by their provider identifier**, because it is fixed before
 anything is applied: an account id is issued when the account exists, and a role ARN is derivable
@@ -782,7 +783,7 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
 - A Pipeline that `deploys` an Environment or Instance is in one of the Repositories it is
   `deployedFrom`.
 - `ownedBy` targets only a Team.
-- A `readsSecretsFrom` carries no secret value.
+- A `readsSecretsFrom` carries no secret value, and no key carries one.
 - A Deployed Resource has at most one `declaredAs` with no `prov:invalidatedAtTime`.
 - Only an Identity is `declaredBy` a Repository, and it is `declaredBy` at most one.
 - No individual `prov:Person` appears in an estate graph.
