@@ -673,12 +673,13 @@ separate resource for each, so the applied configuration is part of the key of e
 Resource and Core Infrastructure it declares: one module call applied with `prod.tfvars` and with
 `dev.tfvars` is two clusters, and two Core Infrastructures. The applied configuration is everything
 selected for one application of the root, together: its workspace where one other than the default
-is selected, every var file passed to it in the order passed, its stack, or its overlay. It is part
-of the key whenever something is selected, whether the root is applied once or many times, so a key
-does not change when a second configuration is added. A file the tool loads on every application
-without being selected, such as Terraform's `terraform.tfvars` or a `*.auto.tfvars` file, is not
-part of it; a root applied with nothing selected has none. A name computed from variables is read
-with every file it is computed from cited.
+is selected, every var file and every variable value passed to it (Terraform's `-var-file` and
+`-var`) in the order passed, its stack, or its overlay. It is part of the key whenever something is
+selected, whether the root is applied once or many times, so a key does not change when a second
+configuration is added. A file the tool loads on every application without being selected, such as
+Terraform's `terraform.tfvars` or a `*.auto.tfvars` file, is not part of it; a root applied with
+nothing selected has none. A name computed from variables is read with every file it is computed
+from cited.
 
 **Identity and Cloud Account are keyed by their provider identifier**, because it is fixed before
 anything is applied: an account id is issued when the account exists, and a role ARN is derivable
