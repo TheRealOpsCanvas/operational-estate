@@ -657,12 +657,11 @@ managed resource anything.
 
 **A declaration that creates several resources declares each.** Where one block creates several
 resources, as Terraform's `count` and `for_each` do, each is a Declared Resource, keyed by its
-instance address, such as `google_secret_manager_secret.workload["checkout"]` or
-`google_storage_bucket.archive[0]`, not the block's address. The same holds for a module call with
-`count` or `for_each`. An instance key is read like any value computed from variables, with every
-file it is computed from cited; a block whose keys no cited file sets declares nothing yet, and
-waits until they are read or confirmed. A `count` that is zero in an applied configuration declares
-nothing in it.
+instance address, such as `secret.workload["checkout"]` or `bucket.archive[0]`, not the block's
+address. The same holds for a module call with `count` or `for_each`. An instance key is read like
+any value computed from variables, with every file it is computed from cited; a block whose keys no
+cited file sets declares nothing yet, and waits until they are read or confirmed. A `count` that is
+zero in an applied configuration declares nothing in it.
 
 **A declaration may be a module call, and one root may be applied more than once.** A resource
 declared through a module, such as a cluster created by a call to a registry module, is declared by
