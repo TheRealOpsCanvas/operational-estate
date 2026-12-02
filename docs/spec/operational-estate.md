@@ -661,8 +661,12 @@ module, which the repository does not contain, is a Deployed Resource `declaredA
 applied once per environment, with a var file, a workspace, a stack, or an overlay, declares a
 separate resource for each, so the applied configuration is part of the key of every Declared
 Resource and Core Infrastructure it declares: one module call applied with `prod.tfvars` and with
-`dev.tfvars` is two clusters, and two Core Infrastructures. A name computed from variables is read
-with every file it is computed from cited.
+`dev.tfvars` is two clusters, and two Core Infrastructures. The applied configuration names what is
+selected for one application of the root: a var file passed to it, a workspace, a stack, or an
+overlay. A file the tool loads on every application without being selected, such as Terraform's
+`terraform.tfvars` or a `*.auto.tfvars` file, is not an applied configuration; a root applied once,
+with nothing selected, has none. A name computed from variables is read with every file it is
+computed from cited.
 
 **Identity and Cloud Account are keyed by their provider identifier**, because it is fixed before
 anything is applied: an account id is issued when the account exists, and a role ARN is derivable
@@ -960,6 +964,14 @@ database two identities across the moment its declaration is found.
 
 **A Declared Resource is keyed by its declaration, not its provider id.** For most resources the
 provider id exists only after apply, so two readings could never agree on it.
+
+**An applied configuration is what is selected, not every file loaded.** The applied configuration
+is in a key to tell two applications of one root apart. A file the tool loads on every application,
+such as `terraform.tfvars`, is in all of them, so it tells none apart, and putting it in the key
+would give a root applied once a key part no reading needs to agree on. Values such a file sets are
+still read, and the file is cited, wherever a name or other value is computed from it. Rejected:
+naming every file loaded, which makes the key depend on the tool's loading rules rather than on how
+the root is applied.
 
 **Environments belong to an Application, not the organization.** Organization-level environments
 would remove the hierarchy practitioners work in, and what several Applications' environments share
