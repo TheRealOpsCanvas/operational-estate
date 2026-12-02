@@ -121,7 +121,7 @@ estate:CoreInfrastructure
     skos:altLabel "landing zone"@en ;
     skos:definition "Infrastructure declared outside the declarations of any single Environment, Application, or Service: a platform team's repository, stack, or module. It is an owner: Declared Resources and Identities are provisioned for it, and the Service Instances of the software it installs are in it. The test is where the declaration lives, not how many Environments use it today."@en ;
     skos:scopeNote "Not a place and not the cluster provisioned for it, which is a Declared Resource. Not an Application."@en ;
-    estate:keyRule "The Repository, the stack, module, or root that declares it, and the configuration it is applied with where one root is applied more than once."@en ;
+    estate:keyRule "The Repository, the stack, module, or root that declares it, and its applied configuration: everything selected for one application of the root, where anything is."@en ;
     estate:maturity "draft" .
 
 estate:DeclaredResource
@@ -130,7 +130,7 @@ estate:DeclaredResource
     rdfs:label "Declared Resource"@en ;
     skos:definition "A thing in a cloud or cluster as a declaration states it: a database, a bucket, a load balancer, a cluster, a function, a registry repository, a secret. It has exactly one owner. What a provider reports was made of it is a Deployed Resource declaredAs it."@en ;
     skos:scopeNote "Not a confirmation that the thing exists or is running: whether it does is a query to the provider. Not what a provider reports was made of it, which is a Deployed Resource. Not an Identity and not a Cloud Account."@en ;
-    estate:keyRule "The Repository that declares it, a source kind, the declared address, and the configuration its root is applied with where one root is applied more than once."@en ;
+    estate:keyRule "The Repository that declares it, a source kind, the declared address (an instance address for each resource a repeated declaration creates), and its root's applied configuration: everything selected for one application of the root, where anything is."@en ;
     estate:maturity "draft" .
 
 estate:DeployedResource
@@ -378,7 +378,7 @@ estate:declaredAs
 estate:deployedAs
     a owl:ObjectProperty ;
     rdfs:label "deployed as"@en ;
-    skos:definition "A Deployed Resource a Declared Resource's declaration produced: one for a plain declaration, every resource inside the module for a module call, one per element for a repeated one."@en ;
+    skos:definition "A Deployed Resource a Declared Resource's declaration produced: one for a plain declaration, or for one element of a repeated declaration, and every resource inside the module for a module call."@en ;
     estate:maturity "draft" .
 
 estate:within

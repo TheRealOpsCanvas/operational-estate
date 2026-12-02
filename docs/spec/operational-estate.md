@@ -165,8 +165,9 @@ A thing in a cloud or cluster as it is reported to exist, by a provisioning tool
 it made or by the provider itself, as of when it was reported. It is `declaredAs` the Declared
 Resource whose declaration produced it, and one declaration may be deployed as many: a module call
 as every resource inside the module, such as the subnets, route tables, and NAT gateways of a
-network module, and a repeated declaration as one per element. It is not a confirmation that the
-thing is running now, which is a query to the provider.
+network module. A repeated declaration is not one of these: each element it creates is a Declared
+Resource of its own (see *Identity and keys*). It is not a confirmation that the thing is running
+now, which is a query to the provider.
 
 It owns nothing and has no owner of its own: it takes its Declared Resource's. One `declaredAs`
 nothing is a gap, something deployed that no declaration the estate has read accounts for, because
@@ -670,12 +671,14 @@ module, which the repository does not contain, is a Deployed Resource `declaredA
 applied once per environment, with a var file, a workspace, a stack, or an overlay, declares a
 separate resource for each, so the applied configuration is part of the key of every Declared
 Resource and Core Infrastructure it declares: one module call applied with `prod.tfvars` and with
-`dev.tfvars` is two clusters, and two Core Infrastructures. The applied configuration names what is
-selected for one application of the root: a var file passed to it, a workspace, a stack, or an
-overlay. A file the tool loads on every application without being selected, such as Terraform's
-`terraform.tfvars` or a `*.auto.tfvars` file, is not an applied configuration; a root applied once,
-with nothing selected, has none. A name computed from variables is read with every file it is
-computed from cited.
+`dev.tfvars` is two clusters, and two Core Infrastructures. The applied configuration is everything
+selected for one application of the root, together: its workspace where one other than the default
+is selected, every var file passed to it in the order passed, its stack, or its overlay. It is part
+of the key whenever something is selected, whether the root is applied once or many times, so a key
+does not change when a second configuration is added. A file the tool loads on every application
+without being selected, such as Terraform's `terraform.tfvars` or a `*.auto.tfvars` file, is not
+part of it; a root applied with nothing selected has none. A name computed from variables is read
+with every file it is computed from cited.
 
 **Identity and Cloud Account are keyed by their provider identifier**, because it is fixed before
 anything is applied: an account id is issued when the account exists, and a role ARN is derivable
@@ -986,10 +989,11 @@ forms depending on how its count is written.
 **An applied configuration is what is selected, not every file loaded.** The applied configuration
 is in a key to tell two applications of one root apart. A file the tool loads on every application,
 such as `terraform.tfvars`, is in all of them, so it tells none apart, and putting it in the key
-would give a root applied once a key part no reading needs to agree on. Values such a file sets are
-still read, and the file is cited, wherever a name or other value is computed from it. Rejected:
-naming every file loaded, which makes the key depend on the tool's loading rules rather than on how
-the root is applied.
+would give a root applied once a key part no reading needs to agree on. What is selected is in the
+key even for a root applied once, so that adding a second configuration later does not change the
+first's key. Values such a file sets are still read, and the file is cited, wherever a name or other
+value is computed from it. Rejected: naming every file loaded, which makes the key depend on the
+tool's loading rules rather than on how the root is applied.
 
 **Environments belong to an Application, not the organization.** Organization-level environments
 would remove the hierarchy practitioners work in, and what several Applications' environments share
