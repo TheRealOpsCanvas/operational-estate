@@ -165,8 +165,9 @@ A thing in a cloud or cluster as it is reported to exist, by a provisioning tool
 it made or by the provider itself, as of when it was reported. It is `declaredAs` the Declared
 Resource whose declaration produced it, and one declaration may be deployed as many: a module call
 as every resource inside the module, such as the subnets, route tables, and NAT gateways of a
-network module, and a repeated declaration as one per element. It is not a confirmation that the
-thing is running now, which is a query to the provider.
+network module. A repeated declaration is not one of these: each element it creates is a Declared
+Resource of its own (see *Identity and keys*). It is not a confirmation that the thing is running
+now, which is a query to the provider.
 
 It owns nothing and has no owner of its own: it takes its Declared Resource's. One `declaredAs`
 nothing is a gap, something deployed that no declaration the estate has read accounts for, because
@@ -654,6 +655,14 @@ declared: a `Service` of type `LoadBalancer` declares a load balancer, a `Persis
 volume, an `Ingress` an application load balancer, a Karpenter `NodePool` a fleet, a Crossplane
 managed resource anything.
 
+**A declaration that creates several resources declares each.** Where one block creates several
+resources, as Terraform's `count` and `for_each` do, each is a Declared Resource, keyed by its
+instance address, such as `secret.workload["checkout"]` or `bucket.archive[0]`, not the block's
+address. The same holds for a module call with `count` or `for_each`. An instance key is read like
+any value computed from variables, with every file it is computed from cited; a block whose keys no
+cited file sets declares nothing yet, and waits until they are read or confirmed. A `count` that is
+zero in an applied configuration declares nothing in it.
+
 **A declaration may be a module call, and one root may be applied more than once.** A resource
 declared through a module, such as a cluster created by a call to a registry module, is declared by
 that call: its address is the module call's address in the root, and each resource inside the
@@ -661,8 +670,16 @@ module, which the repository does not contain, is a Deployed Resource `declaredA
 applied once per environment, with a var file, a workspace, a stack, or an overlay, declares a
 separate resource for each, so the applied configuration is part of the key of every Declared
 Resource and Core Infrastructure it declares: one module call applied with `prod.tfvars` and with
-`dev.tfvars` is two clusters, and two Core Infrastructures. A name computed from variables is read
-with every file it is computed from cited.
+`dev.tfvars` is two clusters, and two Core Infrastructures. The applied configuration is everything
+selected for one application of the root, together: its workspace where one other than the default
+is selected, every var file and every variable value passed to it (Terraform's `-var-file` and
+`-var`) in the order passed, its stack, or its overlay. It is part of the key whenever something is
+selected, whether the root is applied once or many times, so a key does not change when a second
+configuration is added. A variable value is part of it only as a cited file sets it; one read from a
+secret, or that no cited file sets, is left out, and no key carries a secret value. A file the tool
+loads on every application without being selected, such as Terraform's `terraform.tfvars` or a
+`*.auto.tfvars` file, is not part of it; a root applied with nothing selected has none. A name
+computed from variables is read with every file it is computed from cited.
 
 **Identity and Cloud Account are keyed by their provider identifier**, because it is fixed before
 anything is applied: an account id is issued when the account exists, and a role ARN is derivable
@@ -765,7 +782,7 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
 - A Pipeline that `deploys` an Environment or Instance is in one of the Repositories it is
   `deployedFrom`.
 - `ownedBy` targets only a Team.
-- A `readsSecretsFrom` carries no secret value.
+- A `readsSecretsFrom` carries no secret value, and no key carries one.
 - A Deployed Resource has at most one `declaredAs` with no `prov:invalidatedAtTime`.
 - Only an Identity is `declaredBy` a Repository, and it is `declaredBy` at most one.
 - No individual `prov:Person` appears in an estate graph.
@@ -960,6 +977,24 @@ database two identities across the moment its declaration is found.
 
 **A Declared Resource is keyed by its declaration, not its provider id.** For most resources the
 provider id exists only after apply, so two readings could never agree on it.
+
+**A Declared Resource is an instance, not the block that creates it.** A block with `count` or
+`for_each` creates distinct resources, and the questions practitioners ask are about one of them:
+which workload reads this secret, what fails if this subnet goes. Keyed by the block, every
+instance would be one Declared Resource, so a relation could not name the one a workload uses, and
+removing one instance would read as no change. The instance address is also the address the tool
+itself records for each resource. Rejected: the block address, for the reasons above; and the
+block address where `count` only switches a resource on or off, which gives one declaration two key
+forms depending on how its count is written.
+
+**An applied configuration is what is selected, not every file loaded.** The applied configuration
+is in a key to tell two applications of one root apart. A file the tool loads on every application,
+such as `terraform.tfvars`, is in all of them, so it tells none apart, and putting it in the key
+would give a root applied once a key part no reading needs to agree on. What is selected is in the
+key even for a root applied once, so that adding a second configuration later does not change the
+first's key. Values such a file sets are still read, and the file is cited, wherever a name or other
+value is computed from it. Rejected: naming every file loaded, which makes the key depend on the
+tool's loading rules rather than on how the root is applied.
 
 **Environments belong to an Application, not the organization.** Organization-level environments
 would remove the hierarchy practitioners work in, and what several Applications' environments share
