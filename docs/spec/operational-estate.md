@@ -205,18 +205,31 @@ Member accounts are `within` the payer or organization they bill to.
 
 A version-controlled store of files. Where things are declared; neither software nor runtime.
 
-`monorepo` records whether it contains multiple software projects or deployable units. `hasIaC`
-records whether it contains infrastructure as code, independently of its software organization.
-`hasPipelines` records whether it contains Pipelines, independently of both. Each is an optional,
-single boolean value on Repository, confirmed and attributed like other facts. An absent value is
-unknown, not `false`; incomplete discovery supplies no default. Any of them may be `false`, as for
-one software project with no infrastructure as code and no CI/CD definitions. None is part of the
-key. They are data properties from Repository to boolean values, with no aliases or inverse.
+Three booleans record what it holds, each independently of the others:
 
-These are repository-wide facts, not interpretations of one cited file. `monorepo` says nothing
-about whether software is monolithic or independently deployed. Repository `implements`
-Application or Service (inverse `implementedIn`) identifies recorded software. Missing edges
-mean software is not recorded, not that none exists; their count does not establish `monorepo`.
+- `hasCode`: software, source code written to run and do work, such as a service, a library, a
+  script, or tooling.
+- `hasIaC`: infrastructure as code, declarations of what should exist and how it is configured,
+  which a tool reads to make the estate match them, such as a Terraform root, a chart or an overlay
+  that configures what a cluster runs, or a Kubernetes manifest.
+- `hasPipelines`: Pipelines, CI/CD definition files.
+
+The line between software and infrastructure as code is whether a file is run to do work or read
+to make the estate match it. A program that runs only to produce declarations, such as a Pulumi or
+CDK program, is infrastructure as code; a script that runs to change the estate is software.
+
+Each is an optional, single boolean value on Repository, confirmed and attributed like other facts.
+An absent value is unknown, not `false`; incomplete discovery supplies no default. Any of them may
+be `false`, as for a Repository holding only infrastructure as code. None is part of the key. They
+are data properties from Repository to boolean values, with no aliases or inverse.
+
+These are repository-wide facts, not interpretations of one cited file. Repository `implements`
+Application or Service (inverse `implementedIn`) identifies recorded software; how much software a
+Repository holds, and how it is organized, is read from those edges, not from a boolean. Missing
+edges mean software is not recorded, not that none exists, so their absence does not establish
+`hasCode` `false`. A Repository with `hasCode` `false` is confirmed to hold no software, and one
+that nonetheless implements something is a warning; one with `hasCode` `true` and nothing
+`implementedIn` it holds software that is not recorded.
 In the same way, the Pipelines recorded as `declaredIn` a Repository do not establish
 `hasPipelines`, and a Repository with none recorded may hold definition files no scan read. A
 repository of shared CI/CD definitions that other Repositories' Pipelines `triggers` is one with
@@ -796,8 +809,10 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
 - What a `restoresFrom` ends at holds a copy: it is the target of a `copiedTo`, directly or through
   `declaredAs`. One that is not is a warning, because the copy it restores is not recorded.
 - Only an Environment carries `environmentTier`, at most one, from its listed values.
-- Only a Repository carries `monorepo`, `hasIaC`, or `hasPipelines`, at most one boolean value of
-  each.
+- Only a Repository carries `hasCode`, `hasIaC`, or `hasPipelines`, at most one boolean value
+  of each.
+- A Repository with `hasCode` `false` implements nothing; one that does is a warning, because the
+  confirmation and the recorded software disagree.
 - Only Application, Service, Environment, Service Instance, or Team carries `alternateName`.
   Alternate names are strings; on Application, Service, Environment, and Service Instance they
   are nonblank.
@@ -1135,11 +1150,16 @@ anything itself.
 
 An exclusive monolith, monorepo, service, or none classification mixes software architecture with
 repository organization. Multiple projects can include monolithic software and independent
-Services. Independent boolean properties express repository organization, infrastructure content,
-and CI/CD content;
-`implements` supplies software relationships without a second classification that can disagree with
-them. A structured property named `contains` would also collide with infrastructure containment.
-The draft `repositoryRole` property is replaced rather than retained as a competing classification.
-`hasPipelines` is a third boolean rather than a value of a classification for the same reason: a
-repository can hold software, infrastructure as code, and CI/CD definitions in any combination,
-and one holding only shared CI/CD definitions had no role to take.
+Services. Independent boolean properties express what a repository holds: software,
+infrastructure as code, and CI/CD definitions, in any combination; `implements` supplies software
+relationships without a second classification that can disagree with them. A structured property
+named `contains` would also collide with infrastructure containment. The draft `repositoryRole`
+property is replaced rather than retained as a competing classification, and one holding only
+shared CI/CD definitions had no role to take. `hasCode` is a boolean beside the edges because
+missing edges mean software not recorded, so only a confirmed value tells a Repository holding no
+software from one whose software nobody recorded.
+
+The draft `monorepo` boolean, whether a Repository holds multiple software projects or deployable
+units, is removed. It answered nothing the `implements` edges and `hasCode` do not: how many
+Applications and Services a Repository implements is read from the edges, and "software project"
+had no definition a reader could check a value against.

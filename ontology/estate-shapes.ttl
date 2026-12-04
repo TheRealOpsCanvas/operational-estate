@@ -155,11 +155,11 @@ shape:IdentityDeclarationShape
 
 shape:RepositoryPropertiesShape
     a sh:NodeShape ;
-    rdfs:comment "Only a Repository carries monorepo, hasIaC, or hasPipelines, at most one boolean value of each."@en ;
-    sh:targetSubjectsOf estate:monorepo, estate:hasIaC, estate:hasPipelines ;
+    rdfs:comment "Only a Repository carries hasCode, hasIaC, or hasPipelines, at most one boolean value of each."@en ;
+    sh:targetSubjectsOf estate:hasCode, estate:hasIaC, estate:hasPipelines ;
     sh:class estate:Repository ;
     sh:property [
-        sh:path estate:monorepo ;
+        sh:path estate:hasCode ;
         sh:maxCount 1 ;
         sh:datatype xsd:boolean ;
     ] , [
@@ -170,6 +170,22 @@ shape:RepositoryPropertiesShape
         sh:path estate:hasPipelines ;
         sh:maxCount 1 ;
         sh:datatype xsd:boolean ;
+    ] .
+
+shape:RepositorySoftwareShape
+    a sh:NodeShape ;
+    rdfs:comment "A Repository confirmed to hold no software implements nothing. One that implements an Application or Service is a warning, because the confirmation and the recorded software disagree."@en ;
+    sh:targetSubjectsOf estate:hasCode ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Is confirmed to hold no software but implements an Application or Service." ;
+        sh:prefixes <https://w3id.org/operational-estate/shapes> ;
+        sh:select """
+            SELECT $this WHERE {
+                $this estate:hasCode false ;
+                    estate:implements ?software .
+            }""" ;
     ] .
 
 shape:AlternateNameShape

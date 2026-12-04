@@ -167,7 +167,7 @@ estate:Repository
     rdfs:subClassOf estate:Entity ;
     rdfs:label "Repository"@en ;
     skos:altLabel "repo"@en ;
-    skos:definition "A version-controlled store of files. Where things are declared; monorepo records whether it holds multiple software projects or deployable units, hasIaC whether it holds infrastructure as code, and hasPipelines whether it holds Pipelines."@en ;
+    skos:definition "A version-controlled store of files. Where things are declared; hasCode records whether it holds software, hasIaC whether it holds infrastructure as code, and hasPipelines whether it holds Pipelines, each independently of the others."@en ;
     skos:scopeNote "Neither software nor runtime."@en ;
     estate:keyRule "Its canonical remote."@en ;
     estate:maturity "draft" .
@@ -832,13 +832,13 @@ estate:upstreamPackage
     skos:definition "The chart or image an upstream Service is deployed from, such as apache/superset."@en ;
     estate:maturity "draft" .
 
-estate:monorepo
+estate:hasCode
     a owl:DatatypeProperty, owl:FunctionalProperty ;
-    rdfs:label "monorepo"@en ;
+    rdfs:label "has code"@en ;
     rdfs:domain estate:Repository ;
     rdfs:range xsd:boolean ;
-    skos:definition "Whether a Repository contains multiple software projects or deployable units, where confirmed."@en ;
-    skos:scopeNote "Repository organization, not software architecture or a count of recorded implements edges. Absent means unknown, not false. Not part of its key; no aliases or inverse."@en ;
+    skos:definition "Whether a Repository contains software, where confirmed: source code written to run and do work, such as a service, a library, a script, or tooling."@en ;
+    skos:scopeNote "Not inferred from the Applications and Services recorded as implementedIn it, or from their absence: missing edges mean software not recorded, not absent. Infrastructure as code and CI/CD definitions are not software; a script that runs to change the estate is. Absent means unknown, not false. Not part of its key; no aliases or inverse."@en ;
     estate:maturity "draft" .
 
 estate:hasIaC
@@ -846,8 +846,8 @@ estate:hasIaC
     rdfs:label "has infrastructure as code"@en ;
     rdfs:domain estate:Repository ;
     rdfs:range xsd:boolean ;
-    skos:definition "Whether a Repository contains infrastructure as code, where confirmed, independently of its software organization."@en ;
-    skos:scopeNote "Not a software classification and not inferred from missing relationships. Absent means unknown, not false. Not part of its key; no aliases or inverse."@en ;
+    skos:definition "Whether a Repository contains infrastructure as code, where confirmed: declarations of what should exist and how it is configured, which a tool reads to make the estate match them."@en ;
+    skos:scopeNote "Includes a chart or an overlay that configures what a cluster runs, and a program that runs only to produce such declarations. Not a software classification and not inferred from missing relationships. Absent means unknown, not false. Not part of its key; no aliases or inverse."@en ;
     estate:maturity "draft" .
 
 estate:hasPipelines
@@ -855,7 +855,7 @@ estate:hasPipelines
     rdfs:label "has pipelines"@en ;
     rdfs:domain estate:Repository ;
     rdfs:range xsd:boolean ;
-    skos:definition "Whether a Repository contains Pipelines, CI/CD definition files, where confirmed, independently of its software organization and its infrastructure as code."@en ;
+    skos:definition "Whether a Repository contains Pipelines, CI/CD definition files, where confirmed, independently of its software and its infrastructure as code."@en ;
     skos:scopeNote "Not inferred from the Pipelines recorded as declaredIn it, or from their absence: a definition file not read is not recorded, not absent. Absent means unknown, not false. Not part of its key; no aliases or inverse."@en ;
     estate:maturity "draft" .
 
