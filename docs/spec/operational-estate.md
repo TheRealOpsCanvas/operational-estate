@@ -229,7 +229,8 @@ Repository holds, and how it is organized, is read from those edges, not from a 
 edges mean software is not recorded, not that none exists, so their absence does not establish
 `hasCode` `false`. A Repository with `hasCode` `false` is confirmed to hold no software, and one
 that nonetheless implements something is a warning; one with `hasCode` `true` and nothing
-`implementedIn` it holds software that is not recorded.
+`implementedIn` it holds software no Application or Service records, such as a library or tooling,
+or software nobody has recorded yet.
 In the same way, the Pipelines recorded as `declaredIn` a Repository do not establish
 `hasPipelines`, and a Repository with none recorded may hold definition files no scan read. A
 repository of shared CI/CD definitions that other Repositories' Pipelines `triggers` is one with
