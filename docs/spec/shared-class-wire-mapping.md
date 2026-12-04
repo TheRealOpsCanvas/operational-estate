@@ -21,11 +21,13 @@ and key, even when an installation uses different local identifiers or serializa
 
 ## Repository properties and compatibility
 
-`estate:monorepo`, `estate:hasIaC`, and `estate:hasPipelines` are independent boolean properties.
+`estate:hasCode`, `estate:monorepo`, `estate:hasIaC`, and `estate:hasPipelines` are independent
+boolean properties.
 The ontology permits any of them to be absent when unknown, and permits every combination of
 confirmed boolean values. In particular, `monorepo` and `hasIaC` both `false` can mean a single
 software project without infrastructure as code. Recorded software
-is expressed through `implements` / `implementedIn`; missing edges do not prove absence.
+is expressed through `implements` / `implementedIn`; missing edges do not prove absence, and only
+`hasCode` `false` does.
 
 The removed draft `repositoryRole` and the proposed nested `contains.software` enum are not this
 mapping. No general lossless conversion exists: an application role does not tell how many projects

@@ -155,10 +155,14 @@ shape:IdentityDeclarationShape
 
 shape:RepositoryPropertiesShape
     a sh:NodeShape ;
-    rdfs:comment "Only a Repository carries monorepo, hasIaC, or hasPipelines, at most one boolean value of each."@en ;
-    sh:targetSubjectsOf estate:monorepo, estate:hasIaC, estate:hasPipelines ;
+    rdfs:comment "Only a Repository carries hasCode, monorepo, hasIaC, or hasPipelines, at most one boolean value of each."@en ;
+    sh:targetSubjectsOf estate:hasCode, estate:monorepo, estate:hasIaC, estate:hasPipelines ;
     sh:class estate:Repository ;
     sh:property [
+        sh:path estate:hasCode ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:boolean ;
+    ] , [
         sh:path estate:monorepo ;
         sh:maxCount 1 ;
         sh:datatype xsd:boolean ;

@@ -205,18 +205,24 @@ Member accounts are `within` the payer or organization they bill to.
 
 A version-controlled store of files. Where things are declared; neither software nor runtime.
 
-`monorepo` records whether it contains multiple software projects or deployable units. `hasIaC`
-records whether it contains infrastructure as code, independently of its software organization.
-`hasPipelines` records whether it contains Pipelines, independently of both. Each is an optional,
-single boolean value on Repository, confirmed and attributed like other facts. An absent value is
-unknown, not `false`; incomplete discovery supplies no default. Any of them may be `false`, as for
-one software project with no infrastructure as code and no CI/CD definitions. None is part of the
-key. They are data properties from Repository to boolean values, with no aliases or inverse.
+`hasCode` records whether it contains software source code. `monorepo` records whether it
+contains multiple software projects or deployable units. `hasIaC` records whether it contains
+infrastructure as code, independently of its software organization. `hasPipelines` records whether
+it contains Pipelines, independently of both. Infrastructure as code and CI/CD definitions are not
+software source code, so `hasCode` is independent of `hasIaC` and `hasPipelines`. Each is an
+optional, single boolean value on Repository, confirmed and attributed like other facts. An absent
+value is unknown, not `false`; incomplete discovery supplies no default. Any of them may be
+`false`, as for one software project with no infrastructure as code and no CI/CD definitions. None
+is part of the key. They are data properties from Repository to boolean values, with no aliases or
+inverse.
 
 These are repository-wide facts, not interpretations of one cited file. `monorepo` says nothing
 about whether software is monolithic or independently deployed. Repository `implements`
 Application or Service (inverse `implementedIn`) identifies recorded software. Missing edges
-mean software is not recorded, not that none exists; their count does not establish `monorepo`.
+mean software is not recorded, not that none exists; their count does not establish `monorepo`,
+and their absence does not establish `hasCode` `false`. A Repository with `hasCode` `false` is
+confirmed to hold no software; one with `hasCode` `true` and nothing `implementedIn` it holds
+software that is not recorded.
 In the same way, the Pipelines recorded as `declaredIn` a Repository do not establish
 `hasPipelines`, and a Repository with none recorded may hold definition files no scan read. A
 repository of shared CI/CD definitions that other Repositories' Pipelines `triggers` is one with
@@ -796,8 +802,8 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
 - What a `restoresFrom` ends at holds a copy: it is the target of a `copiedTo`, directly or through
   `declaredAs`. One that is not is a warning, because the copy it restores is not recorded.
 - Only an Environment carries `environmentTier`, at most one, from its listed values.
-- Only a Repository carries `monorepo`, `hasIaC`, or `hasPipelines`, at most one boolean value of
-  each.
+- Only a Repository carries `hasCode`, `monorepo`, `hasIaC`, or `hasPipelines`, at most one
+  boolean value of each.
 - Only Application, Service, Environment, Service Instance, or Team carries `alternateName`.
   Alternate names are strings; on Application, Service, Environment, and Service Instance they
   are nonblank.
@@ -1142,4 +1148,7 @@ them. A structured property named `contains` would also collide with infrastruct
 The draft `repositoryRole` property is replaced rather than retained as a competing classification.
 `hasPipelines` is a third boolean rather than a value of a classification for the same reason: a
 repository can hold software, infrastructure as code, and CI/CD definitions in any combination,
-and one holding only shared CI/CD definitions had no role to take.
+and one holding only shared CI/CD definitions had no role to take. `hasCode` is a fourth boolean
+for a related reason: `implements` records software, but missing edges mean software not recorded,
+so only a confirmed value tells a Repository holding no software from one whose software nobody
+recorded.

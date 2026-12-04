@@ -119,6 +119,21 @@ Terms: Repository, `monorepo`, `hasIaC`, `implements`.
   recorded relationships is not a substitute for that confirmation, and no single pointed file
   necessarily inventories all projects and infrastructure declarations.
 
+### Which repositories hold software, and which hold none?
+
+Terms: Repository, `hasCode`, `hasIaC`, `hasPipelines`, `implements`.
+
+- **Estate returns.** Confirmed `hasCode` values with their attribution, and the Applications and
+  Services each Repository implements. Missing values are listed as unknown. A Repository confirmed
+  to hold software with nothing recorded as `implementedIn` it is reported as holding software that
+  is not recorded, never as holding none.
+- **Last mile.** None.
+- **Same for everyone.** Each value is confirmed once against the repository's contents. Missing
+  `implements` edges mean software not recorded, so the recorded relationships are not a substitute
+  for the confirmation, and a Repository confirmed to hold no software, such as one holding only
+  infrastructure as code or shared CI/CD definitions, is told apart from one whose software nobody
+  recorded.
+
 ### Which repositories hold CI/CD definitions, and which hold none?
 
 Terms: Repository, `hasPipelines`, `hasIaC`, Pipeline, `declaredIn`, `implements`.
