@@ -115,8 +115,8 @@ Terms: Repository, `hasCode`, `hasIaC`, `hasPipelines`, `implements`.
 - **Estate returns.** Confirmed `hasCode` and `hasIaC` values with their attribution, and the
   Applications and Services each Repository implements, from which a reader counts how many it
   holds. Missing values are listed as unknown. A Repository confirmed
-  to hold software with nothing recorded as `implementedIn` it is reported as holding software that
-  is not recorded, never as holding none.
+  to hold software with nothing recorded as `implementedIn` it, such as a library, is reported as
+  holding software that implements nothing recorded, never as holding none.
 - **Last mile.** None.
 - **Same for everyone.** Each value is confirmed once against the repository's contents. Missing
   `implements` edges mean software not recorded, so the recorded relationships are not a substitute
