@@ -108,23 +108,13 @@ Terms: Environment, `environmentTier`, `inScope`, `provisionedFor`, `runsOn`.
   Environment called `live` and one called `prod` answer the same way for every reader. One with no
   confirmed tier is reported as unconfirmed, never as not production.
 
-### Which repositories contain several software projects, and which contain infrastructure as code?
-
-Terms: Repository, `monorepo`, `hasIaC`, `implements`.
-
-- **Estate returns.** Confirmed repository-wide boolean values with their attribution, and the
-  Applications and Services each Repository implements. Missing values are listed as unknown.
-- **Last mile.** None. The question does not ask for architecture or infer completeness from edges.
-- **Same for everyone.** Each value is confirmed once against the repository's contents. Counting
-  recorded relationships is not a substitute for that confirmation, and no single pointed file
-  necessarily inventories all projects and infrastructure declarations.
-
-### Which repositories hold software, and which hold none?
+### Which repositories hold software, and which hold infrastructure as code?
 
 Terms: Repository, `hasCode`, `hasIaC`, `hasPipelines`, `implements`.
 
-- **Estate returns.** Confirmed `hasCode` values with their attribution, and the Applications and
-  Services each Repository implements. Missing values are listed as unknown. A Repository confirmed
+- **Estate returns.** Confirmed `hasCode` and `hasIaC` values with their attribution, and the
+  Applications and Services each Repository implements, from which a reader counts how many it
+  holds. Missing values are listed as unknown. A Repository confirmed
   to hold software with nothing recorded as `implementedIn` it is reported as holding software that
   is not recorded, never as holding none.
 - **Last mile.** None.
