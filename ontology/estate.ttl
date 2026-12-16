@@ -880,7 +880,7 @@ estate:sourceKind
     rdfs:label "source kind"@en ;
     rdfs:domain estate:DeclaredResource ;
     rdfs:range [ a rdfs:Datatype ; owl:oneOf ( "terraform" "cloudformation" "cdk" "pulumi" "kubernetes" "compose" ) ] ;
-    skos:definition "The address grammar of a Declared Resource's declaration: \"terraform\", a resource address in its root module; \"cloudformation\", a stack and logical id; \"cdk\", a construct path; \"pulumi\", a URN; \"kubernetes\", a manifest path and object; or \"compose\", a Compose file and a service, network, or volume in it."@en ;
+    skos:definition "The address grammar of a Declared Resource's declaration: \"terraform\", a resource address in its root module; \"cloudformation\", a stack and logical id; \"cdk\", a construct path; \"pulumi\", a URN; \"kubernetes\", a manifest path and object; or \"compose\", a Compose file and a service, network, volume, config, or secret in it."@en ;
     estate:maturity "draft" .
 
 estate:declaredAddress
