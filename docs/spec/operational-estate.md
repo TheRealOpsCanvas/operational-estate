@@ -662,12 +662,24 @@ or account name would put "cluster" in identifiers read by people who think "pro
 | Team | its name |
 
 **A Declared Resource is keyed by where it is declared.** The source kind names the address grammar,
-as one of `terraform`, `cloudformation`, `cdk`, `pulumi`, or `kubernetes`: a Terraform resource
-address in its root module, a CloudFormation stack and logical id, a CDK construct path, a Pulumi
-URN, or a Kubernetes manifest path and object. The last is how controller-created resources are
+as one of `terraform`, `cloudformation`, `cdk`, `pulumi`, `kubernetes`, or `compose`: a Terraform
+resource address in its root module, a CloudFormation stack and logical id, a CDK construct path, a
+Pulumi URN, a Kubernetes manifest path and object, or a Compose file and a service, network,
+volume, config, or secret in it. A Kubernetes manifest is how controller-created resources are
 declared: a `Service` of type `LoadBalancer` declares a load balancer, a `PersistentVolumeClaim` a
 volume, an `Ingress` an application load balancer, a Karpenter `NodePool` a fleet, a Crossplane
 managed resource anything.
+
+**A Compose file is applied by how it is started.** A Compose file does not state the project its
+services run in: that is chosen where it is started. The applied configuration is everything
+selected there, together: the files merged, the project name, the profiles enabled, and the
+environment files and variable values passed, each as a cited file sets it. It is read from the
+step that starts the file, which may be in another Repository than the file. Where no step selects
+anything, it is the file alone, with the override file beside it and what they include. A service
+in a profile that the step neither enables nor names declares nothing in that configuration.
+Services with the same applied configuration are in one project, and two of them on a common
+network reach each other by service name; a service that names no network and sets no network mode
+is on the project's default one. A service is the resource its Service Instance is `providedAs`.
 
 **A declaration that creates several resources declares each.** Where one block creates several
 resources, as Terraform's `count` and `for_each` do, each is a Declared Resource, keyed by its
