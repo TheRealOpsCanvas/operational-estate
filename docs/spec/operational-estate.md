@@ -676,10 +676,10 @@ selected there, together: the files merged, the project name, the profiles enabl
 environment files and variable values passed, each as a cited file sets it. It is read from the
 step that starts the file, which may be in another Repository than the file. Where no step selects
 anything, it is the file alone, with the override file beside it and what they include. A service
-in a profile that is not enabled declares nothing in that configuration. Services with the same
-applied configuration are in one project, and two of them on a common network reach each other by
-service name; a service that names no network and sets no network mode is on the project's default
-one. A service is the resource its Service Instance is `providedAs`.
+in a profile that the step neither enables nor names declares nothing in that configuration.
+Services with the same applied configuration are in one project, and two of them on a common
+network reach each other by service name; a service that names no network and sets no network mode
+is on the project's default one. A service is the resource its Service Instance is `providedAs`.
 
 **A declaration that creates several resources declares each.** Where one block creates several
 resources, as Terraform's `count` and `for_each` do, each is a Declared Resource, keyed by its
