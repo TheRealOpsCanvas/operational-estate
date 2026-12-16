@@ -674,8 +674,9 @@ anything.
 services run in: the files merged and the project name are chosen where it is started. That choice
 is the applied configuration, read from the step that starts it, which may be in another Repository
 than the file. Where no step chooses, it is the file alone, with the override file beside it and
-what they include. Services with the same applied configuration share a network and reach each
-other by service name. A service is the resource its Service Instance is `providedAs`.
+what they include. Services with the same applied configuration are in one project, and two of
+them on a common network reach each other by service name; a service that names no network is on
+the project's default one. A service is the resource its Service Instance is `providedAs`.
 
 **A declaration that creates several resources declares each.** Where one block creates several
 resources, as Terraform's `count` and `for_each` do, each is a Declared Resource, keyed by its
