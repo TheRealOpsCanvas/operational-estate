@@ -375,15 +375,18 @@ Terms: Deployed Resource, `declaredAs`, `connectsTo`, `runsOn`; route reads (too
 
 ### How do I reach prod's state, or prod's cluster, from this workstation?
 
-Terms: Cloud Account, Identity, `within`, `accessedAs`, `usedIn`; a local credential
-(outside the estate).
+Terms: Cloud Account, Identity, `within`, `accessedAs`, `usedIn`, Workstation Identity, `assumes`.
 
 - **Estate returns.** The Cloud Account holding the state bucket, or the cluster; the Identities
-  `within` it; and, on each `accessedAs` prod's repositories declare, the credential name and the
-  Cloud Account it is `usedIn`.
-- **Last mile.** Use the local profile or kube context that maps to one of those Identities.
-- **Same for everyone.** Every workstation maps its own credentials to the same Identities; the
-  estate never holds a credential or a person.
+  `within` it; on each `accessedAs` prod's repositories declare, the credential name and the
+  Cloud Account it is `usedIn`; and each Workstation Identity on this workstation that `assumes`
+  one of those Identities.
+- **Last mile.** None where a Workstation Identity assumes one. Otherwise, use the local profile or
+  kube context whose name is the credential name on the Access.
+- **Same for everyone.** The Identities, accounts, and credential names are the same for every
+  reader. Which Workstation Identities assume them differs by workstation and is held only there:
+  no graph exchanged between installations carries a credential, and the estate never holds a
+  person.
 
 ### Which account does each of prod's credentials sign in to, and what can it do there?
 
@@ -401,10 +404,11 @@ and the provider's reads (tool).
 
 ### If this repository is compromised, what can it reach?
 
-Terms: Pipeline; Identity, `trusts`, `within`; policy reads (tool).
+Terms: Pipeline; Identity, Declared Resource, `trusts`, `declaredBy`, `within`; policy reads (tool).
 
-- **Estate returns.** The repository's Pipelines, every Identity that `trusts` them or trusts one
-  that does, and the Cloud Account or cluster each is `within`, each cited to its trust policy.
+- **Estate returns.** The repository's Pipelines, every declared role or Identity that `trusts` them
+  or trusts one that does, each Identity `declaredBy` one of those roles, and the Cloud Account or
+  cluster each is `within`, each cited to its trust policy.
 - **Last mile.** Read each role's cited policy for what it permits.
 - **Same for everyone.** The set of roles is a walk over declared trust, never a search across
   the repositories that declare roles.
@@ -423,15 +427,27 @@ Terms: Pipeline, Identity, `runsAs`, `within`, Cloud Account; policy reads (tool
 
 ### Where is this identity declared, and what applies its declaration?
 
-Terms: Identity, `declaredBy`, `provisionedFor`, Pipeline, `deploys`.
+Terms: Identity, `declaredBy`, Declared Resource, `declaredIn`, `provisionedFor`, Pipeline,
+`deploys`.
 
-- **Estate returns.** The Repository the Identity is `declaredBy`, with the line that declares it,
-  pinned to a commit; the owner it is `provisionedFor`; and the Pipeline and job that `deploys`
-  that owner. For an Identity no repository declares, no Repository, and the answer says so.
+- **Estate returns.** The Declared Resource the Identity is `declaredBy`, with the line that
+  declares it, pinned to a commit; the Repository that resource is `declaredIn`; the owner it is
+  `provisionedFor`; and the Pipeline and job that `deploys` that owner. For an Identity with no
+  `declaredBy`, no declaration, and the answer says so.
 - **Last mile.** None for where. One read of the cited declaration for how it is configured.
-- **Same for everyone.** The Repository is read from the declaration, never inferred from the
-  owner: an Identity provisioned for an Environment would otherwise lead to every Repository the
-  Environment is `deployedFrom`, and two readers would pick different ones.
+- **Same for everyone.** The declaration is joined by the provider's identifier, never by a
+  matching name, and the Repository and the owner are the Declared Resource's own.
+
+### Which declared roles does nothing act as?
+
+Terms: Declared Resource, Identity, `declaredBy`, `runsAs`, `accessedAs`.
+
+- **Estate returns.** Every Declared Resource whose declared address is a role's or a service
+  account's and that no Identity is `declaredBy`, each with its declaring line and its owner.
+- **Last mile.** One query to the provider for whether the principal was used, by the identifier
+  the declaration gives.
+- **Same for everyone.** A declared role is held whether or not anything names it, so the list
+  does not depend on which workloads and pipelines were read.
 
 ## Network placement
 
