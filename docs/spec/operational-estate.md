@@ -662,12 +662,20 @@ or account name would put "cluster" in identifiers read by people who think "pro
 | Team | its name |
 
 **A Declared Resource is keyed by where it is declared.** The source kind names the address grammar,
-as one of `terraform`, `cloudformation`, `cdk`, `pulumi`, or `kubernetes`: a Terraform resource
-address in its root module, a CloudFormation stack and logical id, a CDK construct path, a Pulumi
-URN, or a Kubernetes manifest path and object. The last is how controller-created resources are
-declared: a `Service` of type `LoadBalancer` declares a load balancer, a `PersistentVolumeClaim` a
-volume, an `Ingress` an application load balancer, a Karpenter `NodePool` a fleet, a Crossplane
-managed resource anything.
+as one of `terraform`, `cloudformation`, `cdk`, `pulumi`, `kubernetes`, or `compose`: a Terraform
+resource address in its root module, a CloudFormation stack and logical id, a CDK construct path, a
+Pulumi URN, a Kubernetes manifest path and object, or a Compose file and a service, network, or
+volume in it. A Kubernetes manifest is how controller-created resources are declared: a `Service`
+of type `LoadBalancer` declares a load balancer, a `PersistentVolumeClaim` a volume, an `Ingress`
+an application load balancer, a Karpenter `NodePool` a fleet, a Crossplane managed resource
+anything.
+
+**A Compose file is applied by how it is started.** A Compose file does not state the project its
+services run in: the files merged and the project name are chosen where it is started. That choice
+is the applied configuration, read from the step that starts it, which may be in another Repository
+than the file. Where no step chooses, it is the file alone, with the override file beside it and
+what they include. Services with the same applied configuration share a network and reach each
+other by service name. A service is the resource its Service Instance is `providedAs`.
 
 **A declaration that creates several resources declares each.** Where one block creates several
 resources, as Terraform's `count` and `for_each` do, each is a Declared Resource, keyed by its
