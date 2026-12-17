@@ -159,7 +159,7 @@ estate:WorkstationIdentity
     skos:definition "A credential held on one workstation that a local process uses to act as an Identity: a named profile, a cluster context, a cached sign-in. It is local to that workstation and is in no graph exchanged between installations."@en ;
     skos:scopeNote "Not the principal it leads to, which is an Identity. Not a person, and it names none. Not the credential name a repository's scripts pass, which is a value on an Access. Never a secret value."@en ;
     skos:altLabel "profile"@en, "local credential"@en ;
-    estate:keyRule "The workstation's installation and the credential's local name. It is never merged with an entity from another graph."@en ;
+    estate:keyRule "The workstation's installation, the kind of credential, and its local name within that kind, so that a profile and a cluster context of one name are two. It is never merged with an entity from another graph."@en ;
     estate:maturity "draft" .
 
 estate:CloudAccount
@@ -328,12 +328,12 @@ estate:hasProvisioned
     estate:maturity "draft" .
 
 estate:resolvedFrom
-    a owl:ObjectProperty, owl:FunctionalProperty ;
+    a owl:ObjectProperty ;
     rdfs:label "resolved from"@en ;
     rdfs:domain estate:Identity ;
     rdfs:range estate:DeclaredResource ;
     owl:inverseOf estate:resolvesTo ;
-    skos:definition "The Declared Resource whose declaration creates an Identity, where the estate has read one and it gives the Identity's provider identifier. An Identity has at most one."@en ;
+    skos:definition "The Declared Resource whose declaration creates an Identity, where the estate has read one and it gives the Identity's provider identifier. An Identity has at most one that has not been invalidated."@en ;
     skos:scopeNote "Not part of the Identity's key, which is its provider's identifier, and not declaredIn, which is containment in a key. Not declaredAs, whose subject is a Deployed Resource. Not who uses or assumes the Identity: that is runsAs, accessedAs, trusts and assumes."@en ;
     estate:maturity "draft" .
 
@@ -455,8 +455,8 @@ estate:assumes
     rdfs:domain estate:WorkstationIdentity ;
     rdfs:range estate:Identity ;
     owl:inverseOf estate:assumedBy ;
-    skos:definition "The Identity a Workstation Identity lets a local process act as."@en ;
-    skos:scopeNote "Not runsAs, whose subject is a workload or a pipeline. Not accessedAs, which is read from a repository and says which Identity an Environment is reached through. In no graph exchanged between installations."@en ;
+    skos:definition "The Identity a Workstation Identity lets a local process act as, established where the credential's own configuration gives that Identity's provider identifier."@en ;
+    skos:scopeNote "Not runsAs, whose subject is a workload or a pipeline. Not accessedAs, which is read from a repository and says which Identity an Environment is reached through. Not established by a name matching an Access's credential name, which the same name on another workstation may not mean. In no graph exchanged between installations."@en ;
     estate:maturity "draft" .
 
 estate:assumedBy
@@ -1037,7 +1037,7 @@ estate:credentialName
     rdfs:label "credential name"@en ;
     rdfs:domain estate:Access ;
     rdfs:range xsd:string ;
-    skos:definition "The profile name a repository's scripts pass for an Access: the team's agreed name for a credential, by which a Workstation Identity held under that name is matched to the Identity."@en ;
+    skos:definition "The profile name a repository's scripts pass for an Access: the team's agreed name for a credential. A Workstation Identity held under that name is a candidate for the Identity, never by the name alone an assumes."@en ;
     estate:maturity "draft" .
 
 estate:usedIn

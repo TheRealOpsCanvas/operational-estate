@@ -140,12 +140,11 @@ shape:EnvironmentTierShape
 
 shape:IdentityDeclarationShape
     a sh:NodeShape ;
-    rdfs:comment "Only an Identity is resolvedFrom, its target is a Declared Resource, and it is resolvedFrom at most one."@en ;
+    rdfs:comment "Only an Identity is resolvedFrom, and its target is a Declared Resource. That it has at most one not invalidated is checked with the facts' provenance, as for declaredAs."@en ;
     sh:targetSubjectsOf estate:resolvedFrom ;
     sh:class estate:Identity ;
     sh:property [
         sh:path estate:resolvedFrom ;
-        sh:maxCount 1 ;
         sh:class estate:DeclaredResource ;
     ] .
 

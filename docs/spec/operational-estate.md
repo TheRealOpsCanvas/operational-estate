@@ -361,17 +361,18 @@ declaration installs it.
 ### Identity declarations
 
 `resolvedFrom` runs from an Identity to the Declared Resource whose declaration creates it, where
-the estate has read one. An Identity has at most one, and many have none. The join is by the
-provider's identifier: a declaration is an Identity's when the identifier it gives, read with every
-file it is computed from cited, is the Identity's key. A declaration whose identifier still names a
-variable no cited file sets draws no `resolvedFrom` until the value is read, and its Declared
-Resource is in the graph meanwhile. A declaration alone establishes no Identity: what establishes
-one is something that acts as it, an Environment reached through it, or a report of it, such as a
-provisioning tool's record, which gives the identifier and the declaration together. It is not
-`declaredIn`: an Identity is keyed by its provider's identifier, so no Repository is part of its
-key, and an Identity whose declaration moves to another Repository is the same Identity,
-`resolvedFrom` another Declared Resource. The Repository that declares it and the owner it belongs
-to are the Declared Resource's own, its `declaredIn` and its `provisionedFor`.
+the estate has read one. An Identity has at most one at a time, and many have none. The join is by
+the provider's identifier: a declaration is an Identity's when the identifier it gives, read with
+every file it is computed from cited, is the Identity's key. A declaration whose identifier still
+names a variable no cited file sets draws no `resolvedFrom` until the value is read, and its
+Declared Resource is in the graph meanwhile. A declaration alone establishes no Identity: what
+establishes one is something that acts as it, an Environment reached through it, or a report of it,
+such as a provisioning tool's record, which gives the identifier and the declaration together. It is
+not `declaredIn`: an Identity is keyed by its provider's identifier, so no Repository is part of its
+key, and an Identity whose declaration moves to another Repository is the same Identity, its earlier
+`resolvedFrom` invalidated and never rewritten, `resolvedFrom` another Declared Resource. The
+Repository that declares it and the owner it belongs to are the Declared Resource's own, its
+`declaredIn` and its `provisionedFor`.
 
 ### Declaration and deployment
 
@@ -444,11 +445,11 @@ part of, `ownedBy` says whose it is.
 role people assume, or the profile name the repository's scripts pass. It is not the Identity a
 pipeline acts as, even where that pipeline deploys the Environment: a role only a pipeline can
 assume, or a profile a job writes for itself, is no credential a workstation holds, and it is a
-`runsAs`. It is not where the Environment runs, and it is not derivable, because it is read from
-the repository's own configuration. An Environment spanning accounts has one per credential. A
-role people assume is an Identity; a profile name a repository's scripts pass is not an estate thing
-but the team's agreed name for a credential, carried on the relation so that a Workstation Identity
-held under that name can be matched to the Identity.
+`runsAs`. It is not where the Environment runs, and it is not derivable, because it is read from the
+repository's own configuration. An Environment spanning accounts has one per credential. A role
+people assume is an Identity; a profile name a repository's scripts pass is not an estate thing but
+the team's agreed name for a credential, carried on the relation so that a Workstation Identity held
+under that name is a candidate for the Identity.
 
 An Access carries the Cloud Account its credential is `usedIn`, where a repository states it: the
 account a profile's checked-in configuration names, or the one a runbook signs operators in to. It
@@ -479,9 +480,12 @@ otherwise be a search across every repository that declares roles. Chained assum
 walk. The walk ends at roles and the accounts they are within: what a role permits is a read of its
 cited policy, never an effective permission.
 
-`assumes` runs from a Workstation Identity to the Identity it lets a local process act as. It is not
-`runsAs`, whose subject is a workload or a pipeline, and not `accessedAs`, which is read from a
-repository and says which Identity an Environment is reached through. Only a source the estate
+`assumes` runs from a Workstation Identity to the Identity it lets a local process act as. It is
+established where the credential's own configuration gives that Identity's provider identifier, such
+as the role a profile names. A name that matches an Access's credential name is a candidate and
+never the relation, because one name may lead to different principals on different workstations. It
+is not `runsAs`, whose subject is a workload or a pipeline, and not `accessedAs`, which is read from
+a repository and says which Identity an Environment is reached through. Only a source the estate
 shares establishes an Identity, so a Workstation Identity whose Identity is not in the estate waits,
 as an Access waits for its Identity.
 
@@ -707,7 +711,7 @@ or account name would put "cluster" in identifiers read by people who think "pro
 | Declared Resource | the Repository that declares it, a source kind, the declared address, and its root's applied configuration |
 | Deployed Resource | its provider and the provider's id for it |
 | Identity | its provider and the provider's identifier for it |
-| Workstation Identity | the workstation's installation and the credential's local name |
+| Workstation Identity | the workstation's installation, the kind of credential, and its local name within that kind |
 | Cloud Account | its provider and the provider's id |
 | External System | its kind and its address, where it is reached at one; otherwise its provider, kind, and name |
 | Team | its name |
@@ -861,8 +865,8 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
 - `ownedBy` targets only a Team.
 - A `readsSecretsFrom` carries no secret value, and no key carries one.
 - A Deployed Resource has at most one `declaredAs` with no `prov:invalidatedAtTime`.
-- Only an Identity is `resolvedFrom`, its target is a Declared Resource, and it is `resolvedFrom` at
-  most one.
+- Only an Identity is `resolvedFrom`, its target is a Declared Resource, and it has at most one
+  `resolvedFrom` with no `prov:invalidatedAtTime`.
 - A Workstation Identity, and an `assumes`, is in no graph exchanged between installations.
 - No individual `prov:Person` appears in an estate graph.
 - Only a Declared or Deployed Resource carries `networkRole`, `region`, `zone`, or `accountZone`,
