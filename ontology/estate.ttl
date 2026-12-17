@@ -1037,7 +1037,7 @@ estate:credentialName
     rdfs:label "credential name"@en ;
     rdfs:domain estate:Access ;
     rdfs:range xsd:string ;
-    skos:definition "The profile name a repository's scripts pass for an Access: the team's agreed name for a credential, matched to local credentials by whoever holds them."@en ;
+    skos:definition "The profile name a repository's scripts pass for an Access: the team's agreed name for a credential, by which a Workstation Identity held under that name is matched to the Identity."@en ;
     estate:maturity "draft" .
 
 estate:usedIn

@@ -485,6 +485,28 @@ repository and says which Identity an Environment is reached through. Only a sou
 shares establishes an Identity, so a Workstation Identity whose Identity is not in the estate waits,
 as an Access waits for its Identity.
 
+The two chain. From an Environment, `accessedAs` leads to the Identity it is reached through, and
+`assumedBy`, the inverse of `assumes`, leads from that Identity to the credential this workstation
+holds for it; `declaredBy` leads from the same Identity to the declaration that creates it. Here the
+`platform` repository declares the role `shop-prod-admin`, `shop`'s scripts pass the profile name
+`prod-admin` to operate prod, and one workstation holds a profile for the role:
+
+```turtle
+:shop-prod estate:accessedAs :role-shop-prod-admin
+    ~ :shop-prod.accessedAs.role-shop-prod-admin.shop-prod-account
+    {| estate:credentialName "prod-admin" ; estate:usedIn :shop-prod-account |} .
+:role-shop-prod-admin estate:within :identity-host ;
+    estate:declaredBy :platform.role.shop_prod_admin .
+:platform.role.shop_prod_admin estate:declaredIn :platform ;
+    estate:provisionedFor :platform-core .
+:workstation.prod-admin estate:assumes :role-shop-prod-admin .
+```
+
+Every line but the last is read from a repository and is the same for every reader. The last is held
+only on the workstation that holds the credential, so "which of my credentials reaches prod" is
+answered there and nowhere else, and "where is that role declared, and who owns it" is answered the
+same for everyone.
+
 ### Reach
 
 `connectsTo` is what an Instance reaches, read from the connection strings, hostnames, environment
