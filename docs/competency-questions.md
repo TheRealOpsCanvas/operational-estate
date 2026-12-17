@@ -382,8 +382,9 @@ Terms: Cloud Account, Identity, `within`, `accessedAs`, `usedIn`, Workstation Id
   Cloud Account it is `usedIn`; and each Workstation Identity on this workstation that `assumes`
   one of those Identities.
 - **Last mile.** None where a Workstation Identity assumes one. Otherwise, the local profile or
-  kube context named as the Access's credential name is a candidate, confirmed by one read of its
-  own configuration against the Identity's identifier.
+  kube context named as the Access's credential name is a candidate: one read of its own
+  configuration confirms it where that gives the Identity's identifier, and it stays a candidate
+  where it does not, as where the configuration hands authentication to a command.
 - **Same for everyone.** The Identities, accounts, and credential names are the same for every
   reader. Which Workstation Identities assume them differs by workstation and is held only there:
   no graph exchanged between installations carries a credential, and the estate never holds a

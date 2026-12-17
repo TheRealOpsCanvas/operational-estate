@@ -471,14 +471,19 @@ deploys.
 `trusts` runs from a principal to the Pipeline, Repository, Identity, or resource its trust policy
 allows to assume it, read from the declaration; the resource is a federation provider, a Declared
 Resource or, where a module creates it, a Deployed Resource, such as a cluster's OIDC provider that
-workloads assume roles through. Its subject is the Declared Resource whose declaration holds the
-policy, so that a declared role nothing acts as yet still states what it trusts, or the Identity
-where no declaration has been read; a walk from an Identity follows `resolvedFrom` to reach it. A
-question that starts from a role needs no relation, because the policy is in the file the
-declaration cites; a question that starts from a repository, what it can reach if compromised, would
-otherwise be a search across every repository that declares roles. Chained assumption is a multi-hop
-walk. The walk ends at roles and the accounts they are within: what a role permits is a read of its
-cited policy, never an effective permission.
+workloads assume roles through. Its subject is the Declared Resource that declares the principal the
+policy governs, so that a declared role nothing acts as yet still states what it trusts. That holds
+wherever the policy is written: a policy declared apart from its principal, as a separate binding,
+is cited as the evidence, and is not the subject. The subject is the Identity instead where the
+principal's declaration has not been read, or where one Declared Resource stands for several
+principals, as a call to a module the repository does not contain may: each principal's trust is
+then stated on its own Identity, and waits for it, so that no two principals share one subject. A
+walk from an Identity follows `resolvedFrom` to reach trust stated on its declaration. A question
+that starts from a role needs no relation, because the policy is in the file the declaration cites;
+a question that starts from a repository, what it can reach if compromised, would otherwise be a
+search across every repository that declares roles. Chained assumption is a multi-hop walk. The walk
+ends at roles and the accounts they are within: what a role permits is a read of its cited policy,
+never an effective permission.
 
 `assumes` runs from a Workstation Identity to the Identity it lets a local process act as. It is
 established where the credential's own configuration gives that Identity's provider identifier, such
