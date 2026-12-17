@@ -129,7 +129,7 @@ estate:DeclaredResource
     rdfs:subClassOf estate:Runtime ;
     rdfs:label "Declared Resource"@en ;
     skos:definition "A thing in a cloud or cluster as a declaration states it: a database, a bucket, a load balancer, a cluster, a function, a registry repository, a secret, a role or a service account. It has exactly one owner. What a provider reports was made of it is a Deployed Resource declaredAs it."@en ;
-    skos:scopeNote "Not a confirmation that the thing exists or is running: whether it does is a query to the provider. Not what a provider reports was made of it, which is a Deployed Resource. Not an Identity and not a Cloud Account: a role or service account a repository declares is a Declared Resource, and the principal something acts as is an Identity declaredBy it."@en ;
+    skos:scopeNote "Not a confirmation that the thing exists or is running: whether it does is a query to the provider. Not what a provider reports was made of it, which is a Deployed Resource. Not an Identity and not a Cloud Account: a role or service account a repository declares is a Declared Resource, and the principal something acts as is an Identity resolvedFrom it."@en ;
     estate:keyRule "The Repository that declares it, a source kind, the declared address (an instance address for each resource a repeated declaration creates), and its root's applied configuration: everything selected for one application of the root, where anything is."@en ;
     estate:maturity "draft" .
 
@@ -148,7 +148,7 @@ estate:Identity
     rdfs:subClassOf estate:Entity ;
     rdfs:label "Identity"@en ;
     skos:definition "Something that acts: the role a deploy job assumes, the role a workload runs as, a service principal, a managed identity, a permission set people assume, a Kubernetes user. It is established by what acts as it, is reached through it, or reports it, never by a declaration alone. It may have no declaration and no owner in the estate, which is normal rather than a gap."@en ;
-    skos:scopeNote "Not a Declared or Deployed Resource: the role or service account a repository declares is a Declared Resource, which the Identity is declaredBy. Not a credential held on a workstation, which is a Workstation Identity. Never a human principal: a user account named after a person stays out of the estate."@en ;
+    skos:scopeNote "Not a Declared or Deployed Resource: the role or service account a repository declares is a Declared Resource, which the Identity is resolvedFrom. Not a credential held on a workstation, which is a Workstation Identity. Never a human principal: a user account named after a person stays out of the estate."@en ;
     estate:keyRule "Its provider and the provider's identifier for it. A value that still names a variable, a secret, or a command whose value no cited file sets is not an identifier."@en ;
     estate:maturity "draft" .
 
@@ -327,19 +327,19 @@ estate:hasProvisioned
     skos:definition "A Declared Resource whose declaration an owner holds."@en ;
     estate:maturity "draft" .
 
-estate:declaredBy
+estate:resolvedFrom
     a owl:ObjectProperty, owl:FunctionalProperty ;
-    rdfs:label "declared by"@en ;
+    rdfs:label "resolved from"@en ;
     rdfs:domain estate:Identity ;
     rdfs:range estate:DeclaredResource ;
-    owl:inverseOf estate:declaresIdentity ;
+    owl:inverseOf estate:resolvesTo ;
     skos:definition "The Declared Resource whose declaration creates an Identity, where the estate has read one and it gives the Identity's provider identifier. An Identity has at most one."@en ;
     skos:scopeNote "Not part of the Identity's key, which is its provider's identifier, and not declaredIn, which is containment in a key. Not declaredAs, whose subject is a Deployed Resource. Not who uses or assumes the Identity: that is runsAs, accessedAs, trusts and assumes."@en ;
     estate:maturity "draft" .
 
-estate:declaresIdentity
+estate:resolvesTo
     a owl:ObjectProperty ;
-    rdfs:label "declares identity"@en ;
+    rdfs:label "resolves to"@en ;
     skos:definition "An Identity a Declared Resource's declaration creates."@en ;
     estate:maturity "draft" .
 

@@ -404,10 +404,11 @@ and the provider's reads (tool).
 
 ### If this repository is compromised, what can it reach?
 
-Terms: Pipeline; Identity, Declared Resource, `trusts`, `declaredBy`, `within`; policy reads (tool).
+Terms: Pipeline; Identity, Declared Resource, `trusts`, `resolvedFrom`, `within`; policy reads
+(tool).
 
 - **Estate returns.** The repository's Pipelines, every declared role or Identity that `trusts` them
-  or trusts one that does, each Identity `declaredBy` one of those roles, and the Cloud Account or
+  or trusts one that does, each Identity `resolvedFrom` one of those roles, and the Cloud Account or
   cluster each is `within`, each cited to its trust policy.
 - **Last mile.** Read each role's cited policy for what it permits.
 - **Same for everyone.** The set of roles is a walk over declared trust, never a search across
@@ -427,23 +428,23 @@ Terms: Pipeline, Identity, `runsAs`, `within`, Cloud Account; policy reads (tool
 
 ### Where is this identity declared, and what applies its declaration?
 
-Terms: Identity, `declaredBy`, Declared Resource, `declaredIn`, `provisionedFor`, Pipeline,
+Terms: Identity, `resolvedFrom`, Declared Resource, `declaredIn`, `provisionedFor`, Pipeline,
 `deploys`.
 
-- **Estate returns.** The Declared Resource the Identity is `declaredBy`, with the line that
+- **Estate returns.** The Declared Resource the Identity is `resolvedFrom`, with the line that
   declares it, pinned to a commit; the Repository that resource is `declaredIn`; the owner it is
   `provisionedFor`; and the Pipeline and job that `deploys` that owner. For an Identity with no
-  `declaredBy`, no declaration, and the answer says so.
+  `resolvedFrom`, no declaration, and the answer says so.
 - **Last mile.** None for where. One read of the cited declaration for how it is configured.
 - **Same for everyone.** The declaration is joined by the provider's identifier, never by a
   matching name, and the Repository and the owner are the Declared Resource's own.
 
 ### Which declared roles does nothing act as?
 
-Terms: Declared Resource, Identity, `declaredBy`, `runsAs`, `accessedAs`.
+Terms: Declared Resource, Identity, `resolvedFrom`, `runsAs`, `accessedAs`.
 
 - **Estate returns.** Every Declared Resource whose declared address is a role's or a service
-  account's and that no Identity is `declaredBy`, each with its declaring line and its owner.
+  account's and that no Identity is `resolvedFrom`, each with its declaring line and its owner.
 - **Last mile.** One query to the provider for whether the principal was used, by the identifier
   the declaration gives.
 - **Same for everyone.** A declared role is held whether or not anything names it, so the list

@@ -159,7 +159,7 @@ cluster, a function, a registry repository, a secret, a role or a service accoun
 one owner. It is what the declaration says practitioners expect to exist, not a confirmation that it
 exists or is running: whether it does is a query to the provider. What a provider reports was made
 of it is a Deployed Resource `declaredAs` it. A role or service account a repository declares is a
-Declared Resource; the principal something acts as is an Identity `declaredBy` it.
+Declared Resource; the principal something acts as is an Identity `resolvedFrom` it.
 
 ### Deployed Resource
 
@@ -191,7 +191,7 @@ pipeline `runsAs` it; a practitioner reaches an Environment through one the Envi
 no declaration, such as a permission set created in a console, and that is normal rather than a gap;
 and some live in no cloud account, such as an identity provider's group or the OIDC subject a role
 trusts. The role or service account a repository's files declare is a Declared Resource, and the
-Identity is `declaredBy` it. Not a Workstation Identity, the credential one workstation holds for
+Identity is `resolvedFrom` it. Not a Workstation Identity, the credential one workstation holds for
 it. Never a human principal: a user account named after a person stays out.
 
 ### Workstation Identity
@@ -321,7 +321,7 @@ asserted too; the annotation syntax does this, and section 7 requires it of ever
 | Relation | From | To | Carries |
 |---|---|---|---|
 | `declaredIn` | Service, Pipeline, Core Infrastructure, Declared Resource | Repository | |
-| `declaredBy` | Identity | Declared Resource | |
+| `resolvedFrom` | Identity | Declared Resource | |
 | `declaredAs` | Deployed Resource | Declared Resource | |
 | `inScope` | Service Instance | Scope | |
 | `memberOf` | Service | Application | |
@@ -360,18 +360,18 @@ declaration installs it.
 
 ### Identity declarations
 
-`declaredBy` runs from an Identity to the Declared Resource whose declaration creates it, where the
-estate has read one. An Identity has at most one, and many have none. The join is by the provider's
-identifier: a declaration is an Identity's when the identifier it gives, read with every file it is
-computed from cited, is the Identity's key. A declaration whose identifier still names a variable no
-cited file sets draws no `declaredBy` until the value is read, and its Declared Resource is in the
-graph meanwhile. A declaration alone establishes no Identity: what establishes one is something that
-acts as it, an Environment reached through it, or a report of it, such as a provisioning tool's
-record, which gives the identifier and the declaration together. It is not `declaredIn`: an Identity
-is keyed by its provider's identifier, so no Repository is part of its key, and an Identity whose
-declaration moves to another Repository is the same Identity, `declaredBy` another Declared
-Resource. The Repository that declares it and the owner it belongs to are the Declared Resource's
-own, its `declaredIn` and its `provisionedFor`.
+`resolvedFrom` runs from an Identity to the Declared Resource whose declaration creates it, where
+the estate has read one. An Identity has at most one, and many have none. The join is by the
+provider's identifier: a declaration is an Identity's when the identifier it gives, read with every
+file it is computed from cited, is the Identity's key. A declaration whose identifier still names a
+variable no cited file sets draws no `resolvedFrom` until the value is read, and its Declared
+Resource is in the graph meanwhile. A declaration alone establishes no Identity: what establishes
+one is something that acts as it, an Environment reached through it, or a report of it, such as a
+provisioning tool's record, which gives the identifier and the declaration together. It is not
+`declaredIn`: an Identity is keyed by its provider's identifier, so no Repository is part of its
+key, and an Identity whose declaration moves to another Repository is the same Identity,
+`resolvedFrom` another Declared Resource. The Repository that declares it and the owner it belongs
+to are the Declared Resource's own, its `declaredIn` and its `provisionedFor`.
 
 ### Declaration and deployment
 
@@ -472,7 +472,7 @@ allows to assume it, read from the declaration; the resource is a federation pro
 Resource or, where a module creates it, a Deployed Resource, such as a cluster's OIDC provider that
 workloads assume roles through. Its subject is the Declared Resource whose declaration holds the
 policy, so that a declared role nothing acts as yet still states what it trusts, or the Identity
-where no declaration has been read; a walk from an Identity follows `declaredBy` to reach it. A
+where no declaration has been read; a walk from an Identity follows `resolvedFrom` to reach it. A
 question that starts from a role needs no relation, because the policy is in the file the
 declaration cites; a question that starts from a repository, what it can reach if compromised, would
 otherwise be a search across every repository that declares roles. Chained assumption is a multi-hop
@@ -487,16 +487,16 @@ as an Access waits for its Identity.
 
 The two chain. From an Environment, `accessedAs` leads to the Identity it is reached through, and
 `assumedBy`, the inverse of `assumes`, leads from that Identity to the credential this workstation
-holds for it; `declaredBy` leads from the same Identity to the declaration that creates it. Here the
-`platform` repository declares the role `shop-prod-admin`, `shop`'s scripts pass the profile name
-`prod-admin` to operate prod, and one workstation holds a profile for the role:
+holds for it; `resolvedFrom` leads from the same Identity to the declaration that creates it. Here
+the `platform` repository declares the role `shop-prod-admin`, `shop`'s scripts pass the profile
+name `prod-admin` to operate prod, and one workstation holds a profile for the role:
 
 ```turtle
 :shop-prod estate:accessedAs :role-shop-prod-admin
     ~ :shop-prod.accessedAs.role-shop-prod-admin.shop-prod-account
     {| estate:credentialName "prod-admin" ; estate:usedIn :shop-prod-account |} .
 :role-shop-prod-admin estate:within :identity-host ;
-    estate:declaredBy :platform.role.shop_prod_admin .
+    estate:resolvedFrom :platform.role.shop_prod_admin .
 :platform.role.shop_prod_admin estate:declaredIn :platform ;
     estate:provisionedFor :platform-core .
 :workstation.prod-admin estate:assumes :role-shop-prod-admin .
@@ -861,7 +861,7 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
 - `ownedBy` targets only a Team.
 - A `readsSecretsFrom` carries no secret value, and no key carries one.
 - A Deployed Resource has at most one `declaredAs` with no `prov:invalidatedAtTime`.
-- Only an Identity is `declaredBy`, its target is a Declared Resource, and it is `declaredBy` at
+- Only an Identity is `resolvedFrom`, its target is a Declared Resource, and it is `resolvedFrom` at
   most one.
 - A Workstation Identity, and an `assumes`, is in no graph exchanged between installations.
 - No individual `prov:Person` appears in an estate graph.
@@ -1009,16 +1009,21 @@ and it could not hold identities that live in no cloud account. Holding the decl
 Identity itself was rejected too: an Identity needs its provider's identifier, so a declared role
 whose identifier is computed from a value no file sets, which is usual for the roles a pipeline
 assumes, would not be in the graph at all. So the declaration is a Declared Resource, with one owner
-like any other, and the principal is an Identity `declaredBy` it.
+like any other, and the principal is an Identity `resolvedFrom` it.
 
-**An Identity's declaration is `declaredBy`, not `declaredIn`.** `declaredIn` is containment: the
+**An Identity's declaration is `resolvedFrom`, not `declaredIn`.** `declaredIn` is containment: the
 Repository is part of the child's key, so it has exactly one. An Identity is keyed by its provider's
 identifier, independent of where it is declared, and many Identities have no declaration at all.
 Widening `declaredIn` to Identity would give it two meanings, part of the key for some classes and
 optional provenance for one, and every reader that derives a key from it would need an exception.
-`declaredBy` ends at the Declared Resource rather than the Repository, so the Repository, the owner,
-and what applies the declaration are reached as they are for any resource, and an Identity needs no
-`provisionedFor` of its own.
+`resolvedFrom` ends at the Declared Resource rather than the Repository, so the Repository, the
+owner, and what applies the declaration are reached as they are for any resource, and an Identity
+needs no `provisionedFor` of its own.
+
+**The join from an Identity is named for resolving, not declaring.** `declaredIn` and `declaredAs`
+state what holds of every subject they apply to, and a Deployed Resource with no `declaredAs` is a
+gap. An Identity's join holds only where a declaration has been read and its identifier resolved,
+and its absence is normal. A name beside those two would read as the same kind of fact.
 
 **A Workstation Identity is in the vocabulary, and in no exchanged graph.** Which of a
 practitioner's credentials reaches an Environment ends at a credential only that workstation holds.

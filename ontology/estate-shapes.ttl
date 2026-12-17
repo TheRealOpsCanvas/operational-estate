@@ -140,11 +140,11 @@ shape:EnvironmentTierShape
 
 shape:IdentityDeclarationShape
     a sh:NodeShape ;
-    rdfs:comment "Only an Identity is declaredBy, its target is a Declared Resource, and it is declaredBy at most one."@en ;
-    sh:targetSubjectsOf estate:declaredBy ;
+    rdfs:comment "Only an Identity is resolvedFrom, its target is a Declared Resource, and it is resolvedFrom at most one."@en ;
+    sh:targetSubjectsOf estate:resolvedFrom ;
     sh:class estate:Identity ;
     sh:property [
-        sh:path estate:declaredBy ;
+        sh:path estate:resolvedFrom ;
         sh:maxCount 1 ;
         sh:class estate:DeclaredResource ;
     ] .
