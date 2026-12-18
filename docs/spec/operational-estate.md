@@ -54,7 +54,8 @@ file at a pinned commit, or one query to a tool by a pinned identifier. Never a 
 vocabulary has a person as its subject or object. A fact is attributed to the agent that asserted
 it; ownership is by Team; who is on a Team, and which person an agent acts for, are outside the
 estate. A Workstation Identity is a credential on a workstation, not a person: it names no
-individual, and it is in no graph exchanged between installations.
+individual, and it is in no graph that leaves the workstation holding it. A sign-in that is the
+practitioner's own is held by what it acts on, never by whose it is.
 
 ## 3. Groupings and roles
 
@@ -196,12 +197,15 @@ it. Never a human principal: a user account named after a person stays out.
 
 ### Workstation Identity
 
-A credential held on one workstation that a local process uses to act as an Identity: a named
-profile, a cluster context, a cached sign-in. It `assumes` that Identity. It is local to the
-workstation: no source the estate shares establishes one, and it is in no graph exchanged between
-installations. Not the principal it leads to, which is an Identity. Not a person, and it names
-none. Not the credential name a repository's scripts pass, which is a value on an Access. Never a
-secret value.
+A credential held on one workstation that a local process uses to act in the estate: a named
+profile, a cluster context, a cached sign-in. It `actsOn` the Cloud Account, cluster, or namespace
+its configuration points it at, and it `assumes` the Identity its configuration names, where it
+names one. Its key is what activates it: the tool, pointed at the store, selecting the name. It is
+local to the workstation: no source the estate shares establishes one, and it is in no graph that
+leaves the workstation. Not the principal it leads to, which is an Identity. Not a person, and it
+names none: a practitioner's own sign-in is a Workstation Identity that assumes nothing, and who
+signed in is never held. Not the credential name a repository's scripts pass, which is a value on
+an Access. Never a secret value.
 
 *Aliases:* "profile", "local credential".
 
@@ -346,6 +350,7 @@ asserted too; the annotation syntax does this, and section 7 requires it of ever
 | `accessedAs` | Environment | Identity | declared credential name, account used in |
 | `runsAs` | Service Instance, Pipeline | Identity | job |
 | `assumes` | Workstation Identity | Identity | |
+| `actsOn` | Workstation Identity | Cloud Account, Declared Resource, Deployed Resource | |
 | `trusts` | Identity, Declared Resource | Pipeline, Repository, Identity, Declared Resource, Deployed Resource | |
 | `ownedBy` | Application, Service, Repository, Core Infrastructure, Cloud Account, Declared Resource, Identity | Team | |
 
@@ -487,12 +492,31 @@ never an effective permission.
 
 `assumes` runs from a Workstation Identity to the Identity it lets a local process act as. It is
 established where the credential's own configuration gives that Identity's provider identifier, such
-as the role a profile names. A name that matches an Access's credential name is a candidate and
-never the relation, because one name may lead to different principals on different workstations. It
-is not `runsAs`, whose subject is a workload or a pipeline, and not `accessedAs`, which is read from
-a repository and says which Identity an Environment is reached through. Only a source the estate
-shares establishes an Identity, so a Workstation Identity whose Identity is not in the estate waits,
-as an Access waits for its Identity.
+as the role a profile names, or where the configuration hands authentication to another Workstation
+Identity on the same workstation that `assumes` it, such as a cluster context whose sign-in command
+names a profile: the context then `assumes` the profile's Identity, read from the two
+configurations, and the tool makes the hand-off when the context is activated. A command that names
+no credential the workstation holds establishes nothing. A name that matches an Access's credential
+name is a candidate and never the relation, because one name may lead to different principals on
+different workstations. It is not `runsAs`, whose subject is a workload or a pipeline, and not
+`accessedAs`, which is read from a repository and says which Identity an Environment is reached
+through. Only a source the estate shares establishes an Identity, so a Workstation Identity whose
+configuration names no principal, such as a practitioner's own sign-in, or whose Identity is not in
+the estate, assumes nothing, and is reached by what it `actsOn`.
+
+`actsOn` runs from a Workstation Identity to what its configuration points it at: the Cloud Account
+a profile signs in to, the project a configuration sets, each subscription a sign-in lists, or the
+cluster a context names, and the namespace in it where the context sets one and the estate holds
+it. It is read from the credential's own configuration and held only on that workstation, as
+`assumes` is. A credential reaches what it acts on and everything `within` that, so a walk from the
+thing to be operated, a Declared or Deployed Resource or what a Service Instance `runsOn`, up its
+`within` chain meets every credential that can be pointed at it, nearest first: a context that acts
+on a cluster comes before a profile that acts on the account the cluster is within, because a
+workload in the cluster is operated through the cluster's own interface. One Environment spans
+accounts, clouds, and tools, so the walk starts from the thing, not the Environment. It is not
+`usedIn`, which is read from a repository and says where a team's agreed credential is used, and
+not `assumes`: a credential that acts on an account says where it points, not that what it acts as
+holds any right there, which the provider answers when the credential is used.
 
 The two chain. From an Environment, `accessedAs` leads to the Identity it is reached through, and
 `assumedBy`, the inverse of `assumes`, leads from that Identity to the credential this workstation
@@ -508,11 +532,12 @@ name `prod-admin` to operate prod, and one workstation holds a profile for the r
     estate:resolvedFrom :platform.role.shop_prod_admin .
 :platform.role.shop_prod_admin estate:declaredIn :platform ;
     estate:provisionedFor :platform-core .
-:workstation.prod-admin estate:assumes :role-shop-prod-admin .
+:workstation.prod-admin estate:assumes :role-shop-prod-admin ;
+    estate:actsOn :shop-prod-account .
 ```
 
-Every line but the last is read from a repository and is the same for every reader. The last is held
-only on the workstation that holds the credential, so "which of my credentials reaches prod" is
+Every statement but the last is read from a repository and is the same for every reader. The last is
+held only on the workstation that holds the credential, so "which of my credentials reaches prod" is
 answered there and nowhere else, and "where is that role declared, and who owns it" is answered the
 same for everyone.
 
@@ -716,7 +741,7 @@ or account name would put "cluster" in identifiers read by people who think "pro
 | Declared Resource | the Repository that declares it, a source kind, the declared address, and its root's applied configuration |
 | Deployed Resource | its provider and the provider's id for it |
 | Identity | its provider and the provider's identifier for it |
-| Workstation Identity | the workstation's installation, the kind of credential, and its local name within that kind |
+| Workstation Identity | its tool, the store that tool reads it from, and its name in that store; the store alone where the store holds one credential |
 | Cloud Account | its provider and the provider's id |
 | External System | its kind and its address, where it is reached at one; otherwise its provider, kind, and name |
 | Team | its name |
@@ -785,6 +810,15 @@ way. An address that still names a variable, a secret, or a command whose value 
 is not an address: the reference waits until it is read. A system with no address, such as a
 database or a tool known only by its name, is keyed by its provider, kind, and name, because there
 the provider is what tells two of them apart.
+
+**A Workstation Identity is keyed by what activates it.** The tool, pointed at the store, selecting
+the name, is how a local process uses the credential, so the key is what an agent needs to activate
+it and nothing more. The tool tells one tool's profile from another tool's profile of the same name,
+and a profile from a cluster context; the store, the file or directory the tool reads, tells apart
+two stores one tool reads that define the same name. Where a store holds one credential, as a
+configuration directory holding one sign-in does, the store alone is the key. The key never names
+who signed in and never carries a secret, and a Workstation Identity is never merged with one from
+another workstation.
 
 **A Deployed Resource is keyed by its provider id**: the identifier the provider gives it that is
 unique across the provider, in the one form the provider uses in its own references, so that two
@@ -872,7 +906,8 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
 - A Deployed Resource has at most one `declaredAs` with no `prov:invalidatedAtTime`.
 - Only an Identity is `resolvedFrom`, its target is a Declared Resource, and it has at most one
   `resolvedFrom` with no `prov:invalidatedAtTime`.
-- A Workstation Identity, and an `assumes`, is in no graph exchanged between installations.
+- A Workstation Identity, an `assumes`, and an `actsOn` are in no graph that leaves the workstation
+  holding them.
 - No individual `prov:Person` appears in an estate graph.
 - Only a Declared or Deployed Resource carries `networkRole`, `region`, `zone`, or `accountZone`,
   and at most one `networkRole`.
@@ -1034,12 +1069,22 @@ state what holds of every subject they apply to, and a Deployed Resource with no
 gap. An Identity's join holds only where a declaration has been read and its identifier resolved,
 and its absence is normal. A name beside those two would read as the same kind of fact.
 
-**A Workstation Identity is in the vocabulary, and in no exchanged graph.** Which of a
-practitioner's credentials reaches an Environment ends at a credential only that workstation holds.
-Left outside the vocabulary, each implementation would hold it in a form of its own, joined to the
-estate by a matching name. It is a credential, not a person: it names no individual, only a source
-the estate shares establishes the Identity it `assumes`, and a graph that leaves the installation
-never carries it.
+**A Workstation Identity is in the vocabulary, and in no exchanged graph.** Which credential to
+activate to operate a thing ends at a credential only that workstation holds. Left outside the
+vocabulary, each implementation would hold it in a form of its own, joined to the estate by a
+matching name. It is a credential, not a person: it names no individual, only a source the estate
+shares establishes the Identity it `assumes`, and a graph that leaves the workstation never carries
+it. Rejected: keying it by the command that activates it, which splits one credential across every
+way it is invoked and can carry a secret or a person's name in its arguments.
+
+**A credential is reached by what it acts on, not only by what it assumes.** The credentials
+practitioners hold most are their own sign-ins, whose principal is a person and so never in the
+estate; a route through `assumes` alone leaves them unreachable. `actsOn` reaches them through the
+account or cluster they point at, which their configuration states and the estate already holds,
+without holding who signed in. It also tells apart credentials an Environment's Identities cannot:
+the credential for a workload in a cluster is the cluster's context, not the profile that signs in
+to the cluster's account. Rejected: answering per Environment, which returns every credential the
+Environment's accounts accept and leaves the agent to choose among them by search.
 
 **A link's far side is an External System, not a class of its own.** What a dedicated link lands
 on, or a hosted API a workload calls, is referenced and provisioned by nothing in the estate, which

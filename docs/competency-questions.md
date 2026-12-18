@@ -373,22 +373,32 @@ Terms: Deployed Resource, `declaredAs`, `connectsTo`, `runsOn`; route reads (too
   three of them, so the walk starts from the same resource for everyone. A route is read where it
   is cited, never computed into an effective path.
 
-### How do I reach prod's state, or prod's cluster, from this workstation?
+### Which credential on this workstation do I activate to operate this, and with which tool?
 
-Terms: Cloud Account, Identity, `within`, `accessedAs`, `usedIn`, Workstation Identity, `assumes`.
+Asked of prod's state bucket, a function, prod's cluster, or a workload in that cluster.
 
-- **Estate returns.** The Cloud Account holding the state bucket, or the cluster; the Identities
-  `within` it; on each `accessedAs` prod's repositories declare, the credential name and the
-  Cloud Account it is `usedIn`; and each Workstation Identity on this workstation that `assumes`
-  one of those Identities.
-- **Last mile.** None where a Workstation Identity assumes one. Otherwise, the local profile or
-  kube context named as the Access's credential name is a candidate: one read of its own
-  configuration confirms it where that gives the Identity's identifier, and it stays a candidate
-  where it does not, as where the configuration hands authentication to a command.
-- **Same for everyone.** The Identities, accounts, and credential names are the same for every
-  reader. Which Workstation Identities assume them differs by workstation and is held only there:
-  no graph exchanged between installations carries a credential, and the estate never holds a
-  person.
+Terms: Declared Resource, Deployed Resource, Service Instance, `runsOn`, `within`, Cloud Account,
+Workstation Identity, `actsOn`, `assumes`, Identity, `accessedAs`, `usedIn`.
+
+- **Estate returns.** The thing to operate, or for a Service Instance the resource it `runsOn`, and
+  the chain of what it is `within` up to its Cloud Account; each Workstation Identity on this
+  workstation that `actsOn` one of them, nearest first, with its tool, store, and name, and the
+  Identity it `assumes` where it assumes one; and the Identities the thing's Environment is
+  `accessedAs`, with each credential name and the Cloud Account it is `usedIn`. Asked of an
+  Environment, the same for each Declared Resource `provisionedFor` it and each Service Instance
+  `inScope` of it, so that an Environment spanning accounts, clouds, and tools gets a credential
+  per thing, not one for all.
+- **Last mile.** None: activate the first credential with its tool, pointed at its store,
+  selecting its name. Where several act on the same thing, one that `assumes` an Identity the
+  Environment is `accessedAs` is the team's agreed one. Whether what it acts as holds a right
+  there is the provider's answer, given when it is used. Where none acts on the thing, the local
+  profile or context named as the Access's credential name is a candidate: one read of its own
+  configuration says what it acts on and assumes.
+- **Same for everyone.** The thing, its `within` chain, the Identities, and the accounts are read
+  from the repositories at a commit and are the same for every reader. Which credentials act on
+  them differs by workstation and is held only there: no graph that leaves a workstation carries a
+  credential, and a sign-in that is the practitioner's own is reached by what it acts on, never by
+  whose it is.
 
 ### Which account does each of prod's credentials sign in to, and what can it do there?
 
