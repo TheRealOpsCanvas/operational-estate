@@ -156,10 +156,10 @@ estate:WorkstationIdentity
     a owl:Class ;
     rdfs:subClassOf estate:Entity ;
     rdfs:label "Workstation Identity"@en ;
-    skos:definition "A credential held on one workstation that a local process uses to act in the estate: a named profile, a cluster context, a cached sign-in. It acts on the Cloud Account, cluster, or namespace its configuration points it at, and assumes the Identity its configuration names, where it names one. It is local to that workstation and is in no graph that leaves the workstation."@en ;
+    skos:definition "A credential held on one workstation that a local process uses to act in the estate: a named profile, a cluster context, a cached sign-in. It acts on the Cloud Account or cluster its configuration points it at, and assumes the Identity its configuration names, where it names one. It is local to that workstation and is in no graph that leaves the workstation."@en ;
     skos:scopeNote "Not the principal it leads to, which is an Identity. Not a person, and it names none: a practitioner's own sign-in is a Workstation Identity that assumes nothing, and who signed in is never held. Not the credential name a repository's scripts pass, which is a value on an Access. Never a secret value."@en ;
     skos:altLabel "profile"@en, "local credential"@en ;
-    estate:keyRule "Its tool, the store that tool reads it from, and its name in that store; the store alone where the store holds one credential. The key is what activates it: the tool, pointed at the store, selecting the name. It never names who signed in, and it is never merged with an entity from another workstation."@en ;
+    estate:keyRule "Its tool, the store that tool reads it from, as the absolute path the tool resolves with links followed, and its name in that store; the store alone where the store holds one credential. The key is what activates it: the tool, pointed at the store, selecting the name. It never names who signed in, and it is never merged with an entity from another workstation."@en ;
     estate:maturity "draft" .
 
 estate:CloudAccount
@@ -455,7 +455,7 @@ estate:assumes
     rdfs:domain estate:WorkstationIdentity ;
     rdfs:range estate:Identity ;
     owl:inverseOf estate:assumedBy ;
-    skos:definition "The Identity a Workstation Identity lets a local process act as, established where the credential's own configuration gives that Identity's provider identifier, or hands authentication to another Workstation Identity on the same workstation that assumes it."@en ;
+    skos:definition "The Identity a Workstation Identity lets a local process act as, established where the credential's own configuration gives that Identity's provider identifier, or hands authentication to a command that gives it, or to another Workstation Identity on the same workstation, whose Identity it then assumes, at the end of any chain of such hand-offs. A principal the command gives itself takes precedence."@en ;
     skos:scopeNote "Not runsAs, whose subject is a workload or a pipeline. Not accessedAs, which is read from a repository and says which Identity an Environment is reached through. Not established by a name matching an Access's credential name, which the same name on another workstation may not mean, or by a command that names no credential the workstation holds. In no graph that leaves the workstation."@en ;
     estate:maturity "draft" .
 
@@ -471,14 +471,14 @@ estate:actsOn
     rdfs:domain estate:WorkstationIdentity ;
     rdfs:range [ a owl:Class ; owl:unionOf ( estate:CloudAccount estate:DeclaredResource estate:DeployedResource ) ] ;
     owl:inverseOf estate:actedOnBy ;
-    skos:definition "What a Workstation Identity's configuration points it at: the Cloud Account a profile signs in to, the project a configuration sets, each subscription a sign-in lists, or the cluster a context names, and the namespace in it where the context sets one. The credential reaches that and everything within it."@en ;
+    skos:definition "What a Workstation Identity's configuration points it at: the Cloud Account a profile signs in to, the project a configuration sets, each subscription a sign-in lists, or the cluster a context names, never a context's namespace, which is a default any command can override. The credential reaches that and everything within it."@en ;
     skos:scopeNote "Not usedIn, which is read from a repository and says where a team's agreed credential is used. Not assumes: it says where a credential points, never that what it acts as holds any right there, which the provider answers. In no graph that leaves the workstation."@en ;
     estate:maturity "draft" .
 
 estate:actedOnBy
     a owl:ObjectProperty ;
     rdfs:label "acted on by"@en ;
-    skos:definition "A Workstation Identity whose configuration points it at a Cloud Account, cluster, or namespace."@en ;
+    skos:definition "A Workstation Identity whose configuration points it at a Cloud Account or cluster."@en ;
     estate:maturity "draft" .
 
 estate:trusts

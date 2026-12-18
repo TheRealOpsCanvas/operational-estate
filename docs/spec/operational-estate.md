@@ -198,8 +198,8 @@ it. Never a human principal: a user account named after a person stays out.
 ### Workstation Identity
 
 A credential held on one workstation that a local process uses to act in the estate: a named
-profile, a cluster context, a cached sign-in. It `actsOn` the Cloud Account, cluster, or namespace
-its configuration points it at, and it `assumes` the Identity its configuration names, where it
+profile, a cluster context, a cached sign-in. It `actsOn` the Cloud Account or cluster its
+configuration points it at, and it `assumes` the Identity its configuration names, where it
 names one. Its key is what activates it: the tool, pointed at the store, selecting the name. It is
 local to the workstation: no source the estate shares establishes one, and it is in no graph that
 leaves the workstation. Not the principal it leads to, which is an Identity. Not a person, and it
@@ -492,21 +492,25 @@ never an effective permission.
 
 `assumes` runs from a Workstation Identity to the Identity it lets a local process act as. It is
 established where the credential's own configuration gives that Identity's provider identifier, such
-as the role a profile names, or where the configuration hands authentication to another Workstation
-Identity on the same workstation that `assumes` it, such as a cluster context whose sign-in command
-names a profile: the context then `assumes` the profile's Identity, read from the two
-configurations, and the tool makes the hand-off when the context is activated. A command that names
-no credential the workstation holds establishes nothing. A name that matches an Access's credential
-name is a candidate and never the relation, because one name may lead to different principals on
-different workstations. It is not `runsAs`, whose subject is a workload or a pipeline, and not
-`accessedAs`, which is read from a repository and says which Identity an Environment is reached
-through. Only a source the estate shares establishes an Identity, so a Workstation Identity whose
-configuration names no principal, such as a practitioner's own sign-in, or whose Identity is not in
-the estate, assumes nothing, and is reached by what it `actsOn`.
+as the role a profile names, or where the configuration hands authentication to a command that gives
+it, or to another Workstation Identity on the same workstation, such as a cluster context whose
+sign-in command names a profile. A principal the command gives itself, such as a role it is told to
+assume, is the one the credential acts as. Otherwise the credential `assumes` what the one it names
+assumes, and where that one signs in through another in turn, the Identity at the end of the chain:
+each link is read from a configuration on the workstation, and the tool makes the hand-offs when the
+credential is activated. A command that gives no principal and names no credential the workstation
+holds establishes nothing. A name that matches an Access's credential name is a candidate and never
+the relation, because one name may lead to different principals on different workstations. It is not
+`runsAs`, whose subject is a workload or a pipeline, and not `accessedAs`, which is read from a
+repository and says which Identity an Environment is reached through. Only a source the estate
+shares establishes an Identity, so a Workstation Identity whose configuration names no principal,
+such as a practitioner's own sign-in, or whose Identity is not in the estate, assumes nothing, and
+is reached by what it `actsOn`.
 
 `actsOn` runs from a Workstation Identity to what its configuration points it at: the Cloud Account
 a profile signs in to, the project a configuration sets, each subscription a sign-in lists, or the
-cluster a context names, and the namespace in it where the context sets one and the estate holds it.
+cluster a context names. A context's namespace is not what it acts on: it is a default any command
+can override, and the context reaches every namespace in the cluster its principal is allowed into.
 It is read from the credential's own configuration and held only on that workstation, as `assumes`
 is. A credential reaches what it acts on and everything `within` that, so a walk from the thing to
 be operated, a Declared or Deployed Resource or what a Service Instance `runsOn` or is `providedAs`,
@@ -816,9 +820,11 @@ the name, is how a local process uses the credential, so the key is what an agen
 it and nothing more. The tool tells one tool's profile from another tool's profile of the same name,
 and a profile from a cluster context; the store, the file or directory the tool reads, tells apart
 two stores one tool reads that define the same name. Where a store holds one credential, as a
-configuration directory holding one sign-in does, the store alone is the key. The key never names
-who signed in and never carries a secret, and a Workstation Identity is never merged with one from
-another workstation.
+configuration directory holding one sign-in does, the store alone is the key. The store is the path
+the tool resolves, absolute and with links followed, so that one file reached through the default
+location, an override, or a link is one store; a store moved to another path is a new Workstation
+Identity, read again from its configuration. The key never names who signed in and never carries a
+secret, and a Workstation Identity is never merged with one from another workstation.
 
 **A Deployed Resource is keyed by its provider id**: the identifier the provider gives it that is
 unique across the provider, in the one form the provider uses in its own references, so that two
