@@ -57,8 +57,8 @@ estate. A Workstation Identity is the one exception. It is in no graph that leav
 holding it, so what it holds may identify the practitioner at that workstation, such as a store path
 under their home directory or the account a sign-in names: that is information only that
 practitioner holds already. It is still a credential, not a person, and no Identity is a person even
-there: a practitioner's own sign-in is reached by what it acts on, never through an Identity for the
-person.
+there: a sign-in as the practitioner's own user account is reached by what it acts on, never through
+an Identity for the person.
 
 ## 3. Groupings and roles
 
@@ -202,14 +202,15 @@ it. Never a human principal: a user account named after a person stays out.
 
 A credential held on one workstation that a local process uses to act in the estate: a named
 profile, a cluster context, a cached sign-in. It `actsOn` the Cloud Account or cluster its
-configuration points it at, and it `assumes` the Identity its configuration names, where it names
-one. Its key is what activates it: the tool, pointed at the store, selecting the name. It is local
-to the workstation: no source the estate shares establishes one, and it is in no graph that leaves
-the workstation. Not the principal it leads to, which is an Identity. Not a person, though it may
-hold what identifies the practitioner at its workstation, such as a store path under their home
-directory, because it never leaves that workstation; a practitioner's own sign-in assumes nothing,
-because no Identity is a person. Not the credential name a repository's scripts pass, which is a
-value on an Access. Never a secret value.
+configuration points it at, and it `assumes` the Identity its configuration names or hands
+authentication off to, where it has one. Its key is what activates it: the tool, pointed at the
+store, selecting the name. It is local to the workstation: no source the estate shares establishes
+one, and it is in no graph that leaves the workstation. Not the principal it leads to, which is an
+Identity. Not a person, though it may hold what identifies the practitioner at its workstation, such
+as a store path under their home directory, because it never leaves that workstation; a sign-in as
+the practitioner's own user account assumes nothing, because no Identity is a person, while one that
+names a permission set or role assumes that. Not the credential name a repository's scripts pass,
+which is a value on an Access. Never a secret value.
 
 *Aliases:* "profile", "local credential".
 
@@ -375,13 +376,13 @@ the provider's identifier: a declaration is an Identity's when the identifier it
 every file it is computed from cited, is the Identity's key. A declaration whose identifier still
 names a variable no cited file sets draws no `resolvedFrom` until the value is read, and its
 Declared Resource is in the graph meanwhile. A declaration alone establishes no Identity: what
-establishes one is something that acts as it, an Environment reached through it, or a report of it,
-such as a provisioning tool's record, which gives the identifier and the declaration together. It is
-not `declaredIn`: an Identity is keyed by its provider's identifier, so no Repository is part of its
-key, and an Identity whose declaration moves to another Repository is the same Identity, its earlier
-`resolvedFrom` invalidated and never rewritten, `resolvedFrom` another Declared Resource. The
-Repository that declares it and the owner it belongs to are the Declared Resource's own, its
-`declaredIn` and its `provisionedFor`.
+establishes one is a workload or pipeline that acts as it, an Environment reached through it, or a
+report of it, such as a provisioning tool's record, which gives the identifier and the declaration
+together. It is not `declaredIn`: an Identity is keyed by its provider's identifier, so no
+Repository is part of its key, and an Identity whose declaration moves to another Repository is the
+same Identity, its earlier `resolvedFrom` invalidated and never rewritten, `resolvedFrom` another
+Declared Resource. The Repository that declares it and the owner it belongs to are the Declared
+Resource's own, its `declaredIn` and its `provisionedFor`.
 
 ### Declaration and deployment
 
@@ -511,9 +512,10 @@ holds establishes nothing. A name that matches an Access's credential name is a 
 the relation, because one name may lead to different principals on different workstations. It is not
 `runsAs`, whose subject is a workload or a pipeline, and not `accessedAs`, which is read from a
 repository and says which Identity an Environment is reached through. Only a source the estate
-shares establishes an Identity, so a Workstation Identity whose configuration names no principal,
-such as a practitioner's own sign-in, or whose Identity is not in the estate, assumes nothing, and
-is reached by what it `actsOn`.
+shares establishes an Identity, so a Workstation Identity whose configuration neither names a
+principal nor hands authentication off to a credential that does, such as a sign-in as the
+practitioner's own user account, or whose Identity is not in the estate, assumes nothing, and is
+reached by what it `actsOn`.
 
 `actsOn` runs from a Workstation Identity to what its configuration points it at: the Cloud Account
 a profile signs in to, the project a configuration sets, each subscription a sign-in lists, or the
@@ -1096,13 +1098,14 @@ opaque reference in place of the store's path, which adds a mapping only the wor
 and withholds nothing its practitioner does not already hold.
 
 **A credential is reached by what it acts on, not only by what it assumes.** The credentials
-practitioners hold most are their own sign-ins, whose principal is a person and so never in the
-estate; a route through `assumes` alone leaves them unreachable. `actsOn` reaches them through the
-account or cluster they point at, which their configuration states and the estate already holds,
-without an Identity for who signed in. It also tells apart credentials an Environment's Identities
-cannot: the credential for a workload in a cluster is the cluster's context, not the profile that
-signs in to the cluster's account. Rejected: answering per Environment, which returns every
-credential the Environment's accounts accept and leaves the agent to choose among them by search.
+practitioners hold most include sign-ins as their own user accounts, whose principal is a person and
+so never in the estate; a route through `assumes` alone leaves them unreachable. `actsOn` reaches
+them through the account or cluster they point at, which their configuration states and the estate
+already holds, without an Identity for who signed in. It also tells apart credentials an
+Environment's Identities cannot: the credential for a workload in a cluster is the cluster's
+context, not the profile that signs in to the cluster's account. Rejected: answering per
+Environment, which returns every credential the Environment's accounts accept and leaves the agent
+to choose among them by search.
 
 **A link's far side is an External System, not a class of its own.** What a dedicated link lands
 on, or a hosted API a workload calls, is referenced and provisioned by nothing in the estate, which

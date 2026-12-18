@@ -147,7 +147,7 @@ estate:Identity
     a owl:Class ;
     rdfs:subClassOf estate:Entity ;
     rdfs:label "Identity"@en ;
-    skos:definition "Something that acts: the role a deploy job assumes, the role a workload runs as, a service principal, a managed identity, a permission set people assume, a Kubernetes user. It is established by what acts as it, is reached through it, or reports it, never by a declaration alone. It may have no declaration and no owner in the estate, which is normal rather than a gap."@en ;
+    skos:definition "Something that acts: the role a deploy job assumes, the role a workload runs as, a service principal, a managed identity, a permission set people assume, a Kubernetes user. It is established by a workload or pipeline that acts as it, an Environment reached through it, or a report of it, never by a declaration alone or a Workstation Identity. It may have no declaration and no owner in the estate, which is normal rather than a gap."@en ;
     skos:scopeNote "Not a Declared or Deployed Resource: the role or service account a repository declares is a Declared Resource, which the Identity is resolvedFrom. Not a credential held on a workstation, which is a Workstation Identity. Never a human principal: a user account named after a person stays out of the estate."@en ;
     estate:keyRule "Its provider and the provider's identifier for it. A value that still names a variable, a secret, or a command whose value no cited file sets is not an identifier."@en ;
     estate:maturity "draft" .
@@ -156,8 +156,8 @@ estate:WorkstationIdentity
     a owl:Class ;
     rdfs:subClassOf estate:Entity ;
     rdfs:label "Workstation Identity"@en ;
-    skos:definition "A credential held on one workstation that a local process uses to act in the estate: a named profile, a cluster context, a cached sign-in. It acts on the Cloud Account or cluster its configuration points it at, and assumes the Identity its configuration names, where it names one. It is local to that workstation and is in no graph that leaves the workstation."@en ;
-    skos:scopeNote "Not the principal it leads to, which is an Identity. Not a person, though it may hold what identifies the practitioner at its workstation, such as a store path under their home directory, because it never leaves that workstation; a practitioner's own sign-in assumes nothing, because no Identity is a person. Not the credential name a repository's scripts pass, which is a value on an Access. Never a secret value."@en ;
+    skos:definition "A credential held on one workstation that a local process uses to act in the estate: a named profile, a cluster context, a cached sign-in. It acts on the Cloud Account or cluster its configuration points it at, and assumes the Identity its configuration names or hands authentication off to, where it has one. It is local to that workstation and is in no graph that leaves the workstation."@en ;
+    skos:scopeNote "Not the principal it leads to, which is an Identity. Not a person, though it may hold what identifies the practitioner at its workstation, such as a store path under their home directory, because it never leaves that workstation; a sign-in as the practitioner's own user account assumes nothing, because no Identity is a person, while one that names a permission set or role assumes that. Not the credential name a repository's scripts pass, which is a value on an Access. Never a secret value."@en ;
     skos:altLabel "profile"@en, "local credential"@en ;
     estate:keyRule "Its tool, the store that tool reads it from, as the absolute path the tool resolves with links followed, and its name in that store; the store alone where the store holds one credential. The key is what activates it: the tool, pointed at the store, selecting the name. The path may contain the practitioner's own name, which the key keeps because it never leaves the workstation. It never carries a secret, and it is never merged with an entity from another workstation."@en ;
     estate:maturity "draft" .
@@ -1053,7 +1053,7 @@ estate:credentialName
     rdfs:label "credential name"@en ;
     rdfs:domain estate:Access ;
     rdfs:range xsd:string ;
-    skos:definition "The profile name a repository's scripts pass for an Access: the team's agreed name for a credential. A Workstation Identity held under that name is a candidate for the Identity, never by the name alone an assumes."@en ;
+    skos:definition "The profile name a repository's scripts pass for an Access: the team's agreed name for a credential. A Workstation Identity held under that name is a candidate for the Identity; the name alone never establishes an assumes."@en ;
     estate:maturity "draft" .
 
 estate:usedIn

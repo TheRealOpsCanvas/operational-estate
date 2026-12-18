@@ -395,10 +395,10 @@ Cloud Account, Workstation Identity, `actsOn`, `assumes`, Identity, `accessedAs`
   profile or context named as the Access's credential name is a candidate: one read of its own
   configuration says what it acts on and assumes.
 - **Same for everyone.** The thing, its `within` chain, the Identities, and the accounts are read
-  from the repositories at a commit and are the same for every reader. Which credentials act on
-  them differs by workstation and is held only there: no graph that leaves a workstation carries a
-  credential, and a sign-in that is the practitioner's own is reached by what it acts on, never
-  through an Identity for the person.
+  from the repositories at a commit and are the same for every reader. Which credentials act on them
+  differs by workstation and is held only there: no graph that leaves a workstation carries a
+  credential, and a sign-in as the practitioner's own user account is reached by what it acts on,
+  never through an Identity for the person.
 
 ### Which account does each of prod's credentials sign in to, and what can it do there?
 
