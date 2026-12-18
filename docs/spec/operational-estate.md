@@ -827,15 +827,19 @@ the provider is what tells two of them apart.
 
 **A Workstation Identity is keyed by what activates it.** The tool, pointed at the store, selecting
 the name, is how a local process uses the credential, so the key is what an agent needs to activate
-it and nothing more. The tool tells one tool's profile from another tool's profile of the same name,
-and a profile from a cluster context; the store, the file or directory the tool reads, tells apart
-two stores one tool reads that define the same name. Where a store holds one credential, as a
-configuration directory holding one sign-in does, the store alone is the key. The store is the path
-the tool resolves, absolute and with links followed, so that one file reached through the default
-location, an override, or a link is one store; a store moved to another path is a new Workstation
-Identity, read again from its configuration. The path may contain the practitioner's own name, as a
-home directory does, which the key keeps because it never leaves the workstation. The key never
-carries a secret, and a Workstation Identity is never merged with one from another workstation.
+it and nothing more. The tool is the one whose configuration format the store is, not each program
+that reads it: every client that reads one cluster configuration file shares its contexts, so a
+context is one Workstation Identity whichever client activates it. The tool tells one tool's profile
+from another tool's profile of the same name, and a profile from a cluster context; the store, the
+file or directory the tool reads, tells apart two stores one tool reads that define the same name.
+Where a store holds one credential, as a configuration directory holding one sign-in does, the store
+alone is the key. The store is the absolute path the tool is pointed at, the default location or an
+override, with links left as they are, because a tool resolves relative paths in its configuration,
+such as a certificate file's, from that path, and following a link could change which file it reads;
+a store moved to another path is a new Workstation Identity, read again from its configuration. The
+path may contain the practitioner's own name, as a home directory does, which the key keeps because
+it never leaves the workstation. The key never carries a secret, and a Workstation Identity is never
+merged with one from another workstation.
 
 **A Deployed Resource is keyed by its provider id**: the identifier the provider gives it that is
 unique across the provider, in the one form the provider uses in its own references, so that two
