@@ -382,19 +382,18 @@ Cloud Account, Workstation Identity, `actsOn`, `assumes`, Identity, `accessedAs`
 
 - **Estate returns.** The thing to operate, or for a Service Instance the resource it `runsOn` or is
   `providedAs`, and the chain of what it is `within` up to its Cloud Account; each Workstation
-  Identity on this workstation that `actsOn` one of them, nearest first, with its tool, store, and
-  name, and the Identity it `assumes` where it assumes one; and the Identities the thing's
-  Environment is `accessedAs`, with each credential name and the Cloud Account it is `usedIn`. Asked
-  of an Environment, the same for each Declared Resource `provisionedFor` it and each Service
-  Instance `inScope` of it, so that an Environment spanning accounts, clouds, and tools gets a
-  credential per thing, not one for all.
-- **Last mile.** None: activate the first credential with its tool, pointed at its store, selecting
-  its name, and, where it acts on several accounts or clusters, pointed at the one the walk matched,
-  never at its stored default. Where several act on the same thing, one that `assumes` an Identity
-  the Environment is `accessedAs` is the team's agreed one. Whether what it acts as holds a right
-  there is the provider's answer, given when it is used. Where none acts on the thing, the local
-  profile or context named as the Access's credential name is a candidate: one read of its own
-  configuration says what it acts on and assumes.
+  Identity on this workstation that `actsOn` one of them, nearest first, with what activates it, and
+  the Identity it `assumes` where it assumes one; and the Identities the thing's Environment is
+  `accessedAs`, with each credential name and the Cloud Account it is `usedIn`. Asked of an
+  Environment, the same for each Declared Resource `provisionedFor` it and each Service Instance
+  `inScope` of it, so that an Environment spanning accounts, clouds, and tools gets a credential per
+  thing, not one for all.
+- **Last mile.** None: activate the first credential and, where it acts on several accounts or
+  clusters, point it at the one the walk matched, never at its stored default. Where several act on
+  the same thing, one that `assumes` an Identity the Environment is `accessedAs` is the team's
+  agreed one. Whether what it acts as holds a right there is the provider's answer, given when it is
+  used. Where none acts on the thing, the local profile or context named as the Access's credential
+  name is a candidate: one read of its own configuration says what it acts on and assumes.
 - **Same for everyone.** The thing, its `within` chain, the Identities, and the accounts are read
   from the repositories at a commit and are the same for every reader. Which credentials act on them
   differs by workstation and is held only there: no graph that leaves a workstation carries a

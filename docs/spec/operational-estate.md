@@ -203,12 +203,12 @@ it. Never a human principal: a user account named after a person stays out.
 A credential held on one workstation that a local process uses to act in the estate: a named
 profile, a cluster context, a cached sign-in. It `actsOn` the Cloud Account or cluster its
 configuration points it at, and it `assumes` the Identity its configuration names or hands
-authentication off to, where it has one. Its key is what activates it: the tool, pointed at the
-store, selecting the name. It is local to the workstation: no source the estate shares establishes
-one, and it is in no graph that leaves the workstation. Not the principal it leads to, which is an
-Identity. Not a person, though it may hold what identifies the practitioner at its workstation, such
-as a store path under their home directory, because it never leaves that workstation; a sign-in as
-the practitioner's own user account assumes nothing, because no Identity is a person, while one that
+authentication off to, where it has one. Its key is whatever lets its implementation activate it
+again. It is local to the workstation: no source the estate shares establishes one, and it is in no
+graph that leaves the workstation. Not the principal it leads to, which is an Identity. Not a
+person, though it may hold what identifies the practitioner at its workstation, such as a store path
+under their home directory, because it never leaves that workstation; a sign-in as the
+practitioner's own user account assumes nothing, because no Identity is a person, while one that
 names a permission set or role assumes that. Not the credential name a repository's scripts pass,
 which is a value on an Access. Never a secret value.
 
@@ -761,7 +761,7 @@ or account name would put "cluster" in identifiers read by people who think "pro
 | Declared Resource | the Repository that declares it, a source kind, the declared address, and its root's applied configuration |
 | Deployed Resource | its provider and the provider's id for it |
 | Identity | its provider and the provider's identifier for it |
-| Workstation Identity | its tool, the store that tool reads it from, and its name in that store; the store alone where the store holds one credential |
+| Workstation Identity | whatever lets its implementation activate the same credential again |
 | Cloud Account | its provider and the provider's id |
 | External System | its kind and its address, where it is reached at one; otherwise its provider, kind, and name |
 | Team | its name |
@@ -831,21 +831,15 @@ is not an address: the reference waits until it is read. A system with no addres
 database or a tool known only by its name, is keyed by its provider, kind, and name, because there
 the provider is what tells two of them apart.
 
-**A Workstation Identity is keyed by what activates it.** The tool, pointed at the store, selecting
-the name, is how a local process uses the credential, so the key is what an agent needs to activate
-it and nothing more. The tool is the one whose configuration format the store is, not each program
-that reads it: every client that reads one cluster configuration file shares its contexts, so a
-context is one Workstation Identity whichever client activates it. The tool tells one tool's profile
-from another tool's profile of the same name, and a profile from a cluster context; the store, the
-file or directory the tool reads, tells apart two stores one tool reads that define the same name.
-Where a store holds one credential, as a configuration directory holding one sign-in does, the store
-alone is the key. The store is the absolute path the tool is pointed at, the default location or an
-override, with links left as they are, because a tool resolves relative paths in its configuration,
-such as a certificate file's, from that path, and following a link could change which file it reads;
-a store moved to another path is a new Workstation Identity, read again from its configuration. The
-path may contain the practitioner's own name, as a home directory does, which the key keeps because
-it never leaves the workstation. The key never carries a secret, and a Workstation Identity is never
-merged with one from another workstation.
+**A Workstation Identity is keyed by what activates it.** Its key is whatever lets its
+implementation activate the same credential again: stable while the credential's configuration is
+unchanged, never changed by another credential added beside it, distinct for two credentials a tool
+would activate differently, and never carrying a secret. It may hold what identifies the
+practitioner at the workstation, such as a path under their home directory or the account a sign-in
+is held under. A Workstation Identity is in no graph that leaves the workstation and is never merged
+with one from another, so no two implementations need to agree on its key, and this specification
+does not fix what it is made of. Typically it is the tool and the selection passed to it, such as a
+profile or context name, with the store the tool is pointed at where the tool reads more than one.
 
 **A Deployed Resource is keyed by its provider id**: the identifier the provider gives it that is
 unique across the provider, in the one form the provider uses in its own references, so that two
@@ -1103,9 +1097,7 @@ matching name. It is a credential, not a person, and the one thing the estate ma
 identifies a practitioner: what it holds is that practitioner's own, on their own workstation, only
 a source the estate shares establishes the Identity it `assumes`, and a graph that leaves the
 workstation never carries it. Rejected: keying it by the command that activates it, which splits one
-credential across every way it is invoked and can carry a secret in its arguments. Rejected: an
-opaque reference in place of the store's path, which adds a mapping only the workstation can resolve
-and withholds nothing its practitioner does not already hold.
+credential across every way it is invoked and can carry a secret in its arguments.
 
 **A credential is reached by what it acts on, not only by what it assumes.** The credentials
 practitioners hold most include sign-ins as their own user accounts, whose principal is a person and
