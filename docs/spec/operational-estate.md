@@ -53,7 +53,12 @@ file at a pinned commit, or one query to a tool by a pinned identifier. Never a 
 **Nothing about a person.** No individual appears in an estate graph, and no relation in this
 vocabulary has a person as its subject or object. A fact is attributed to the agent that asserted
 it; ownership is by Team; who is on a Team, and which person an agent acts for, are outside the
-estate.
+estate. A Workstation Identity is the one exception. It is in no graph that leaves the workstation
+holding it, so what it holds may identify the practitioner at that workstation, such as a store path
+under their home directory or the account a sign-in names: that is information only that
+practitioner holds already. It is still a credential, not a person, and no Identity is a person even
+there: a sign-in as the practitioner's own user account is reached by what it acts on, never through
+an Identity for the person.
 
 ## 3. Groupings and roles
 
@@ -142,8 +147,8 @@ is a live fact the estate never holds.
 Infrastructure declared outside the declarations of any single Environment, Application, or Service:
 a platform team's repository, stack, or module. The test is where the declaration lives, not how
 many Environments use it today, so a cluster a shared infrastructure repository declares is Core
-Infrastructure while only dev uses it. It is an owner, not a place: Declared Resources and
-Identities are provisioned for it, the Service Instances of the software it installs are in it, and
+Infrastructure while only dev uses it. It is an owner, not a place: Declared Resources are
+provisioned for it, the Service Instances of the software it installs are in it, and
 it is not the cluster provisioned for it.
 
 Its descriptive `name` may be unknown. Adding or changing it does not change its key, which is
@@ -154,10 +159,11 @@ established from its declaration and applied configuration.
 ### Declared Resource
 
 A thing in a cloud or cluster as a declaration states it: a database, a bucket, a load balancer, a
-cluster, a function, a registry repository, a secret. It has exactly one owner. It is what the
-declaration says practitioners expect to exist, not a confirmation that it exists or is running:
-whether it does is a query to the provider. What a provider reports was made of it is a Deployed
-Resource `declaredAs` it.
+cluster, a function, a registry repository, a secret, a role or a service account. It has exactly
+one owner. It is what the declaration says practitioners expect to exist, not a confirmation that it
+exists or is running: whether it does is a query to the provider. What a provider reports was made
+of it is a Deployed Resource `declaredAs` it. A role or service account a repository declares is a
+Declared Resource; the principal something acts as is an Identity `resolvedFrom` it.
 
 ### Deployed Resource
 
@@ -186,10 +192,27 @@ Something that acts: the role a deploy job assumes, the role a workload runs as,
 principal, a managed identity, a permission set people assume, a Kubernetes user. A workload or a
 pipeline `runsAs` it; a practitioner reaches an Environment through one the Environment is
 `accessedAs`. Not a Declared or Deployed Resource: many identities have no owner in the estate and
-no declaration, such as a permission set created in a console, and that is normal rather than a
-gap; and some live in no cloud account, such as an identity provider's group or the OIDC subject a
-role trusts. One a repository's files do declare is `declaredBy` that Repository. Never a human
-principal: a user account named after a person stays out.
+no declaration, such as a permission set created in a console, and that is normal rather than a gap;
+and some live in no cloud account, such as an identity provider's group or the OIDC subject a role
+trusts. The role or service account a repository's files declare is a Declared Resource, and the
+Identity is `resolvedFrom` it. Not a Workstation Identity, the credential one workstation holds for
+it. Never a human principal: a user account named after a person stays out.
+
+### Workstation Identity
+
+A credential held on one workstation that a local process uses to act in the estate: a named
+profile, a cluster context, a cached sign-in. It `actsOn` the Cloud Account or cluster its
+configuration points it at, and it `assumes` the Identity its configuration names or hands
+authentication off to, where it has one. Its key is whatever lets its implementation activate it
+again. It is local to the workstation: no source the estate shares establishes one, and it is in no
+graph that leaves the workstation. Not the principal it leads to, which is an Identity. Not a
+person, though it may hold what identifies the practitioner at its workstation, such as a store path
+under their home directory, because it never leaves that workstation; a sign-in as the
+practitioner's own user account assumes nothing, because no Identity is a person, while one that
+names a permission set or role assumes that. Not the credential name a repository's scripts pass,
+which is a value on an Access. Never a secret value.
+
+*Aliases:* "profile", "local credential".
 
 ### Cloud Account
 
@@ -307,7 +330,7 @@ asserted too; the annotation syntax does this, and section 7 requires it of ever
 | Relation | From | To | Carries |
 |---|---|---|---|
 | `declaredIn` | Service, Pipeline, Core Infrastructure, Declared Resource | Repository | |
-| `declaredBy` | Identity | Repository | |
+| `resolvedFrom` | Identity | Declared Resource | |
 | `declaredAs` | Deployed Resource | Declared Resource | |
 | `inScope` | Service Instance | Scope | |
 | `memberOf` | Service | Application | |
@@ -320,7 +343,7 @@ asserted too; the annotation syntax does this, and section 7 requires it of ever
 | `builds` | Pipeline | Service | job, tag scheme |
 | `deliversTo` | Pipeline | Service Instance, Declared Resource, Deployed Resource, External System | job |
 | `pullsFrom` | Service Instance | Service Instance, Declared Resource, Deployed Resource, External System | image reference, pull secret name |
-| `provisionedFor` | Declared Resource, Identity | Environment, Core Infrastructure, Software, Service Instance | |
+| `provisionedFor` | Declared Resource | Environment, Core Infrastructure, Software, Service Instance | |
 | `runsOn` | Service Instance | Declared Resource, Deployed Resource | |
 | `providedAs` | Service Instance | Declared Resource, Deployed Resource | |
 | `within` | Declared Resource, Deployed Resource, Identity, Cloud Account | Cloud Account, Declared Resource, Deployed Resource | |
@@ -331,7 +354,9 @@ asserted too; the annotation syntax does this, and section 7 requires it of ever
 | `restoresFrom` | Pipeline, Runtime | Runtime, External System | job, sources restored |
 | `accessedAs` | Environment | Identity | declared credential name, account used in |
 | `runsAs` | Service Instance, Pipeline | Identity | job |
-| `trusts` | Identity | Pipeline, Repository, Identity, Declared Resource, Deployed Resource | |
+| `assumes` | Workstation Identity | Identity | |
+| `actsOn` | Workstation Identity | Cloud Account, Declared Resource, Deployed Resource | |
+| `trusts` | Identity, Declared Resource | Pipeline, Repository, Identity, Declared Resource, Deployed Resource | |
 | `ownedBy` | Application, Service, Repository, Core Infrastructure, Cloud Account, Declared Resource, Identity | Team | |
 
 ### Containment
@@ -345,14 +370,20 @@ declaration installs it.
 
 ### Identity declarations
 
-`declaredBy` runs from an Identity to the Repository whose files declare it, where one does. An
-Identity has at most one, and many have none. It is not `declaredIn`: an Identity is keyed by its
-provider's identifier, so the Repository is not part of its key, and an Identity whose declaration
-moves to another Repository is the same Identity. It sits beside `provisionedFor`, which names the
-owner the declaration sits inside: `provisionedFor` says what an Identity belongs to, `declaredBy`
-says where it is written. An Identity provisioned for an Environment reaches the Repository that
-declares it only through `declaredBy`, because an Environment has no `declaredIn` and may be
-`deployedFrom` several Repositories.
+`resolvedFrom` runs from an Identity to the Declared Resource whose declaration creates it, where
+the estate has read one. An Identity has at most one at a time, and many have none. The join is by
+the provider's identifier: a declaration is an Identity's when the identifier it gives, read with
+every file it is computed from cited, is the Identity's key. A declaration whose identifier still
+names a variable no cited file sets draws no `resolvedFrom` until the value is read, and its
+Declared Resource is in the graph meanwhile. A declaration alone establishes no Identity: what
+establishes one is a workload or pipeline that acts as it, an Environment reached through it, a
+trust policy that names it by its provider identifier, as a role's policy names an identity
+provider's group or an OIDC subject, or a report of it, such as a provisioning tool's record, which
+gives the identifier and the declaration together. It is not `declaredIn`: an Identity is keyed by
+its provider's identifier, so no Repository is part of its key, and an Identity whose declaration
+moves to another Repository is the same Identity, its earlier `resolvedFrom` invalidated and never
+rewritten, `resolvedFrom` another Declared Resource. The Repository that declares it and the owner
+it belongs to are the Declared Resource's own, its `declaredIn` and its `provisionedFor`.
 
 ### Declaration and deployment
 
@@ -425,11 +456,11 @@ part of, `ownedBy` says whose it is.
 role people assume, or the profile name the repository's scripts pass. It is not the Identity a
 pipeline acts as, even where that pipeline deploys the Environment: a role only a pipeline can
 assume, or a profile a job writes for itself, is no credential a workstation holds, and it is a
-`runsAs`. It is not where the Environment runs, and it is not derivable, because it is read from
-the repository's own configuration. An Environment spanning accounts has one per credential. A
-declared role is an Identity; a declared profile name is not an estate thing but the team's agreed
-name for a credential, carried on the relation so that whoever holds a local credential by that
-name can match it to the Identity.
+`runsAs`. It is not where the Environment runs, and it is not derivable, because it is read from the
+repository's own configuration. An Environment spanning accounts has one per credential. A role
+people assume is an Identity; a profile name a repository's scripts pass is not an estate thing but
+the team's agreed name for a credential, carried on the relation so that a Workstation Identity held
+under that name is a candidate for the Identity.
 
 An Access carries the Cloud Account its credential is `usedIn`, where a repository states it: the
 account a profile's checked-in configuration names, or the one a runbook signs operators in to. It
@@ -448,14 +479,87 @@ as it, one detail per job, because the jobs of one definition file commonly assu
 such as one per Environment, and a question about what a deploy reaches has to follow the job that
 deploys.
 
-`trusts` runs from an Identity to the Pipeline, Repository, Identity, or resource its trust policy
+`trusts` runs from a principal to the Pipeline, Repository, Identity, or resource its trust policy
 allows to assume it, read from the declaration; the resource is a federation provider, a Declared
 Resource or, where a module creates it, a Deployed Resource, such as a cluster's OIDC provider that
-workloads assume roles through. A question that starts from a role needs no relation, because the
-policy is in the file the Identity cites; a question that starts from a repository, what it can
-reach if compromised, would otherwise be a search across every repository that declares roles.
-Chained assumption is a multi-hop walk. The walk ends at roles and the accounts they are within:
-what a role permits is a read of its cited policy, never an effective permission.
+workloads assume roles through. Its subject is the Declared Resource that declares the principal the
+policy governs, so that a declared role nothing acts as yet still states what it trusts. That holds
+wherever the policy is written: a policy declared apart from its principal, as a separate binding,
+is cited as the evidence, and is not the subject. The subject is the Identity instead where the
+principal's declaration has not been read, or where one Declared Resource stands for several
+principals, as a call to a module the repository does not contain may: each principal's trust is
+then stated on its own Identity, and waits for it, so that no two principals share one subject. The
+same holds of the target: a policy that names one principal of a Declared Resource standing for
+several, as a reference to one output of such a module call does, `trusts` that principal's
+Identity, and waits for it, never the shared declaration. A walk from an Identity follows
+`resolvedFrom` to reach trust stated on its declaration. A question that starts from a role needs no
+relation, because the policy is in the file the declaration cites; a question that starts from a
+repository, what it can reach if compromised, would otherwise be a search across every repository
+that declares roles. Chained assumption is a multi-hop walk, and at a role whose declaration stands
+for one principal it continues from both the declaration and the Identity `resolvedFrom` it, because
+one policy may name the declaration and another the Identity for the same principal. Where one
+Declared Resource stands for several principals, the walk continues only from the Identity it
+reached, so that one principal's reach is never another's. The walk ends at roles and the accounts
+they are within: what a role permits is a read of its cited policy, never an effective permission.
+
+`assumes` runs from a Workstation Identity to the Identity it lets a local process act as. It is
+established where the credential's own configuration gives that Identity's provider identifier, such
+as the role a profile names, or where the configuration hands authentication to a command that gives
+it, or to another Workstation Identity on the same workstation, such as a cluster context whose
+sign-in command names a profile. A principal the command gives itself, such as a role it is told to
+assume, is the one the credential acts as. Otherwise the credential `assumes` what the one it names
+assumes, and where that one signs in through another in turn, the Identity at the end of the chain:
+each link is read from a configuration on the workstation, and the tool makes the hand-offs when the
+credential is activated. A command that gives no principal and names no credential the workstation
+holds establishes nothing. A name that matches an Access's credential name is a candidate and never
+the relation, because one name may lead to different principals on different workstations. It is not
+`runsAs`, whose subject is a workload or a pipeline, and not `accessedAs`, which is read from a
+repository and says which Identity an Environment is reached through. Only a source the estate
+shares establishes an Identity, so a Workstation Identity whose configuration neither names a
+principal nor hands authentication off to a credential that does, such as a sign-in as the
+practitioner's own user account, or whose Identity is not in the estate, assumes nothing, and is
+reached by what it `actsOn`.
+
+`actsOn` runs from a Workstation Identity to what its configuration points it at: the Cloud Account
+a profile signs in to, the project a configuration sets, each subscription a sign-in lists, or the
+cluster a context names. A context's namespace is not what it acts on: it is a default any command
+can override, and the context reaches every namespace in the cluster its principal is allowed into.
+It is read from the credential's own configuration and held only on that workstation, as `assumes`
+is. A credential reaches what it acts on and everything `within` that, so a walk from the thing to
+be operated, a Declared or Deployed Resource or what a Service Instance `runsOn` or is `providedAs`,
+up its `within` chain meets every credential that can be pointed at it, nearest first: a context
+that acts on a cluster comes before a profile that acts on the account the cluster is within,
+because a workload in the cluster is operated through the cluster's own interface. A credential that
+acts on several, as a sign-in that lists several subscriptions does, is activated pointed at the one
+the walk matched, never at the default its configuration selects, which may be another. One
+Environment spans accounts, clouds, and tools, so the walk starts from the thing, not the
+Environment. It is not `usedIn`, which is read from a repository and says where a team's agreed
+credential is used, and not `assumes`: a credential that acts on an account says where it points,
+not that what it acts as holds any right there, which the provider answers when the credential is
+used.
+
+The two chain. From an Environment, `accessedAs` leads to the Identity it is reached through, and
+`assumedBy`, the inverse of `assumes`, leads from that Identity to the credential this workstation
+holds for it; `resolvedFrom` leads from the same Identity to the declaration that creates it. Here
+the `platform` repository declares the role `shop-prod-admin`, `shop`'s scripts pass the profile
+name `prod-admin` to operate prod, and one workstation holds a profile for the role:
+
+```turtle
+:shop-prod estate:accessedAs :role-shop-prod-admin
+    ~ :shop-prod.accessedAs.role-shop-prod-admin.shop-prod-account
+    {| estate:credentialName "prod-admin" ; estate:usedIn :shop-prod-account |} .
+:role-shop-prod-admin estate:within :identity-host ;
+    estate:resolvedFrom :platform.role.shop_prod_admin .
+:platform.role.shop_prod_admin estate:declaredIn :platform ;
+    estate:provisionedFor :platform-core .
+:workstation.prod-admin estate:assumes :role-shop-prod-admin ;
+    estate:actsOn :shop-prod-account .
+```
+
+Every statement but the last is read from a repository and is the same for every reader. The last is
+held only on the workstation that holds the credential, so "which of my credentials reaches prod" is
+answered there and nowhere else, and "where is that role declared, and who owns it" is answered the
+same for everyone.
 
 ### Reach
 
@@ -657,6 +761,7 @@ or account name would put "cluster" in identifiers read by people who think "pro
 | Declared Resource | the Repository that declares it, a source kind, the declared address, and its root's applied configuration |
 | Deployed Resource | its provider and the provider's id for it |
 | Identity | its provider and the provider's identifier for it |
+| Workstation Identity | whatever lets its implementation activate the same credential again |
 | Cloud Account | its provider and the provider's id |
 | External System | its kind and its address, where it is reached at one; otherwise its provider, kind, and name |
 | Team | its name |
@@ -726,6 +831,16 @@ is not an address: the reference waits until it is read. A system with no addres
 database or a tool known only by its name, is keyed by its provider, kind, and name, because there
 the provider is what tells two of them apart.
 
+**A Workstation Identity is keyed by what activates it.** Its key is whatever lets its
+implementation activate the same credential again: stable while the credential's configuration is
+unchanged, never changed by another credential added beside it, distinct for two credentials a tool
+would activate differently, and never carrying a secret. It may hold what identifies the
+practitioner at the workstation, such as a path under their home directory or the account a sign-in
+is held under. A Workstation Identity is in no graph that leaves the workstation and is never merged
+with one from another, so no two implementations need to agree on its key, and this specification
+does not fix what it is made of. Typically it is the tool and the selection passed to it, such as a
+profile or context name, with the store the tool is pointed at where the tool reads more than one.
+
 **A Deployed Resource is keyed by its provider id**: the identifier the provider gives it that is
 unique across the provider, in the one form the provider uses in its own references, so that two
 readers key one thing the same way. A thing the provider replaces under a new id is a new Deployed
@@ -788,7 +903,7 @@ a Service Instance; one provisioned for an Application or Service is in no Envir
 Environments is `connectsTo`, never shared membership, and a `connectsTo` from one Environment into
 another is a gap worth surfacing. A Deployed Resource takes the owner of the Declared Resource it is
 `declaredAs` and has none of its own; one `declaredAs` nothing has no owner, which is a gap, not an
-error. An Identity is `provisionedFor` its declaring owner when it has one.
+error.
 
 Further constraints, each to be stated as a SHACL shape. The ones about details are checked today as
 SPARQL 1.2 queries, until SHACL 1.2 is published:
@@ -810,7 +925,10 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
 - `ownedBy` targets only a Team.
 - A `readsSecretsFrom` carries no secret value, and no key carries one.
 - A Deployed Resource has at most one `declaredAs` with no `prov:invalidatedAtTime`.
-- Only an Identity is `declaredBy` a Repository, and it is `declaredBy` at most one.
+- Only an Identity is `resolvedFrom`, its target is a Declared Resource, and it has at most one
+  `resolvedFrom` with no `prov:invalidatedAtTime`.
+- A Workstation Identity, an `assumes`, and an `actsOn` are in no graph that leaves the workstation
+  holding them.
 - No individual `prov:Person` appears in an estate graph.
 - Only a Declared or Deployed Resource carries `networkRole`, `region`, `zone`, or `accountZone`,
   and at most one `networkRole`.
@@ -950,17 +1068,46 @@ directly when it has no Services, matches how monolith teams speak, but gives ev
 software two paths and needs a rule for which applies; and a monolith that grows a second deployable
 would move its existing Instance from Application to Service.
 
-**Identity is not a resource, declared or deployed.** As a subclass it would need exceptions to both
-the one-owner rule and the undeclared-is-a-gap rule on the day it landed, and it could not hold
-identities that live in no cloud account.
+**Identity is not a resource, declared or deployed; its declaration is.** As a subclass it would
+need exceptions to both the one-owner rule and the undeclared-is-a-gap rule on the day it landed,
+and it could not hold identities that live in no cloud account. Holding the declaration as the
+Identity itself was rejected too: an Identity needs its provider's identifier, so a declared role
+whose identifier is computed from a value no file sets, which is usual for the roles a pipeline
+assumes, would not be in the graph at all. So the declaration is a Declared Resource, with one owner
+like any other, and the principal is an Identity `resolvedFrom` it.
 
-**An Identity's Repository is `declaredBy`, not `declaredIn`.** `declaredIn` is containment: the
+**An Identity's declaration is `resolvedFrom`, not `declaredIn`.** `declaredIn` is containment: the
 Repository is part of the child's key, so it has exactly one. An Identity is keyed by its provider's
 identifier, independent of where it is declared, and many Identities have no declaration at all.
 Widening `declaredIn` to Identity would give it two meanings, part of the key for some classes and
 optional provenance for one, and every reader that derives a key from it would need an exception.
-Reaching the Repository through `provisionedFor` alone answers only when the owner is declared in a
-Repository; an Environment owner leads to every Repository it is `deployedFrom`.
+`resolvedFrom` ends at the Declared Resource rather than the Repository, so the Repository, the
+owner, and what applies the declaration are reached as they are for any resource, and an Identity
+needs no `provisionedFor` of its own.
+
+**The join from an Identity is named for resolving, not declaring.** `declaredIn` and `declaredAs`
+state what holds of every subject they apply to, and a Deployed Resource with no `declaredAs` is a
+gap. An Identity's join holds only where a declaration has been read and its identifier resolved,
+and its absence is normal. A name beside those two would read as the same kind of fact.
+
+**A Workstation Identity is in the vocabulary, and in no exchanged graph.** Which credential to
+activate to operate a thing ends at a credential only that workstation holds. Left outside the
+vocabulary, each implementation would hold it in a form of its own, joined to the estate by a
+matching name. It is a credential, not a person, and the one thing the estate may hold that
+identifies a practitioner: what it holds is that practitioner's own, on their own workstation, only
+a source the estate shares establishes the Identity it `assumes`, and a graph that leaves the
+workstation never carries it. Rejected: keying it by the command that activates it, which splits one
+credential across every way it is invoked and can carry a secret in its arguments.
+
+**A credential is reached by what it acts on, not only by what it assumes.** The credentials
+practitioners hold most include sign-ins as their own user accounts, whose principal is a person and
+so never in the estate; a route through `assumes` alone leaves them unreachable. `actsOn` reaches
+them through the account or cluster they point at, which their configuration states and the estate
+already holds, without an Identity for who signed in. It also tells apart credentials an
+Environment's Identities cannot: the credential for a workload in a cluster is the cluster's
+context, not the profile that signs in to the cluster's account. Rejected: answering per
+Environment, which returns every credential the Environment's accounts accept and leaves the agent
+to choose among them by search.
 
 **A link's far side is an External System, not a class of its own.** What a dedicated link lands
 on, or a hosted API a workload calls, is referenced and provisioned by nothing in the estate, which

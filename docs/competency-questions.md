@@ -373,17 +373,32 @@ Terms: Deployed Resource, `declaredAs`, `connectsTo`, `runsOn`; route reads (too
   three of them, so the walk starts from the same resource for everyone. A route is read where it
   is cited, never computed into an effective path.
 
-### How do I reach prod's state, or prod's cluster, from this workstation?
+### Which credential on this workstation do I activate to operate this, and with which tool?
 
-Terms: Cloud Account, Identity, `within`, `accessedAs`, `usedIn`; a local credential
-(outside the estate).
+Asked of prod's state bucket, a function, prod's cluster, or a workload in that cluster.
 
-- **Estate returns.** The Cloud Account holding the state bucket, or the cluster; the Identities
-  `within` it; and, on each `accessedAs` prod's repositories declare, the credential name and the
-  Cloud Account it is `usedIn`.
-- **Last mile.** Use the local profile or kube context that maps to one of those Identities.
-- **Same for everyone.** Every workstation maps its own credentials to the same Identities; the
-  estate never holds a credential or a person.
+Terms: Declared Resource, Deployed Resource, Service Instance, `runsOn`, `providedAs`, `within`,
+Cloud Account, Workstation Identity, `actsOn`, `assumes`, Identity, `accessedAs`, `usedIn`.
+
+- **Estate returns.** The thing to operate, or for a Service Instance the resource it `runsOn` or is
+  `providedAs`, and the chain of what it is `within` up to its Cloud Account; each Workstation
+  Identity on this workstation that `actsOn` one of them, nearest first, with what activates it, and
+  the Identity it `assumes` where it assumes one; and the Identities the thing's Environment is
+  `accessedAs`, with each credential name and the Cloud Account it is `usedIn`. Asked of an
+  Environment, the same for each Declared Resource `provisionedFor` it and each Service Instance
+  `inScope` of it, so that an Environment spanning accounts, clouds, and tools gets a credential per
+  thing, not one for all.
+- **Last mile.** None: activate the first credential and, where it acts on several accounts or
+  clusters, point it at the one the walk matched, never at its stored default. Where several act on
+  the same thing, one that `assumes` an Identity the Environment is `accessedAs` is the team's
+  agreed one. Whether what it acts as holds a right there is the provider's answer, given when it is
+  used. Where none acts on the thing, the local profile or context named as the Access's credential
+  name is a candidate: one read of its own configuration says what it acts on and assumes.
+- **Same for everyone.** The thing, its `within` chain, the Identities, and the accounts are read
+  from the repositories at a commit and are the same for every reader. Which credentials act on them
+  differs by workstation and is held only there: no graph that leaves a workstation carries a
+  credential, and a sign-in as the practitioner's own user account is reached by what it acts on,
+  never through an Identity for the person.
 
 ### Which account does each of prod's credentials sign in to, and what can it do there?
 
@@ -401,10 +416,16 @@ and the provider's reads (tool).
 
 ### If this repository is compromised, what can it reach?
 
-Terms: Pipeline; Identity, `trusts`, `within`; policy reads (tool).
+Terms: Pipeline; Identity, Declared Resource, `trusts`, `resolvedFrom`, `within`; policy reads
+(tool).
 
-- **Estate returns.** The repository's Pipelines, every Identity that `trusts` them or trusts one
-  that does, and the Cloud Account or cluster each is `within`, each cited to its trust policy.
+- **Estate returns.** The repository's Pipelines, and every declared role or Identity that `trusts`
+  one of them or anything already reached, where at a role whose declaration stands for one
+  principal the walk continues from both the declaration and the Identity `resolvedFrom` it, so that
+  a role whose policy names the Identity rather than the declaration is still reached, and where one
+  declaration stands for several principals it continues only from the Identity reached, which is
+  what a policy naming one of those principals `trusts`; and the Cloud Account or cluster each is
+  `within`, each cited to its trust policy.
 - **Last mile.** Read each role's cited policy for what it permits.
 - **Same for everyone.** The set of roles is a walk over declared trust, never a search across
   the repositories that declare roles.
@@ -423,15 +444,32 @@ Terms: Pipeline, Identity, `runsAs`, `within`, Cloud Account; policy reads (tool
 
 ### Where is this identity declared, and what applies its declaration?
 
-Terms: Identity, `declaredBy`, `provisionedFor`, Pipeline, `deploys`.
+Terms: Identity, `resolvedFrom`, Declared Resource, `declaredIn`, `provisionedFor`, Pipeline,
+`deploys`.
 
-- **Estate returns.** The Repository the Identity is `declaredBy`, with the line that declares it,
-  pinned to a commit; the owner it is `provisionedFor`; and the Pipeline and job that `deploys`
-  that owner. For an Identity no repository declares, no Repository, and the answer says so.
+- **Estate returns.** The Declared Resource the Identity is `resolvedFrom`, with the line that
+  declares it, pinned to a commit; the Repository that resource is `declaredIn`; the owner it is
+  `provisionedFor`; and the Pipeline and job that `deploys` that owner. For an Identity with no
+  `resolvedFrom`, no declaration, and the answer says so.
 - **Last mile.** None for where. One read of the cited declaration for how it is configured.
-- **Same for everyone.** The Repository is read from the declaration, never inferred from the
-  owner: an Identity provisioned for an Environment would otherwise lead to every Repository the
-  Environment is `deployedFrom`, and two readers would pick different ones.
+- **Same for everyone.** The declaration is joined by the provider's identifier, never by a
+  matching name, and the Repository and the owner are the Declared Resource's own.
+
+### Which declared roles are unused in this estate?
+
+Terms: Declared Resource, Identity, `resolvedFrom`, `runsAs`, `accessedAs`, `assumes`.
+
+- **Estate returns.** For each source kind whose declared address names the resource's type, the
+  Declared Resources whose address is a role's or a service account's, in two lists. First, those
+  an Identity is `resolvedFrom` that no workload or pipeline `runsAs` and no Environment is
+  `accessedAs`. Second, those no Identity is `resolvedFrom`, reported as unresolved, not as unused:
+  the identifier may be unread, or what acts as the role may be. Each comes with its declaring line
+  and its owner. Declarations of a source kind whose address does not name the type are named as
+  not classified.
+- **Last mile.** For the first list, one query to the provider for whether the principal was used,
+  by the Identity's identifier. None for the second, which has no identifier to query by.
+- **Same for everyone.** Both lists are relative to the sources the estate has read, which the
+  answer names, so no reader takes "nothing read acts as it" for "nothing uses it".
 
 ## Network placement
 
@@ -852,13 +890,15 @@ Terms: `runsOn`, `inScope`, Core Infrastructure; `instantiatedFrom`.
 
 ### What breaks if this cluster is deleted?
 
-Terms: `connectsTo`, `provisionedFor`, `trusts`, `runsOn`; Deployed Resource, `declaredAs`.
+Terms: `connectsTo`, `provisionedFor`, `trusts`, `resolvedFrom`, `runsOn`; Deployed Resource,
+`declaredAs`.
 
 - **Estate returns.** The Instances that `runsOn` it; what it `connectsTo`, its subnets and security
   groups, and whatever else `connectsTo` those; the Declared Resources provisioned for the same Core
-  Infrastructure, which share its declaration; every Identity that `trusts` its OIDC provider; the
-  Deployed Resources `declaredAs` each, with their as-of; the Core Infrastructure it is
-  provisioned for, the Pipeline job that `deploys` it, and the commit its declaration was read at.
+  Infrastructure, which share its declaration; every declared role or Identity that `trusts` its
+  OIDC provider, and each Identity `resolvedFrom` one of those roles; the Deployed Resources
+  `declaredAs` each, with their as-of; the Core Infrastructure it is provisioned for, the Pipeline
+  job that `deploys` it, and the commit its declaration was read at.
 - **Last mile.** Read the cited declarations for what a shared resource would lose; whether each
   still exists is a query to the cloud. Before any plan or destroy from the declaring job, compare
   the declaration at its commit with the live resource: a resource changed from somewhere else,

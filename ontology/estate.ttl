@@ -119,7 +119,7 @@ estate:CoreInfrastructure
     rdfs:subClassOf estate:Scope ;
     rdfs:label "Core Infrastructure"@en ;
     skos:altLabel "landing zone"@en ;
-    skos:definition "Infrastructure declared outside the declarations of any single Environment, Application, or Service: a platform team's repository, stack, or module. It is an owner: Declared Resources and Identities are provisioned for it, and the Service Instances of the software it installs are in it. The test is where the declaration lives, not how many Environments use it today."@en ;
+    skos:definition "Infrastructure declared outside the declarations of any single Environment, Application, or Service: a platform team's repository, stack, or module. It is an owner: Declared Resources are provisioned for it, and the Service Instances of the software it installs are in it. The test is where the declaration lives, not how many Environments use it today."@en ;
     skos:scopeNote "Not a place and not the cluster provisioned for it, which is a Declared Resource. Not an Application."@en ;
     estate:keyRule "The Repository, the stack, module, or root that declares it, and its applied configuration: everything selected for one application of the root, where anything is."@en ;
     estate:maturity "draft" .
@@ -128,8 +128,8 @@ estate:DeclaredResource
     a owl:Class ;
     rdfs:subClassOf estate:Runtime ;
     rdfs:label "Declared Resource"@en ;
-    skos:definition "A thing in a cloud or cluster as a declaration states it: a database, a bucket, a load balancer, a cluster, a function, a registry repository, a secret. It has exactly one owner. What a provider reports was made of it is a Deployed Resource declaredAs it."@en ;
-    skos:scopeNote "Not a confirmation that the thing exists or is running: whether it does is a query to the provider. Not what a provider reports was made of it, which is a Deployed Resource. Not an Identity and not a Cloud Account."@en ;
+    skos:definition "A thing in a cloud or cluster as a declaration states it: a database, a bucket, a load balancer, a cluster, a function, a registry repository, a secret, a role or a service account. It has exactly one owner. What a provider reports was made of it is a Deployed Resource declaredAs it."@en ;
+    skos:scopeNote "Not a confirmation that the thing exists or is running: whether it does is a query to the provider. Not what a provider reports was made of it, which is a Deployed Resource. Not an Identity and not a Cloud Account: a role or service account a repository declares is a Declared Resource, and the principal something acts as is an Identity resolvedFrom it."@en ;
     estate:keyRule "The Repository that declares it, a source kind, the declared address (an instance address for each resource a repeated declaration creates), and its root's applied configuration: everything selected for one application of the root, where anything is."@en ;
     estate:maturity "draft" .
 
@@ -147,9 +147,19 @@ estate:Identity
     a owl:Class ;
     rdfs:subClassOf estate:Entity ;
     rdfs:label "Identity"@en ;
-    skos:definition "Something that acts: the role a deploy job assumes, the role a workload runs as, a service principal, a managed identity, a permission set people assume, a Kubernetes user. It may have no declaration and no owner in the estate, which is normal rather than a gap."@en ;
-    skos:scopeNote "Not a Declared or Deployed Resource, and never a human principal: a user account named after a person stays out of the estate."@en ;
+    skos:definition "Something that acts: the role a deploy job assumes, the role a workload runs as, a service principal, a managed identity, a permission set people assume, a Kubernetes user. It is established by a workload or pipeline that acts as it, an Environment reached through it, a trust policy that names it by its provider identifier, or a report of it, never by its own declaration alone or a Workstation Identity. It may have no declaration and no owner in the estate, which is normal rather than a gap."@en ;
+    skos:scopeNote "Not a Declared or Deployed Resource: the role or service account a repository declares is a Declared Resource, which the Identity is resolvedFrom. Not a credential held on a workstation, which is a Workstation Identity. Never a human principal: a user account named after a person stays out of the estate."@en ;
     estate:keyRule "Its provider and the provider's identifier for it. A value that still names a variable, a secret, or a command whose value no cited file sets is not an identifier."@en ;
+    estate:maturity "draft" .
+
+estate:WorkstationIdentity
+    a owl:Class ;
+    rdfs:subClassOf estate:Entity ;
+    rdfs:label "Workstation Identity"@en ;
+    skos:definition "A credential held on one workstation that a local process uses to act in the estate: a named profile, a cluster context, a cached sign-in. It acts on the Cloud Account or cluster its configuration points it at, and assumes the Identity its configuration names or hands authentication off to, where it has one. It is local to that workstation and is in no graph that leaves the workstation."@en ;
+    skos:scopeNote "Not the principal it leads to, which is an Identity. Not a person, though it may hold what identifies the practitioner at its workstation, such as a store path under their home directory, because it never leaves that workstation; a sign-in as the practitioner's own user account assumes nothing, because no Identity is a person, while one that names a permission set or role assumes that. Not the credential name a repository's scripts pass, which is a value on an Access. Never a secret value."@en ;
+    skos:altLabel "profile"@en, "local credential"@en ;
+    estate:keyRule "Whatever lets its implementation activate the same credential again: stable while the credential's configuration is unchanged, never changed by another credential added beside it, distinct for two credentials a tool would activate differently, and never carrying a secret. It may hold what identifies the practitioner at the workstation. It is in no graph that leaves the workstation and is never merged with one from another, so no two implementations need to agree on it; typically it is the tool and the selection passed to it, with the store where the tool reads more than one."@en ;
     estate:maturity "draft" .
 
 estate:CloudAccount
@@ -209,7 +219,7 @@ estate:Identifier
 [] a owl:AllDisjointClasses ;
     owl:members ( estate:Application estate:Service estate:Environment estate:ServiceInstance
                   estate:CoreInfrastructure estate:DeclaredResource estate:DeployedResource estate:Identity
-                  estate:CloudAccount
+                  estate:WorkstationIdentity estate:CloudAccount
                   estate:Repository estate:Pipeline estate:ExternalSystem estate:Team ) .
 
 [] a owl:AllDisjointClasses ;
@@ -304,33 +314,33 @@ estate:deploymentSourceOf
 estate:provisionedFor
     a owl:ObjectProperty ;
     rdfs:label "provisioned for"@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:DeclaredResource estate:Identity ) ] ;
+    rdfs:domain estate:DeclaredResource ;
     rdfs:range [ a owl:Class ; owl:unionOf ( estate:Environment estate:CoreInfrastructure estate:Software estate:ServiceInstance ) ] ;
     owl:inverseOf estate:hasProvisioned ;
-    skos:definition "The owner a Declared Resource or Identity is provisioned for, read from the module or chart boundary its declaration sits inside: an Environment's, a Core Infrastructure's, an Application's or a Service's outside any one Environment, or one Service Instance's. A Declared Resource has exactly one."@en ;
+    skos:definition "The owner a Declared Resource is provisioned for, read from the module or chart boundary its declaration sits inside: an Environment's, a Core Infrastructure's, an Application's or a Service's outside any one Environment, or one Service Instance's. A Declared Resource has exactly one."@en ;
     skos:scopeNote "Not who or what applied the declaration; a Pipeline that applies it deploys its owner."@en ;
     estate:maturity "draft" .
 
 estate:hasProvisioned
     a owl:ObjectProperty ;
     rdfs:label "has provisioned"@en ;
-    skos:definition "A Declared Resource or Identity whose declaration an owner holds."@en ;
+    skos:definition "A Declared Resource whose declaration an owner holds."@en ;
     estate:maturity "draft" .
 
-estate:declaredBy
-    a owl:ObjectProperty, owl:FunctionalProperty ;
-    rdfs:label "declared by"@en ;
-    rdfs:domain estate:Identity ;
-    rdfs:range estate:Repository ;
-    owl:inverseOf estate:declaresIdentity ;
-    skos:definition "The Repository whose files declare an Identity, where one does. An Identity has at most one."@en ;
-    skos:scopeNote "Not part of the Identity's key, which is its provider's identifier, and not declaredIn, which is containment in a key. Not who uses or assumes the Identity: that is runsAs, accessedAs and trusts."@en ;
-    estate:maturity "draft" .
-
-estate:declaresIdentity
+estate:resolvedFrom
     a owl:ObjectProperty ;
-    rdfs:label "declares identity"@en ;
-    skos:definition "An Identity a Repository's files declare."@en ;
+    rdfs:label "resolved from"@en ;
+    rdfs:domain estate:Identity ;
+    rdfs:range estate:DeclaredResource ;
+    owl:inverseOf estate:resolvesTo ;
+    skos:definition "The Declared Resource whose declaration creates an Identity, where the estate has read one and it gives the Identity's provider identifier. An Identity has at most one that has not been invalidated."@en ;
+    skos:scopeNote "Not part of the Identity's key, which is its provider's identifier, and not declaredIn, which is containment in a key. Not declaredAs, whose subject is a Deployed Resource. Not who uses or assumes the Identity: that is runsAs, accessedAs, trusts and assumes."@en ;
+    estate:maturity "draft" .
+
+estate:resolvesTo
+    a owl:ObjectProperty ;
+    rdfs:label "resolves to"@en ;
+    skos:definition "An Identity a Declared Resource's declaration creates."@en ;
     estate:maturity "draft" .
 
 estate:runsOn
@@ -439,20 +449,52 @@ estate:actsFor
     skos:definition "A workload or pipeline that acts as an Identity."@en ;
     estate:maturity "draft" .
 
+estate:assumes
+    a owl:ObjectProperty ;
+    rdfs:label "assumes"@en ;
+    rdfs:domain estate:WorkstationIdentity ;
+    rdfs:range estate:Identity ;
+    owl:inverseOf estate:assumedBy ;
+    skos:definition "The Identity a Workstation Identity lets a local process act as, established where the credential's own configuration gives that Identity's provider identifier, or hands authentication to a command that gives it, or to another Workstation Identity on the same workstation, whose Identity it then assumes, at the end of any chain of such hand-offs. A principal the command gives itself takes precedence."@en ;
+    skos:scopeNote "Not runsAs, whose subject is a workload or a pipeline. Not accessedAs, which is read from a repository and says which Identity an Environment is reached through. Not established by a name matching an Access's credential name, which the same name on another workstation may not mean, or by a command that names no credential the workstation holds. In no graph that leaves the workstation."@en ;
+    estate:maturity "draft" .
+
+estate:assumedBy
+    a owl:ObjectProperty ;
+    rdfs:label "assumed by"@en ;
+    skos:definition "A Workstation Identity that lets a local process act as an Identity."@en ;
+    estate:maturity "draft" .
+
+estate:actsOn
+    a owl:ObjectProperty ;
+    rdfs:label "acts on"@en ;
+    rdfs:domain estate:WorkstationIdentity ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( estate:CloudAccount estate:DeclaredResource estate:DeployedResource ) ] ;
+    owl:inverseOf estate:actedOnBy ;
+    skos:definition "What a Workstation Identity's configuration points it at: the Cloud Account a profile signs in to, the project a configuration sets, each subscription a sign-in lists, or the cluster a context names, never a context's namespace, which is a default any command can override. The credential reaches that and everything within it."@en ;
+    skos:scopeNote "Not usedIn, which is read from a repository and says where a team's agreed credential is used. Not assumes: it says where a credential points, never that what it acts as holds any right there, which the provider answers. In no graph that leaves the workstation."@en ;
+    estate:maturity "draft" .
+
+estate:actedOnBy
+    a owl:ObjectProperty ;
+    rdfs:label "acted on by"@en ;
+    skos:definition "A Workstation Identity whose configuration points it at a Cloud Account or cluster."@en ;
+    estate:maturity "draft" .
+
 estate:trusts
     a owl:ObjectProperty ;
     rdfs:label "trusts"@en ;
-    rdfs:domain estate:Identity ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:Identity estate:DeclaredResource ) ] ;
     rdfs:range [ a owl:Class ; owl:unionOf ( estate:Pipeline estate:Repository estate:Identity estate:DeclaredResource estate:DeployedResource ) ] ;
     owl:inverseOf estate:trustedBy ;
-    skos:definition "What an Identity's trust policy allows to assume it, read from the declaration: a Pipeline or Repository by its CI identity, another Identity, or a Declared or Deployed Resource such as a cluster's OIDC provider."@en ;
+    skos:definition "What a principal's trust policy allows to assume it, read from the declaration: a Pipeline or Repository by its CI identity, another Identity, or a Declared or Deployed Resource such as a cluster's OIDC provider. Its subject is the Declared Resource that declares the one principal the policy governs, wherever the policy itself is declared, or the Identity where that declaration has not been read or declares more than one principal, as a call to a module the repository does not contain may. A policy that names one principal of such a declaration trusts that principal's Identity, and waits for it, never the shared declaration."@en ;
     skos:scopeNote "Not what the Identity is permitted to do, which is a reading of its cited policy, never an effective permission."@en ;
     estate:maturity "draft" .
 
 estate:trustedBy
     a owl:ObjectProperty ;
     rdfs:label "trusted by"@en ;
-    skos:definition "An Identity whose trust policy allows something to assume it."@en ;
+    skos:definition "An Identity, or a Declared Resource that declares one, whose trust policy allows something to assume it."@en ;
     estate:maturity "draft" .
 
 estate:ownedBy
@@ -708,7 +750,7 @@ estate:accessedAs
     rdfs:range estate:Identity ;
     owl:inverseOf estate:accesses ;
     skos:definition "A credential a practitioner can hold for deploying or operating an Environment: a role people assume, or the profile name the repository's scripts pass."@en ;
-    skos:scopeNote "Not the Identity a pipeline acts as, which is runsAs, even where that pipeline deploys the Environment. Not where the Environment runs."@en ;
+    skos:scopeNote "Not the Identity a pipeline acts as, which is runsAs, even where that pipeline deploys the Environment. Not the credential one workstation holds, which is a Workstation Identity that assumes the Identity. Not where the Environment runs."@en ;
     estate:maturity "draft" .
 
 estate:accesses
@@ -1011,7 +1053,7 @@ estate:credentialName
     rdfs:label "credential name"@en ;
     rdfs:domain estate:Access ;
     rdfs:range xsd:string ;
-    skos:definition "The profile name a repository's scripts pass for an Access: the team's agreed name for a credential, matched to local credentials by whoever holds them."@en ;
+    skos:definition "The profile name a repository's scripts pass for an Access: the team's agreed name for a credential. A Workstation Identity held under that name is a candidate for the Identity; the name alone never establishes an assumes."@en ;
     estate:maturity "draft" .
 
 estate:usedIn

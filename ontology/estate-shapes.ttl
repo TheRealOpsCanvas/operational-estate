@@ -140,13 +140,12 @@ shape:EnvironmentTierShape
 
 shape:IdentityDeclarationShape
     a sh:NodeShape ;
-    rdfs:comment "Only an Identity is declaredBy a Repository, and it is declaredBy at most one."@en ;
-    sh:targetSubjectsOf estate:declaredBy ;
+    rdfs:comment "Only an Identity is resolvedFrom, and its target is a Declared Resource. That it has at most one not invalidated is checked with the facts' provenance, as for declaredAs."@en ;
+    sh:targetSubjectsOf estate:resolvedFrom ;
     sh:class estate:Identity ;
     sh:property [
-        sh:path estate:declaredBy ;
-        sh:maxCount 1 ;
-        sh:class estate:Repository ;
+        sh:path estate:resolvedFrom ;
+        sh:class estate:DeclaredResource ;
     ] .
 
 #################################################################
