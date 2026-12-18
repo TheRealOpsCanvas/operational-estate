@@ -397,8 +397,8 @@ Cloud Account, Workstation Identity, `actsOn`, `assumes`, Identity, `accessedAs`
 - **Same for everyone.** The thing, its `within` chain, the Identities, and the accounts are read
   from the repositories at a commit and are the same for every reader. Which credentials act on
   them differs by workstation and is held only there: no graph that leaves a workstation carries a
-  credential, and a sign-in that is the practitioner's own is reached by what it acts on, never by
-  whose it is.
+  credential, and a sign-in that is the practitioner's own is reached by what it acts on, never
+  through an Identity for the person.
 
 ### Which account does each of prod's credentials sign in to, and what can it do there?
 
@@ -419,9 +419,11 @@ and the provider's reads (tool).
 Terms: Pipeline; Identity, Declared Resource, `trusts`, `resolvedFrom`, `within`; policy reads
 (tool).
 
-- **Estate returns.** The repository's Pipelines, every declared role or Identity that `trusts` them
-  or trusts one that does, each Identity `resolvedFrom` one of those roles, and the Cloud Account or
-  cluster each is `within`, each cited to its trust policy.
+- **Estate returns.** The repository's Pipelines, and every declared role or Identity that `trusts`
+  one of them or anything already reached, where at each role reached the walk continues from both
+  its declaration and each Identity `resolvedFrom` it, so that a role whose policy names the
+  Identity rather than the declaration is still reached; and the Cloud Account or cluster each is
+  `within`, each cited to its trust policy.
 - **Last mile.** Read each role's cited policy for what it permits.
 - **Same for everyone.** The set of roles is a walk over declared trust, never a search across
   the repositories that declare roles.

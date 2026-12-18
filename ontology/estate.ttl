@@ -157,9 +157,9 @@ estate:WorkstationIdentity
     rdfs:subClassOf estate:Entity ;
     rdfs:label "Workstation Identity"@en ;
     skos:definition "A credential held on one workstation that a local process uses to act in the estate: a named profile, a cluster context, a cached sign-in. It acts on the Cloud Account or cluster its configuration points it at, and assumes the Identity its configuration names, where it names one. It is local to that workstation and is in no graph that leaves the workstation."@en ;
-    skos:scopeNote "Not the principal it leads to, which is an Identity. Not a person, and it names none: a practitioner's own sign-in is a Workstation Identity that assumes nothing, and who signed in is never held. Not the credential name a repository's scripts pass, which is a value on an Access. Never a secret value."@en ;
+    skos:scopeNote "Not the principal it leads to, which is an Identity. Not a person, though it may hold what identifies the practitioner at its workstation, such as a store path under their home directory, because it never leaves that workstation; a practitioner's own sign-in assumes nothing, because no Identity is a person. Not the credential name a repository's scripts pass, which is a value on an Access. Never a secret value."@en ;
     skos:altLabel "profile"@en, "local credential"@en ;
-    estate:keyRule "Its tool, the store that tool reads it from, as the absolute path the tool resolves with links followed, and its name in that store; the store alone where the store holds one credential. The key is what activates it: the tool, pointed at the store, selecting the name. It never names who signed in, and it is never merged with an entity from another workstation."@en ;
+    estate:keyRule "Its tool, the store that tool reads it from, as the absolute path the tool resolves with links followed, and its name in that store; the store alone where the store holds one credential. The key is what activates it: the tool, pointed at the store, selecting the name. The path may contain the practitioner's own name, which the key keeps because it never leaves the workstation. It never carries a secret, and it is never merged with an entity from another workstation."@en ;
     estate:maturity "draft" .
 
 estate:CloudAccount

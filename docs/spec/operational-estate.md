@@ -53,9 +53,12 @@ file at a pinned commit, or one query to a tool by a pinned identifier. Never a 
 **Nothing about a person.** No individual appears in an estate graph, and no relation in this
 vocabulary has a person as its subject or object. A fact is attributed to the agent that asserted
 it; ownership is by Team; who is on a Team, and which person an agent acts for, are outside the
-estate. A Workstation Identity is a credential on a workstation, not a person: it names no
-individual, and it is in no graph that leaves the workstation holding it. A sign-in that is the
-practitioner's own is held by what it acts on, never by whose it is.
+estate. A Workstation Identity is the one exception. It is in no graph that leaves the workstation
+holding it, so what it holds may identify the practitioner at that workstation, such as a store path
+under their home directory or the account a sign-in names: that is information only that
+practitioner holds already. It is still a credential, not a person, and no Identity is a person even
+there: a practitioner's own sign-in is reached by what it acts on, never through an Identity for the
+person.
 
 ## 3. Groupings and roles
 
@@ -199,13 +202,14 @@ it. Never a human principal: a user account named after a person stays out.
 
 A credential held on one workstation that a local process uses to act in the estate: a named
 profile, a cluster context, a cached sign-in. It `actsOn` the Cloud Account or cluster its
-configuration points it at, and it `assumes` the Identity its configuration names, where it
-names one. Its key is what activates it: the tool, pointed at the store, selecting the name. It is
-local to the workstation: no source the estate shares establishes one, and it is in no graph that
-leaves the workstation. Not the principal it leads to, which is an Identity. Not a person, and it
-names none: a practitioner's own sign-in is a Workstation Identity that assumes nothing, and who
-signed in is never held. Not the credential name a repository's scripts pass, which is a value on
-an Access. Never a secret value.
+configuration points it at, and it `assumes` the Identity its configuration names, where it names
+one. Its key is what activates it: the tool, pointed at the store, selecting the name. It is local
+to the workstation: no source the estate shares establishes one, and it is in no graph that leaves
+the workstation. Not the principal it leads to, which is an Identity. Not a person, though it may
+hold what identifies the practitioner at its workstation, such as a store path under their home
+directory, because it never leaves that workstation; a practitioner's own sign-in assumes nothing,
+because no Identity is a person. Not the credential name a repository's scripts pass, which is a
+value on an Access. Never a secret value.
 
 *Aliases:* "profile", "local credential".
 
@@ -486,9 +490,11 @@ then stated on its own Identity, and waits for it, so that no two principals sha
 walk from an Identity follows `resolvedFrom` to reach trust stated on its declaration. A question
 that starts from a role needs no relation, because the policy is in the file the declaration cites;
 a question that starts from a repository, what it can reach if compromised, would otherwise be a
-search across every repository that declares roles. Chained assumption is a multi-hop walk. The walk
-ends at roles and the accounts they are within: what a role permits is a read of its cited policy,
-never an effective permission.
+search across every repository that declares roles. Chained assumption is a multi-hop walk, and at
+each role it reaches it continues from both the role's declaration and each Identity `resolvedFrom`
+it, because one policy may name the declaration and another the Identity for the same principal. The
+walk ends at roles and the accounts they are within: what a role permits is a read of its cited
+policy, never an effective permission.
 
 `assumes` runs from a Workstation Identity to the Identity it lets a local process act as. It is
 established where the credential's own configuration gives that Identity's provider identifier, such
@@ -823,8 +829,9 @@ two stores one tool reads that define the same name. Where a store holds one cre
 configuration directory holding one sign-in does, the store alone is the key. The store is the path
 the tool resolves, absolute and with links followed, so that one file reached through the default
 location, an override, or a link is one store; a store moved to another path is a new Workstation
-Identity, read again from its configuration. The key never names who signed in and never carries a
-secret, and a Workstation Identity is never merged with one from another workstation.
+Identity, read again from its configuration. The path may contain the practitioner's own name, as a
+home directory does, which the key keeps because it never leaves the workstation. The key never
+carries a secret, and a Workstation Identity is never merged with one from another workstation.
 
 **A Deployed Resource is keyed by its provider id**: the identifier the provider gives it that is
 unique across the provider, in the one form the provider uses in its own references, so that two
@@ -1078,19 +1085,22 @@ and its absence is normal. A name beside those two would read as the same kind o
 **A Workstation Identity is in the vocabulary, and in no exchanged graph.** Which credential to
 activate to operate a thing ends at a credential only that workstation holds. Left outside the
 vocabulary, each implementation would hold it in a form of its own, joined to the estate by a
-matching name. It is a credential, not a person: it names no individual, only a source the estate
-shares establishes the Identity it `assumes`, and a graph that leaves the workstation never carries
-it. Rejected: keying it by the command that activates it, which splits one credential across every
-way it is invoked and can carry a secret or a person's name in its arguments.
+matching name. It is a credential, not a person, and the one thing the estate may hold that
+identifies a practitioner: what it holds is that practitioner's own, on their own workstation, only
+a source the estate shares establishes the Identity it `assumes`, and a graph that leaves the
+workstation never carries it. Rejected: keying it by the command that activates it, which splits one
+credential across every way it is invoked and can carry a secret in its arguments. Rejected: an
+opaque reference in place of the store's path, which adds a mapping only the workstation can resolve
+and withholds nothing its practitioner does not already hold.
 
 **A credential is reached by what it acts on, not only by what it assumes.** The credentials
 practitioners hold most are their own sign-ins, whose principal is a person and so never in the
 estate; a route through `assumes` alone leaves them unreachable. `actsOn` reaches them through the
 account or cluster they point at, which their configuration states and the estate already holds,
-without holding who signed in. It also tells apart credentials an Environment's Identities cannot:
-the credential for a workload in a cluster is the cluster's context, not the profile that signs in
-to the cluster's account. Rejected: answering per Environment, which returns every credential the
-Environment's accounts accept and leaves the agent to choose among them by search.
+without an Identity for who signed in. It also tells apart credentials an Environment's Identities
+cannot: the credential for a workload in a cluster is the cluster's context, not the profile that
+signs in to the cluster's account. Rejected: answering per Environment, which returns every
+credential the Environment's accounts accept and leaves the agent to choose among them by search.
 
 **A link's far side is an External System, not a class of its own.** What a dedicated link lands
 on, or a hosted API a workload calls, is referenced and provisioned by nothing in the estate, which
