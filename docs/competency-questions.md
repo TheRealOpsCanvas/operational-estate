@@ -454,7 +454,7 @@ Terms: Identity, `resolvedFrom`, Declared Resource, `declaredIn`, `provisionedFo
 - **Same for everyone.** The declaration is joined by the provider's identifier, never by a
   matching name, and the Repository and the owner are the Declared Resource's own.
 
-### Which declared roles does nothing in the estate act as?
+### Which declared roles are unused in this estate?
 
 Terms: Declared Resource, Identity, `resolvedFrom`, `runsAs`, `accessedAs`, `assumes`.
 
