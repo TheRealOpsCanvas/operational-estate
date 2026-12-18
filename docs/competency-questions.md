@@ -420,10 +420,11 @@ Terms: Pipeline; Identity, Declared Resource, `trusts`, `resolvedFrom`, `within`
 (tool).
 
 - **Estate returns.** The repository's Pipelines, and every declared role or Identity that `trusts`
-  one of them or anything already reached, where at each role reached the walk continues from both
-  its declaration and each Identity `resolvedFrom` it, so that a role whose policy names the
-  Identity rather than the declaration is still reached; and the Cloud Account or cluster each is
-  `within`, each cited to its trust policy.
+  one of them or anything already reached, where at a role whose declaration stands for one
+  principal the walk continues from both the declaration and the Identity `resolvedFrom` it, so that
+  a role whose policy names the Identity rather than the declaration is still reached, and where one
+  declaration stands for several principals it continues only from the Identity reached; and the
+  Cloud Account or cluster each is `within`, each cited to its trust policy.
 - **Last mile.** Read each role's cited policy for what it permits.
 - **Same for everyone.** The set of roles is a walk over declared trust, never a search across
   the repositories that declare roles.

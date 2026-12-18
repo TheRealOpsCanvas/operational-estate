@@ -490,11 +490,13 @@ then stated on its own Identity, and waits for it, so that no two principals sha
 walk from an Identity follows `resolvedFrom` to reach trust stated on its declaration. A question
 that starts from a role needs no relation, because the policy is in the file the declaration cites;
 a question that starts from a repository, what it can reach if compromised, would otherwise be a
-search across every repository that declares roles. Chained assumption is a multi-hop walk, and at
-each role it reaches it continues from both the role's declaration and each Identity `resolvedFrom`
-it, because one policy may name the declaration and another the Identity for the same principal. The
-walk ends at roles and the accounts they are within: what a role permits is a read of its cited
-policy, never an effective permission.
+search across every repository that declares roles. Chained assumption is a multi-hop walk, and at a
+role whose declaration stands for one principal it continues from both the declaration and the
+Identity `resolvedFrom` it, because one policy may name the declaration and another the Identity for
+the same principal. Where one Declared Resource stands for several principals, the walk continues
+only from the Identity it reached, so that one principal's reach is never another's. The walk ends
+at roles and the accounts they are within: what a role permits is a read of its cited policy, never
+an effective permission.
 
 `assumes` runs from a Workstation Identity to the Identity it lets a local process act as. It is
 established where the credential's own configuration gives that Identity's provider identifier, such
