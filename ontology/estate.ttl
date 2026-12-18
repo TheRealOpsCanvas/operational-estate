@@ -147,7 +147,7 @@ estate:Identity
     a owl:Class ;
     rdfs:subClassOf estate:Entity ;
     rdfs:label "Identity"@en ;
-    skos:definition "Something that acts: the role a deploy job assumes, the role a workload runs as, a service principal, a managed identity, a permission set people assume, a Kubernetes user. It is established by a workload or pipeline that acts as it, an Environment reached through it, or a report of it, never by a declaration alone or a Workstation Identity. It may have no declaration and no owner in the estate, which is normal rather than a gap."@en ;
+    skos:definition "Something that acts: the role a deploy job assumes, the role a workload runs as, a service principal, a managed identity, a permission set people assume, a Kubernetes user. It is established by a workload or pipeline that acts as it, an Environment reached through it, a trust policy that names it by its provider identifier, or a report of it, never by its own declaration alone or a Workstation Identity. It may have no declaration and no owner in the estate, which is normal rather than a gap."@en ;
     skos:scopeNote "Not a Declared or Deployed Resource: the role or service account a repository declares is a Declared Resource, which the Identity is resolvedFrom. Not a credential held on a workstation, which is a Workstation Identity. Never a human principal: a user account named after a person stays out of the estate."@en ;
     estate:keyRule "Its provider and the provider's identifier for it. A value that still names a variable, a secret, or a command whose value no cited file sets is not an identifier."@en ;
     estate:maturity "draft" .
@@ -487,7 +487,7 @@ estate:trusts
     rdfs:domain [ a owl:Class ; owl:unionOf ( estate:Identity estate:DeclaredResource ) ] ;
     rdfs:range [ a owl:Class ; owl:unionOf ( estate:Pipeline estate:Repository estate:Identity estate:DeclaredResource estate:DeployedResource ) ] ;
     owl:inverseOf estate:trustedBy ;
-    skos:definition "What a principal's trust policy allows to assume it, read from the declaration: a Pipeline or Repository by its CI identity, another Identity, or a Declared or Deployed Resource such as a cluster's OIDC provider. Its subject is the Declared Resource that declares the one principal the policy governs, wherever the policy itself is declared, or the Identity where that declaration has not been read or declares more than one principal, as a call to a module the repository does not contain may."@en ;
+    skos:definition "What a principal's trust policy allows to assume it, read from the declaration: a Pipeline or Repository by its CI identity, another Identity, or a Declared or Deployed Resource such as a cluster's OIDC provider. Its subject is the Declared Resource that declares the one principal the policy governs, wherever the policy itself is declared, or the Identity where that declaration has not been read or declares more than one principal, as a call to a module the repository does not contain may. A policy that names one principal of such a declaration trusts that principal's Identity, and waits for it, never the shared declaration."@en ;
     skos:scopeNote "Not what the Identity is permitted to do, which is a reading of its cited policy, never an effective permission."@en ;
     estate:maturity "draft" .
 

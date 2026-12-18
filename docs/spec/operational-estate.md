@@ -376,13 +376,14 @@ the provider's identifier: a declaration is an Identity's when the identifier it
 every file it is computed from cited, is the Identity's key. A declaration whose identifier still
 names a variable no cited file sets draws no `resolvedFrom` until the value is read, and its
 Declared Resource is in the graph meanwhile. A declaration alone establishes no Identity: what
-establishes one is a workload or pipeline that acts as it, an Environment reached through it, or a
-report of it, such as a provisioning tool's record, which gives the identifier and the declaration
-together. It is not `declaredIn`: an Identity is keyed by its provider's identifier, so no
-Repository is part of its key, and an Identity whose declaration moves to another Repository is the
-same Identity, its earlier `resolvedFrom` invalidated and never rewritten, `resolvedFrom` another
-Declared Resource. The Repository that declares it and the owner it belongs to are the Declared
-Resource's own, its `declaredIn` and its `provisionedFor`.
+establishes one is a workload or pipeline that acts as it, an Environment reached through it, a
+trust policy that names it by its provider identifier, as a role's policy names an identity
+provider's group or an OIDC subject, or a report of it, such as a provisioning tool's record, which
+gives the identifier and the declaration together. It is not `declaredIn`: an Identity is keyed by
+its provider's identifier, so no Repository is part of its key, and an Identity whose declaration
+moves to another Repository is the same Identity, its earlier `resolvedFrom` invalidated and never
+rewritten, `resolvedFrom` another Declared Resource. The Repository that declares it and the owner
+it belongs to are the Declared Resource's own, its `declaredIn` and its `provisionedFor`.
 
 ### Declaration and deployment
 
@@ -487,17 +488,19 @@ wherever the policy is written: a policy declared apart from its principal, as a
 is cited as the evidence, and is not the subject. The subject is the Identity instead where the
 principal's declaration has not been read, or where one Declared Resource stands for several
 principals, as a call to a module the repository does not contain may: each principal's trust is
-then stated on its own Identity, and waits for it, so that no two principals share one subject. A
-walk from an Identity follows `resolvedFrom` to reach trust stated on its declaration. A question
-that starts from a role needs no relation, because the policy is in the file the declaration cites;
-a question that starts from a repository, what it can reach if compromised, would otherwise be a
-search across every repository that declares roles. Chained assumption is a multi-hop walk, and at a
-role whose declaration stands for one principal it continues from both the declaration and the
-Identity `resolvedFrom` it, because one policy may name the declaration and another the Identity for
-the same principal. Where one Declared Resource stands for several principals, the walk continues
-only from the Identity it reached, so that one principal's reach is never another's. The walk ends
-at roles and the accounts they are within: what a role permits is a read of its cited policy, never
-an effective permission.
+then stated on its own Identity, and waits for it, so that no two principals share one subject. The
+same holds of the target: a policy that names one principal of a Declared Resource standing for
+several, as a reference to one output of such a module call does, `trusts` that principal's
+Identity, and waits for it, never the shared declaration. A walk from an Identity follows
+`resolvedFrom` to reach trust stated on its declaration. A question that starts from a role needs no
+relation, because the policy is in the file the declaration cites; a question that starts from a
+repository, what it can reach if compromised, would otherwise be a search across every repository
+that declares roles. Chained assumption is a multi-hop walk, and at a role whose declaration stands
+for one principal it continues from both the declaration and the Identity `resolvedFrom` it, because
+one policy may name the declaration and another the Identity for the same principal. Where one
+Declared Resource stands for several principals, the walk continues only from the Identity it
+reached, so that one principal's reach is never another's. The walk ends at roles and the accounts
+they are within: what a role permits is a read of its cited policy, never an effective permission.
 
 `assumes` runs from a Workstation Identity to the Identity it lets a local process act as. It is
 established where the credential's own configuration gives that Identity's provider identifier, such
