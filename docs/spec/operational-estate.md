@@ -506,17 +506,17 @@ the estate, assumes nothing, and is reached by what it `actsOn`.
 
 `actsOn` runs from a Workstation Identity to what its configuration points it at: the Cloud Account
 a profile signs in to, the project a configuration sets, each subscription a sign-in lists, or the
-cluster a context names, and the namespace in it where the context sets one and the estate holds
-it. It is read from the credential's own configuration and held only on that workstation, as
-`assumes` is. A credential reaches what it acts on and everything `within` that, so a walk from the
-thing to be operated, a Declared or Deployed Resource or what a Service Instance `runsOn`, up its
-`within` chain meets every credential that can be pointed at it, nearest first: a context that acts
-on a cluster comes before a profile that acts on the account the cluster is within, because a
-workload in the cluster is operated through the cluster's own interface. One Environment spans
-accounts, clouds, and tools, so the walk starts from the thing, not the Environment. It is not
-`usedIn`, which is read from a repository and says where a team's agreed credential is used, and
-not `assumes`: a credential that acts on an account says where it points, not that what it acts as
-holds any right there, which the provider answers when the credential is used.
+cluster a context names, and the namespace in it where the context sets one and the estate holds it.
+It is read from the credential's own configuration and held only on that workstation, as `assumes`
+is. A credential reaches what it acts on and everything `within` that, so a walk from the thing to
+be operated, a Declared or Deployed Resource or what a Service Instance `runsOn` or is `providedAs`,
+up its `within` chain meets every credential that can be pointed at it, nearest first: a context
+that acts on a cluster comes before a profile that acts on the account the cluster is within,
+because a workload in the cluster is operated through the cluster's own interface. One Environment
+spans accounts, clouds, and tools, so the walk starts from the thing, not the Environment. It is not
+`usedIn`, which is read from a repository and says where a team's agreed credential is used, and not
+`assumes`: a credential that acts on an account says where it points, not that what it acts as holds
+any right there, which the provider answers when the credential is used.
 
 The two chain. From an Environment, `accessedAs` leads to the Identity it is reached through, and
 `assumedBy`, the inverse of `assumes`, leads from that Identity to the credential this workstation

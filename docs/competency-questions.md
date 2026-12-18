@@ -377,17 +377,17 @@ Terms: Deployed Resource, `declaredAs`, `connectsTo`, `runsOn`; route reads (too
 
 Asked of prod's state bucket, a function, prod's cluster, or a workload in that cluster.
 
-Terms: Declared Resource, Deployed Resource, Service Instance, `runsOn`, `within`, Cloud Account,
-Workstation Identity, `actsOn`, `assumes`, Identity, `accessedAs`, `usedIn`.
+Terms: Declared Resource, Deployed Resource, Service Instance, `runsOn`, `providedAs`, `within`,
+Cloud Account, Workstation Identity, `actsOn`, `assumes`, Identity, `accessedAs`, `usedIn`.
 
-- **Estate returns.** The thing to operate, or for a Service Instance the resource it `runsOn`, and
-  the chain of what it is `within` up to its Cloud Account; each Workstation Identity on this
-  workstation that `actsOn` one of them, nearest first, with its tool, store, and name, and the
-  Identity it `assumes` where it assumes one; and the Identities the thing's Environment is
-  `accessedAs`, with each credential name and the Cloud Account it is `usedIn`. Asked of an
-  Environment, the same for each Declared Resource `provisionedFor` it and each Service Instance
-  `inScope` of it, so that an Environment spanning accounts, clouds, and tools gets a credential
-  per thing, not one for all.
+- **Estate returns.** The thing to operate, or for a Service Instance the resource it `runsOn` or is
+  `providedAs`, and the chain of what it is `within` up to its Cloud Account; each Workstation
+  Identity on this workstation that `actsOn` one of them, nearest first, with its tool, store, and
+  name, and the Identity it `assumes` where it assumes one; and the Identities the thing's
+  Environment is `accessedAs`, with each credential name and the Cloud Account it is `usedIn`. Asked
+  of an Environment, the same for each Declared Resource `provisionedFor` it and each Service
+  Instance `inScope` of it, so that an Environment spanning accounts, clouds, and tools gets a
+  credential per thing, not one for all.
 - **Last mile.** None: activate the first credential with its tool, pointed at its store,
   selecting its name. Where several act on the same thing, one that `assumes` an Identity the
   Environment is `accessedAs` is the team's agreed one. Whether what it acts as holds a right
