@@ -149,6 +149,24 @@ Terms: `key`, `name`, `alternateName`, `memberOf`, `placedUnder`, `inScope`, `in
 - **Same for everyone.** Renames and imports retain established keys and former names. A reader
   follows the same references before and after the rename, regardless of local identifiers.
 
+### Where is the record of what this Stack made, and has it been read?
+
+Asked of a root and the variable file it is applied with, a stack, or a Declared Resource, through
+the Stack it is `appliedIn`.
+
+Terms: Stack, `appliedIn`, `recordedIn`, Record, `recordLocation`, `localRecord`, Declared
+Resource, Deployed Resource, `declaredAs`.
+
+- **Estate returns.** The Stack; the holder it is `recordedIn` and the location in it as written,
+  each cited to the lines that set it; the sources a scan read, so whether that record was read,
+  and as of when; and the Deployed Resources it reported, each `declaredAs` a Declared Resource
+  `appliedIn` the Stack. For a Stack with no `recordedIn`, the parts of the location no cited file
+  sets, or that it carries `localRecord` `true`, which is a warning.
+- **Last mile.** Read the record at the location, with a credential that reaches its holder.
+- **Same for everyone.** The location is read from cited files and never guessed, and a Declared
+  Resource with nothing `declaredAs` it is "record not read" until the record has been read, and
+  "declared but not made" only after.
+
 ## Deployments and pipelines
 
 ### What commit of the service is in prod, and does it include my fix?
@@ -413,6 +431,20 @@ and the provider's reads (tool).
 - **Same for everyone.** The accounts are read from the repositories at a commit, and an Identity
   used in two accounts is two Accesses, so no reader guesses which account a credential is for.
   What a credential grants is the provider's, read live, never a value the estate holds.
+
+### If this state bucket is exposed, which Stacks' records does it expose?
+
+Asked of a bucket, a hosted state service, or any holder of a record.
+
+Terms: Stack, `recordedIn`, `provisionedFor`, Declared Resource, `appliedIn`, `readsSecretsFrom`.
+
+- **Estate returns.** Every Stack `recordedIn` the holder, with its location there and the owner it
+  is `provisionedFor`; and, for each, its Declared Resources, including those a secret is read from
+  (`readsSecretsFrom`), whose values its record may hold.
+- **Last mile.** Read the holder's access policy for who can read it.
+- **Same for everyone.** The set is a walk over cited `recordedIn`, never a listing of the holder.
+  A Stack whose record location is unread is not in the set, and the answer says how many Stacks
+  have no `recordedIn`, so an empty answer is not read as "nothing exposed".
 
 ### If this repository is compromised, what can it reach?
 

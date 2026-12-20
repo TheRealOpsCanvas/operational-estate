@@ -124,6 +124,16 @@ estate:CoreInfrastructure
     estate:keyRule "The Repository, the stack, module, or root that declares it, and its applied configuration: everything selected for one application of the root, where anything is."@en ;
     estate:maturity "draft" .
 
+estate:Stack
+    a owl:Class ;
+    rdfs:subClassOf estate:Entity ;
+    rdfs:label "Stack"@en ;
+    skos:altLabel "root"@en, "workspace"@en ;
+    skos:definition "One root of a provisioning tool applied with one configuration: what the tool plans and applies as one unit, keeping one record of what it made. Every Declared Resource is appliedIn exactly one Stack, and a Stack is provisionedFor exactly one owner of any kind."@en ;
+    skos:scopeNote "Not Core Infrastructure, which is an owner: a shared root is a Stack provisionedFor a Core Infrastructure. Not a Pipeline, which applies it by deploying its owner. Not its record, which is where it is recordedIn."@en ;
+    estate:keyRule "The Repository that declares it, a source kind, its root, and its applied configuration: everything selected for one application of the root, where anything is."@en ;
+    estate:maturity "draft" .
+
 estate:DeclaredResource
     a owl:Class ;
     rdfs:subClassOf estate:Runtime ;
@@ -267,7 +277,7 @@ estate:implements
 estate:declaredIn
     a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:label "declared in"@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:Service estate:Pipeline estate:CoreInfrastructure estate:DeclaredResource ) ] ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:Service estate:Pipeline estate:CoreInfrastructure estate:Stack estate:DeclaredResource ) ] ;
     rdfs:range estate:Repository ;
     owl:inverseOf estate:declares ;
     skos:definition "The Repository whose files declare an entity, and whose identity is part of that entity's key."@en ;
@@ -314,10 +324,10 @@ estate:deploymentSourceOf
 estate:provisionedFor
     a owl:ObjectProperty ;
     rdfs:label "provisioned for"@en ;
-    rdfs:domain estate:DeclaredResource ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:Stack estate:DeclaredResource ) ] ;
     rdfs:range [ a owl:Class ; owl:unionOf ( estate:Environment estate:CoreInfrastructure estate:Software estate:ServiceInstance ) ] ;
     owl:inverseOf estate:hasProvisioned ;
-    skos:definition "The owner a Declared Resource is provisioned for, read from the module or chart boundary its declaration sits inside: an Environment's, a Core Infrastructure's, an Application's or a Service's outside any one Environment, or one Service Instance's. A Declared Resource has exactly one."@en ;
+    skos:definition "The owner a Stack or a Declared Resource is provisioned for, read from the module or chart boundary its declaration sits inside: an Environment's, a Core Infrastructure's, an Application's or a Service's outside any one Environment, or one Service Instance's. Each has exactly one."@en ;
     skos:scopeNote "Not who or what applied the declaration; a Pipeline that applies it deploys its owner."@en ;
     estate:maturity "draft" .
 
@@ -373,6 +383,65 @@ estate:provides
     a owl:ObjectProperty ;
     rdfs:label "provides"@en ;
     skos:definition "The Service Instance a resource is the runtime form of."@en ;
+    estate:maturity "draft" .
+
+estate:appliedIn
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "applied in"@en ;
+    rdfs:domain estate:DeclaredResource ;
+    rdfs:range estate:Stack ;
+    owl:inverseOf estate:applies ;
+    skos:definition "The Stack a Declared Resource's declaration is applied in, whose key parts its key holds."@en ;
+    skos:scopeNote "Read from the key, never inferred. Not declaredIn, the Repository whose files hold the declaration."@en ;
+    estate:maturity "draft" .
+
+estate:applies
+    a owl:ObjectProperty ;
+    rdfs:label "applies"@en ;
+    skos:definition "The inverse of appliedIn."@en ;
+    estate:maturity "draft" .
+
+estate:recordedIn
+    a owl:ObjectProperty ;
+    rdfs:label "recorded in"@en ;
+    rdfs:domain estate:Stack ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( estate:CloudAccount estate:DeclaredResource estate:DeployedResource estate:ExternalSystem ) ] ;
+    owl:inverseOf estate:holdsRecordOf ;
+    skos:definition "What holds a Stack's record of what it made: a resource its state file is kept in, a hosted service that keeps it, the Cloud Account whose provider holds the stack, or the cluster a Kubernetes overlay is applied to."@en ;
+    skos:scopeNote "A Stack has at most one current recordedIn; one with none is a gap, and one whose record is kept where it was applied carries localRecord true instead. A moved record invalidates the old relation."@en ;
+    estate:maturity "draft" .
+
+estate:holdsRecordOf
+    a owl:ObjectProperty ;
+    rdfs:label "holds record of"@en ;
+    skos:definition "The inverse of recordedIn."@en ;
+    estate:maturity "draft" .
+
+estate:Record
+    a owl:Class ;
+    rdfs:subClassOf estate:Detail ;
+    rdfs:label "Record"@en ;
+    estate:detailOf estate:recordedIn ;
+    skos:definition "The details of a recordedIn: where in its holder the Stack's record is, as the tool's configuration writes it."@en ;
+    skos:scopeNote "Never normalized across tools."@en ;
+    estate:keyRule "The relation it reifies."@en ;
+    estate:maturity "draft" .
+
+estate:recordLocation
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "record location"@en ;
+    rdfs:domain estate:Record ;
+    rdfs:range xsd:string ;
+    skos:definition "The place in a record's holder where a Stack's record is, exactly as the tool's configuration writes it, such as a state file's path or a workspace's name, with each file it is assembled from cited."@en ;
+    estate:maturity "draft" .
+
+estate:localRecord
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "local record"@en ;
+    rdfs:domain estate:Stack ;
+    rdfs:range xsd:boolean ;
+    skos:definition "Whether a Stack keeps its record on whatever machine applies it, because its root names no shared place for it."@en ;
+    skos:scopeNote "A Stack that carries true has no recordedIn and is a warning. The machine is never named. Absent means unknown, not false."@en ;
     estate:maturity "draft" .
 
 estate:declaredAs

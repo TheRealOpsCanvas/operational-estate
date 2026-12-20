@@ -183,6 +183,27 @@ deploys: those are live and the provider's, and the Service Instance stands for 
 Identity and not a Cloud Account, even where a module creates one: those are keyed by their own
 classes.
 
+### Stack
+
+One root of a provisioning tool applied with one configuration: a root module with the variable
+files and workspace selected for it, a template applied as a stack the provider holds, a program's
+stack, a Kubernetes overlay, or a Compose project as it is started. It is what the tool plans and
+applies as one unit, and it keeps one record of what it made: a state file, a hosted service's
+state, the stack the provider holds, or the objects in a cluster. Every Declared Resource is
+`appliedIn` exactly one Stack, and what the Stack's record reports is a Deployed Resource
+`declaredAs` one of them, or a gap.
+
+Any owner may have a Stack: it is `provisionedFor` exactly one Environment, Core Infrastructure,
+Application, Service, or Service Instance, read as a Declared Resource's owner is, and a Declared
+Resource in it may be provisioned for another, where its declaration sits inside that owner's
+module or chart boundary.
+
+Not Core Infrastructure, which is an owner: a shared root is a Stack `provisionedFor` a Core
+Infrastructure, and the two have the same key parts but not the same role. Not a Pipeline, which
+applies a Stack by deploying its owner. Not its record, which is where it is `recordedIn`.
+
+*Aliases:* "root", "workspace".
+
 *Aliases:* "cloud resource".
 
 ### Identity
@@ -328,7 +349,9 @@ asserted too; the annotation syntax does this, and section 7 requires it of ever
 
 | Relation | From | To | Carries |
 |---|---|---|---|
-| `declaredIn` | Service, Pipeline, Core Infrastructure, Declared Resource | Repository | |
+| `declaredIn` | Service, Pipeline, Core Infrastructure, Stack, Declared Resource | Repository | |
+| `appliedIn` | Declared Resource | Stack | |
+| `recordedIn` | Stack | Cloud Account, Declared Resource, Deployed Resource, External System | record location |
 | `resolvedFrom` | Identity | Declared Resource | |
 | `declaredAs` | Deployed Resource | Declared Resource | |
 | `inScope` | Service Instance | Scope | |
@@ -342,7 +365,7 @@ asserted too; the annotation syntax does this, and section 7 requires it of ever
 | `builds` | Pipeline | Service | job, tag scheme |
 | `deliversTo` | Pipeline | Service Instance, Declared Resource, Deployed Resource, External System | job |
 | `pullsFrom` | Service Instance | Service Instance, Declared Resource, Deployed Resource, External System | image reference, pull secret name |
-| `provisionedFor` | Declared Resource | Environment, Core Infrastructure, Software, Service Instance | |
+| `provisionedFor` | Stack, Declared Resource | Environment, Core Infrastructure, Software, Service Instance | |
 | `runsOn` | Service Instance | Declared Resource, Deployed Resource | |
 | `providedAs` | Service Instance | Declared Resource, Deployed Resource | |
 | `within` | Declared Resource, Deployed Resource, Identity, Cloud Account | Cloud Account, Declared Resource, Deployed Resource | |
@@ -396,6 +419,33 @@ Resource. A reference to what was made, such as a hostname or provider id in con
 reference reported for a Deployed Resource, ends at that Deployed Resource. A walk treats a Declared
 Resource and the Deployed Resources `declaredAs` it as one thing, following `declaredAs` both ways,
 so an answer does not depend on which kind of evidence an estate holds.
+
+### Stacks and their records
+
+`appliedIn` runs from a Declared Resource to the Stack its declaration is applied in. The Declared
+Resource's key holds the Stack's key parts, so it has exactly one, read from the key and never
+inferred.
+
+`recordedIn` runs from a Stack to what holds its record: the bucket or other resource a state file
+is kept in, as a Declared or Deployed Resource; an External System, for a hosted service that keeps
+it; the Cloud Account, for a stack the provider holds; or the cluster, for a Kubernetes overlay. Its
+Record carries `recordLocation`, the place in that holder as the tool's configuration writes it,
+such as a state file's path or a workspace's name, exactly as written and never normalized: the
+reader knows the tool and reads it, as with `observedBy`. A location assembled from several files,
+such as a backend block in the root and the backend configuration file and workspace the applying
+job selects, cites each. A part no cited file sets is not filled in: the relation waits, as any
+value computed from unread variables does, until it is read or confirmed.
+
+Every Stack has a record, so a Stack with no current `recordedIn` is a gap: what it made has not
+been read, and a resource missing from the estate is "not read", never "not deployed". A Stack whose
+root names no shared place for its record keeps it on whatever machine applies it; it carries
+`localRecord` `true`, has no `recordedIn`, and is a warning, because no other reader can read what
+it made and two machines applying it keep two records that disagree. The machine is never named.
+When a Stack's record moves, its old `recordedIn` is invalidated and the new one asserted.
+
+A record's holder is in the estate as any resource is: a state bucket is a Declared Resource of the
+Stack that declares it, often a bootstrap Stack of its own. A record often holds secret values, so
+whatever can read its holder can read every Stack `recordedIn` it.
 
 ### Placement
 
@@ -757,6 +807,7 @@ or account name would put "cluster" in identifiers read by people who think "pro
 | Repository | its canonical remote |
 | Pipeline | its Repository and its definition path |
 | Core Infrastructure | the Repository, the stack, module, or root that declares it, and its applied configuration |
+| Stack | the Repository that declares it, a source kind, its root, and its applied configuration |
 | Declared Resource | the Repository that declares it, a source kind, the declared address, and its root's applied configuration |
 | Deployed Resource | its provider and the provider's id for it |
 | Identity | its provider and the provider's identifier for it |
@@ -926,6 +977,14 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
 - `ownedBy` targets only a Team.
 - A `readsSecretsFrom` carries no secret value, and no key carries one.
 - A Deployed Resource has at most one `declaredAs` with no `prov:invalidatedAtTime`.
+- A Declared Resource is `appliedIn` exactly one Stack, whose key parts its own key holds.
+- A Stack is `provisionedFor` exactly one owner.
+- A Stack has at most one `recordedIn` with no `prov:invalidatedAtTime`, and a Stack with none is a
+  gap, not an error.
+- A `recordedIn` has a Record, and the Record carries exactly one `recordLocation`.
+- Only a Stack carries `localRecord`, at most one boolean value. A Stack that carries
+  `localRecord` `true` has no `recordedIn`, and is a warning, because its record is on whatever
+  machine applied it.
 - Only an Identity is `resolvedFrom`, its target is a Declared Resource, and it has at most one
   `resolvedFrom` with no `prov:invalidatedAtTime`.
 - A Workstation Identity, an `assumes`, and an `actsOn` are in no graph that leaves the workstation
@@ -953,7 +1012,7 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
   An unknown name is absent, not an empty string or a literal null.
 
 The constraints on networks, copies, environment tiers, identity declarations, repository
-properties, and names are stated in
+properties, local records, and names are stated in
 [`ontology/estate-shapes.ttl`](../../ontology/estate-shapes.ttl).
 
 ## 8. Provenance
@@ -1170,6 +1229,22 @@ Deployed Resource is reported. Rejected: the instance address, which makes the e
 what the provisioning tool evaluates, for the reasons above; and the instance address where the
 keys are literal in the file, which gives one class two key forms depending on how a block's keys
 are written.
+
+**A Stack is a class, not a role of Core Infrastructure.** Any owner may have a root of its own:
+an Environment's, a Service's, a Core Infrastructure's. Core Infrastructure answers who owns a
+shared declaration; a Stack answers what a tool applies and records as one unit, which every root
+has. Rejected: the record's location on Core Infrastructure, which leaves every other owner's root
+with nowhere to say where its record is; and on each Declared Resource, which repeats one location
+on every resource of a root and lets them disagree.
+
+**A record's location is carried as the tool writes it.** Each tool, and each place a tool can keep
+its record, has its own form of location. Naming those forms would make the vocabulary a catalog of
+tools and storage products. The estate holds the connection, the Stack to its record's holder, and
+the location as written, which the reader, who knows the tool, reads.
+
+**A record kept where it was applied is a warning, not a target.** Recording the machine would
+identify a workstation and, through it, a person; and a record no other reader can reach is a fault
+in the estate worth surfacing, not a place the estate can point at.
 
 **An applied configuration is what is selected, not every file loaded.** The applied configuration
 is in a key to tell two applications of one root apart. A file the tool loads on every application,
