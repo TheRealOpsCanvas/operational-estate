@@ -171,9 +171,8 @@ A thing in a cloud or cluster as it is reported to exist, by a provisioning tool
 it made or by the provider itself, as of when it was reported. It is `declaredAs` the Declared
 Resource whose declaration produced it, and one declaration may be deployed as many: a module call
 as every resource inside the module, such as the subnets, route tables, and NAT gateways of a
-network module. A repeated declaration is not one of these: each element it creates is a Declared
-Resource of its own (see *Identity and keys*). It is not a confirmation that the thing is running
-now, which is a query to the provider.
+network module, and a repeated declaration as each element it creates (see *Identity and keys*).
+It is not a confirmation that the thing is running now, which is a query to the provider.
 
 It owns nothing and has no owner of its own: it takes its Declared Resource's. One `declaredAs`
 nothing is a gap, something deployed that no declaration the estate has read accounts for, because
@@ -786,13 +785,15 @@ Services with the same applied configuration are in one project, and two of them
 network reach each other by service name; a service that names no network and sets no network mode
 is on the project's default one. A service is the resource its Service Instance is `providedAs`.
 
-**A declaration that creates several resources declares each.** Where one block creates several
-resources, as Terraform's `count` and `for_each` do, each is a Declared Resource, keyed by its
-instance address, such as `secret.workload["checkout"]` or `bucket.archive[0]`, not the block's
-address. The same holds for a module call with `count` or `for_each`. An instance key is read like
-any value computed from variables, with every file it is computed from cited; a block whose keys no
-cited file sets declares nothing yet, and waits until they are read or confirmed. A `count` that is
-zero in an applied configuration declares nothing in it.
+**A repeated declaration is one Declared Resource.** Where one block creates several resources,
+as Terraform's `count` and `for_each` do, the block is the Declared Resource, keyed by the block's
+address, such as `secret.workload` or `bucket.archive`. Each element it creates is a Deployed
+Resource `declaredAs` it, reported with the instance address the provisioning tool records for it,
+such as `secret.workload["checkout"]` or `bucket.archive[0]`. The same holds for a module call with
+`count` or `for_each`: every resource inside every element is `declaredAs` the call. The estate
+does not evaluate a block's keys or count: which elements an applied configuration creates is the
+provisioning tool's to compute and to report. A block whose count is zero in an applied
+configuration is still declared there, and nothing is `declaredAs` it.
 
 **A declaration may be a module call, and one root may be applied more than once.** A resource
 declared through a module, such as a cluster created by a call to a registry module, is declared by
@@ -1153,14 +1154,22 @@ database two identities across the moment its declaration is found.
 **A Declared Resource is keyed by its declaration, not its provider id.** For most resources the
 provider id exists only after apply, so two readings could never agree on it.
 
-**A Declared Resource is an instance, not the block that creates it.** A block with `count` or
-`for_each` creates distinct resources, and the questions practitioners ask are about one of them:
-which workload reads this secret, what fails if this subnet goes. Keyed by the block, every
-instance would be one Declared Resource, so a relation could not name the one a workload uses, and
-removing one instance would read as no change. The instance address is also the address the tool
-itself records for each resource. Rejected: the block address, for the reasons above; and the
-block address where `count` only switches a resource on or off, which gives one declaration two key
-forms depending on how its count is written.
+**A Declared Resource is the block, not each instance it creates.** Which instances a block with
+`count` or `for_each` creates is computed, from variables, data sources, and the outputs of other
+resources, by the provisioning tool when it applies the root. Reading the files cannot reproduce
+that computation in general: a key set from a data source or another resource's output is unknown
+until apply. Keyed by instance, such a block would declare nothing until its keys were guessed, and
+two readings would agree on a key only where both guessed alike. Keyed by the block, the key is
+written in the file, and the tool's own record names each instance it made, as a Deployed Resource
+`declaredAs` the block. A question about one instance, such as which workload reads this secret or
+what fails if this subnet goes, names something made, and ends at its Deployed Resource, as any
+reference to what was made does (see *Declaration and deployment*); removing one instance is a
+Deployed Resource no longer reported. A reference from one declaration to one instance of another,
+such as `subnet.private["a"].id`, ends at the block, which loses which instance it names until a
+Deployed Resource is reported. Rejected: the instance address, which makes the estate evaluate
+what the provisioning tool evaluates, for the reasons above; and the instance address where the
+keys are literal in the file, which gives one class two key forms depending on how a block's keys
+are written.
 
 **An applied configuration is what is selected, not every file loaded.** The applied configuration
 is in a key to tell two applications of one root apart. A file the tool loads on every application,

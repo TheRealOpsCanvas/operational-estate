@@ -130,7 +130,7 @@ estate:DeclaredResource
     rdfs:label "Declared Resource"@en ;
     skos:definition "A thing in a cloud or cluster as a declaration states it: a database, a bucket, a load balancer, a cluster, a function, a registry repository, a secret, a role or a service account. It has exactly one owner. What a provider reports was made of it is a Deployed Resource declaredAs it."@en ;
     skos:scopeNote "Not a confirmation that the thing exists or is running: whether it does is a query to the provider. Not what a provider reports was made of it, which is a Deployed Resource. Not an Identity and not a Cloud Account: a role or service account a repository declares is a Declared Resource, and the principal something acts as is an Identity resolvedFrom it."@en ;
-    estate:keyRule "The Repository that declares it, a source kind, the declared address (an instance address for each resource a repeated declaration creates), and its root's applied configuration: everything selected for one application of the root, where anything is."@en ;
+    estate:keyRule "The Repository that declares it, a source kind, the declared address (the block's address for a repeated declaration, never an instance address), and its root's applied configuration: everything selected for one application of the root, where anything is."@en ;
     estate:maturity "draft" .
 
 estate:DeployedResource
@@ -388,7 +388,7 @@ estate:declaredAs
 estate:deployedAs
     a owl:ObjectProperty ;
     rdfs:label "deployed as"@en ;
-    skos:definition "A Deployed Resource a Declared Resource's declaration produced: one for a plain declaration, or for one element of a repeated declaration, and every resource inside the module for a module call."@en ;
+    skos:definition "A Deployed Resource a Declared Resource's declaration produced: one for a plain declaration, one for each element of a repeated declaration, and every resource inside the module for a module call."@en ;
     estate:maturity "draft" .
 
 estate:within
