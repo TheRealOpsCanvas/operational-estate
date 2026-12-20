@@ -194,9 +194,9 @@ state, the stack the provider holds, or the objects in a cluster. Every Declared
 `declaredAs` one of them, or a gap.
 
 Any owner may have a Stack: it is `provisionedFor` exactly one Environment, Core Infrastructure,
-Application, Service, or Service Instance, read as a Declared Resource's owner is, and a Declared
-Resource in it may be provisioned for another, where its declaration sits inside that owner's
-module or chart boundary.
+Application, or Service Instance, read as a Declared Resource's owner is, and a Declared Resource
+in it may be provisioned for another, where its declaration sits inside that owner's module or
+chart boundary.
 
 Not Core Infrastructure, which is an owner: a shared root is a Stack `provisionedFor` a Core
 Infrastructure, and the two have the same key parts but not the same role. Not a Pipeline, which
@@ -1231,7 +1231,7 @@ keys are literal in the file, which gives one class two key forms depending on h
 are written.
 
 **A Stack is a class, not a role of Core Infrastructure.** Any owner may have a root of its own:
-an Environment's, a Service's, a Core Infrastructure's. Core Infrastructure answers who owns a
+an Environment's, an Application's, a Core Infrastructure's. Core Infrastructure answers who owns a
 shared declaration; a Stack answers what a tool applies and records as one unit, which every root
 has. Rejected: the record's location on Core Infrastructure, which leaves every other owner's root
 with nowhere to say where its record is; and on each Declared Resource, which repeats one location
