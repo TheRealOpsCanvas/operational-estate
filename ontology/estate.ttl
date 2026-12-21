@@ -214,9 +214,9 @@ estate:Team
     a owl:Class ;
     rdfs:subClassOf estate:Entity ;
     rdfs:label "Team"@en ;
-    skos:altLabel "owner"@en ;
+    skos:altLabel "owning team"@en ;
     skos:definition "A group of people who work on part of the estate, named as its sources name it, each name an alternate name of one Team. A Team owns things and contains no one."@en ;
-    skos:scopeNote "Not a person, and it has no members in the estate."@en ;
+    skos:scopeNote "Not a person, and it has no members in the estate. Not an owner in the sense of provisionedFor: it is the Team accountable for an owner, or the Team that maintains a declaration."@en ;
     estate:keyRule "Its name."@en ;
     estate:maturity "draft" .
 
@@ -327,8 +327,8 @@ estate:provisionedFor
     rdfs:domain [ a owl:Class ; owl:unionOf ( estate:Stack estate:DeclaredResource ) ] ;
     rdfs:range [ a owl:Class ; owl:unionOf ( estate:Environment estate:CoreInfrastructure estate:Software estate:ServiceInstance ) ] ;
     owl:inverseOf estate:hasProvisioned ;
-    skos:definition "The owner a Stack or a Declared Resource is provisioned for, read from the module or chart boundary its declaration sits inside: an Environment's, a Core Infrastructure's, an Application's or a Service's outside any one Environment, or one Service Instance's. Each has exactly one."@en ;
-    skos:scopeNote "Not who or what applied the declaration; a Pipeline that applies it deploys its owner."@en ;
+    skos:definition "The owner a Stack or a Declared Resource is provisioned for: what it is for, read from the innermost boundary that is for exactly one thing: a module or chart made for one Service Instance, a Stack applied by the step that deploys one Service Instance, a module for one Application, a Stack applied for one Environment, or a shared root's Core Infrastructure. Each has exactly one."@en ;
+    skos:scopeNote "Not a Team: the Team accountable for a thing is the one its owner is ownedBy. Not read from a name, a path token, an account, a tag, or which workloads use it. Not who or what applied the declaration; a Pipeline that applies it deploys its owner."@en ;
     estate:maturity "draft" .
 
 estate:hasProvisioned
@@ -572,8 +572,8 @@ estate:ownedBy
     rdfs:domain [ a owl:Class ; owl:unionOf ( estate:Application estate:Service estate:Repository estate:CoreInfrastructure estate:CloudAccount estate:DeclaredResource estate:Identity ) ] ;
     rdfs:range estate:Team ;
     owl:inverseOf estate:owns ;
-    skos:definition "The Team whose thing it is. Evidence that names only individuals establishes no owner."@en ;
-    skos:scopeNote "Not membership, which is memberOf."@en ;
+    skos:definition "The Team whose thing it is, from evidence that names a Team. On an owner, the Team accountable for what is provisioned for it; on a Repository, the Team that maintains what it declares. Evidence that names only individuals establishes none."@en ;
+    skos:scopeNote "Not membership, which is memberOf. On a Declared Resource only where evidence names a Team for that one resource; one that disagrees with its owner's Team is a warning."@en ;
     estate:maturity "draft" .
 
 estate:owns

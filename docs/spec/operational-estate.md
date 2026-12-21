@@ -321,9 +321,10 @@ Deployed Resource.
 
 A group of people who work on part of the estate, named as its sources name it: `@acme/platform` in
 `CODEOWNERS`, `group:platform` in a catalog, `team=platform` as a tag, each an alias of one Team. A
-Team owns things and contains no one.
+Team owns things and contains no one. A Team is not an owner in the sense of `provisionedFor`: it
+is the Team accountable for an owner, or the Team that maintains a declaration (see *Ownership*).
 
-*Aliases:* "owner".
+*Aliases:* "owning team".
 
 ## 5. Relations
 
@@ -489,15 +490,49 @@ Instance's Cloud Account is derived through them, never stored beside them.
 
 ### Ownership
 
-`provisionedFor` is read from the module or chart boundary a declaration sits inside, a structural
-fact rather than a path token. A module for one Application or one Service outside any Environment,
-such as a deploy repository's `app/` declaring the Application's DNS zone or its
-`services/user-svc/` declaring that Service's image registry, is the Application's or the Service's;
-the same Service's module inside an Environment's declarations is its Instance's there. `ownedBy`
-names a Team and only a Team. An Environment's owner and a Pipeline's are derived from their
-Application and Repository. Evidence that names only individuals, `@jane` in `CODEOWNERS`,
-establishes no owner. Membership is not ownership: `memberOf` says which Application a Service is
-part of, `ownedBy` says whose it is.
+Three questions are asked of a runtime thing, and each has its own answer:
+
+- **What it is for** is its owner: the Environment, Core Infrastructure, Application, or Service
+  Instance it is `provisionedFor`. Every Stack and Declared Resource has exactly one, and a
+  Deployed Resource takes its Declared Resource's. Cost and failure climb by it.
+- **Which Team is accountable for it** is the Team its owner is `ownedBy`, reached through the
+  owner: a database provisioned for checkout's prod Instance is the Team's that owns checkout.
+- **Which Team maintains its declaration** is the Team the Repository that declares it is
+  `ownedBy`. It may differ from the accountable Team, as when a platform team maintains the
+  repository that declares a database another team's service uses, and neither answers for the
+  other.
+
+**An owner is read from the innermost boundary that is for exactly one thing.** In order:
+
+1. A module call or chart instance inside a root, made for one Service Instance: that Instance.
+2. A Stack applied by the same step that deploys one Service Instance, or by a step that names that
+   Instance in what it runs: that Instance. A deploy repository whose script for `user-svc` applies
+   the root `services/user-svc/infra` and installs `user-svc`'s chart is this case.
+3. A module for one Application outside any Environment, such as a deploy repository's `app/`
+   declaring the Application's DNS zone: that Application.
+4. A Stack whose applied configuration, or the step that applies it, is for one Environment: that
+   Environment.
+5. A root in a repository of shared infrastructure, applied for no one Environment: its Core
+   Infrastructure.
+
+A Declared Resource's owner is its Stack's, unless a boundary inside the Stack (1 or 3) is for
+something else. Where no boundary applies, the owner is not read: it is asked, and the answer is a
+confirmation. A declaration exactly one Service Instance uses may be proposed as `provisionedFor`
+that Instance, as an inference, and holds only once confirmed; a later use by another Instance is a
+`connectsTo`, never a change of owner.
+
+Nothing else establishes an owner: not a name or a path token, not the account a resource is in, not
+which workloads use it, and not a tag. A tag that states an owner, such as a provider's default tags
+naming an Environment, corroborates the owner read from structure, and one that disagrees is a
+warning.
+
+`ownedBy` names a Team and only a Team, from evidence that names a Team: a team in `CODEOWNERS` for
+the declaring path, a catalog entry, a team tag. Evidence that names only individuals, `@jane` in
+`CODEOWNERS`, establishes none. An Environment's Team and a Pipeline's are derived from their
+Application and Repository. `ownedBy` on a Declared Resource is stated only where evidence names a
+Team for that one resource, and one that disagrees with its owner's Team is a warning. Membership
+is not ownership: `memberOf` says which Application a Service is part of, `ownedBy` says whose it
+is.
 
 ### Access
 
@@ -856,13 +891,16 @@ Resource and Core Infrastructure it declares: one module call applied with `prod
 `dev.tfvars` is two clusters, and two Core Infrastructures. The applied configuration is everything
 selected for one application of the root, together: its workspace where one other than the default
 is selected, every var file and every variable value passed to it (Terraform's `-var-file` and
-`-var`) in the order passed, its stack, or its overlay. It is part of the key whenever something is
-selected, whether the root is applied once or many times, so a key does not change when a second
-configuration is added. A variable value is part of it only as a cited file sets it; one read from a
-secret, or that no cited file sets, is left out, and no key carries a secret value. A file the tool
-loads on every application without being selected, such as Terraform's `terraform.tfvars` or a
-`*.auto.tfvars` file, is not part of it; a root applied with nothing selected has none. A name
-computed from variables is read with every file it is computed from cited.
+`-var`) in the order passed, every file or directory merged into the root for that application, such
+as a per-Environment directory a wrapper copies in, its stack, or its overlay. A file merged into
+only one application declares its resources only in that one. It is part of the key whenever
+something is selected, whether the root is applied once or many times, so a key does not change when
+a second configuration is added. A variable value is part of it only as a cited file sets it; one
+read from a secret, or that no cited file sets, is left out, and no key carries a secret value. A
+file the tool loads on every application without being selected, such as Terraform's
+`terraform.tfvars` or a `*.auto.tfvars` file, is not part of it; a root applied with nothing
+selected has none. A name computed from variables is read with every file it is computed from
+cited.
 
 **Identity and Cloud Account are keyed by their provider identifier**, because it is fixed before
 anything is applied: an account id is issued when the account exists, and a role ARN is derivable
@@ -1254,6 +1292,16 @@ key even for a root applied once, so that adding a second configuration later do
 first's key. Values such a file sets are still read, and the file is cited, wherever a name or other
 value is computed from it. Rejected: naming every file loaded, which makes the key depend on the
 tool's loading rules rather than on how the root is applied.
+
+**An owner is what a thing is for, and a Team answers for an owner.** One word for both left "who
+owns this database" with two answers and no way to tell which was meant. What a thing is for is
+structural, read from where its declaration sits and what applies it, and is exactly one; a Team is
+read only from evidence that names a Team, and is often missing. Joining them through the owner
+gives every resource an accountable Team where its owner has one, without a Team on every resource.
+The maintaining Team is a third answer because maintaining a declaration and answering for what it
+makes are different work. Rejected: the owner as a Team, which leaves a resource with no owner
+wherever no Team is named; and usage as ownership, which moves a database's cost to another service
+the day that service first connects to it.
 
 **Environments belong to an Application, not the organization.** Organization-level environments
 would remove the hierarchy practitioners work in, and what several Applications' environments share
