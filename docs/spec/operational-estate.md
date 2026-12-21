@@ -88,12 +88,11 @@ class either: it is the resource's `networkRole` (section 5, Networks).
 
 A product or capability that delivers value to its users: a set of Services and the Environments
 they are deployed into. Not a single deployable (a Service), and not what it runs on: its Service
-Instances run on Declared Resources, provisioned by its own Environments, by Core Infrastructure, by
-the Application itself or one of its Services across every Environment, such as the Application's
-DNS zone or a Service's image registry, or by one Service Instance, when the deployment code
-declares a resource for that Instance alone, such as its queue, or its chart creates one, such as a
-load balancer. An Application needs no repository of its own: in an estate of services, it is named
-where it is composed and deployed.
+Instances run on Deployed Resources made by Stacks provisioned for its own Environments, for Core
+Infrastructure, for the Application itself across every Environment, such as a Stack holding the
+Application's DNS zone, or for one Service Instance, where that Instance's deploy applies a Stack of
+its own, such as one declaring its queue. An Application needs no repository of its own: in an
+estate of services, it is named where it is composed and deployed.
 
 ### Service
 
@@ -116,8 +115,9 @@ across whatever clouds, accounts, and clusters it spans. Nothing structural defi
 Application has its own, so shop dev and checkout dev are two Environments. An Environment does not
 run; its Service Instances do.
 
-A runtime thing is in an Environment in one of two ways. A Declared Resource whose declaration is in
-the Environment's own code, such as a database in `envs/dev/`, is `provisionedFor` it. A Service
+A runtime thing is in an Environment in one of two ways. A resource made by a Stack applied for the
+Environment, such as a database in a root applied with `envs/dev/`, is for it through that Stack,
+which is `provisionedFor` it. A Service
 Instance deployed into it has the Environment in its key; a file name, a pipeline stage, a tag, or
 an account name is the evidence for which Environment that is, confirmed where that evidence is only
 a naming convention.
@@ -148,8 +148,8 @@ is a live fact the estate never holds.
 Infrastructure declared outside the declarations of any single Environment, Application, or Service:
 a platform team's repository, stack, or module. The test is where the declaration lives, not how
 many Environments use it today, so a cluster a shared infrastructure repository declares is Core
-Infrastructure while only dev uses it. It is what shared things are for, not a place: Declared
-Resources are provisioned for it, the Service Instances of the software it installs are in it, and
+Infrastructure while only dev uses it. It is what shared things are for, not a place: Stacks are
+provisioned for it, the Service Instances of the software it installs are in it, and
 it is not the cluster provisioned for it.
 
 Its descriptive `name` may be unknown. Adding or changing it does not change its key, which is
@@ -160,26 +160,33 @@ established from its declaration and applied configuration.
 ### Declared Resource
 
 A thing in a cloud or cluster as a declaration states it: a database, a bucket, a load balancer, a
-cluster, a function, a registry repository, a secret, a role or a service account. It is provisioned
-for exactly one thing. It is what the declaration says practitioners expect to exist, not a
+cluster, a function, a registry repository, a secret, a role or a service account. It is for what
+the Stack it is `appliedIn` is provisioned for, and is provisioned for nothing of its own. It is
+what the declaration says practitioners expect to exist, not a
 confirmation that it exists or is running: whether it does is a query to the provider. What a
 provider reports was made of it is a Deployed Resource `declaredAs` it. A role or service account a
 repository declares is a Declared Resource; the principal something acts as is an Identity
 `resolvedFrom` it.
 
+It answers where the code for a thing is, what a change to that code touches, and, through the
+Deployed Resources `declaredAs` it, what spend a change could affect. Cost is never attributed
+through it: cost climbs from a Deployed Resource through the Stack that made it (see *Cost*).
+
 ### Deployed Resource
 
 A thing in a cloud or cluster as it is reported to exist, by a provisioning tool's record of what
-it made or by the provider itself, as of when it was reported. It is `declaredAs` the Declared
-Resource whose declaration produced it, and one declaration may be deployed as many: a module call
+it made or by the provider itself, such as in its billing export, as of when it was reported. It is
+`madeBy` the Stack whose record reports it, where one does, and `declaredAs` the Declared Resource
+whose declaration produced it, and one declaration may be deployed as many: a module call
 as every resource inside the module, such as the subnets, route tables, and NAT gateways of a
 network module, and a repeated declaration as each element it creates (see *Identity and keys*).
 It is not a confirmation that the thing is running now, which is a query to the provider.
 
-It is provisioned for nothing of its own: it is for what its Declared Resource is provisioned for,
-and its Team is that one's. One `declaredAs` nothing is a gap, something deployed that no
-declaration the estate has read accounts for, because its cost and its failures belong to nobody the
-estate can name.
+It is provisioned for nothing of its own: it is for what the Stack it is `madeBy` is provisioned
+for, and its owner is that one's owner. One `declaredAs` nothing is a gap in what the estate has
+read of the code, and is still for what its Stack is for. One `madeBy` no Stack, reported only by
+the provider, is for nothing: something no Stack the estate knows made, whose cost and failures
+belong to nobody the estate can name until a Stack's record reports it.
 
 Not a replica, pod, or task a Service Instance's deployment makes, nor the workload object it
 deploys: those are live and the provider's, and the Service Instance stands for them. Not an
@@ -194,12 +201,13 @@ stack, a Kubernetes overlay, or a Compose project as it is started. It is what t
 applies as one unit, and it keeps one record of what it made: a state file, a hosted service's
 state, the stack the provider holds, or the objects in a cluster. Every Declared Resource is
 `appliedIn` exactly one Stack, and what the Stack's record reports is a Deployed Resource
-`declaredAs` one of them, or a gap.
+`madeBy` it and `declaredAs` one of them, or a gap.
 
-Anything a Declared Resource can be provisioned for may have a Stack: it is `provisionedFor`
-exactly one Environment, Core Infrastructure, Application, or Service Instance, read as a Declared
-Resource's is (see *Ownership*), and a Declared Resource in it may be provisioned for another, where
-its declaration sits inside a module or chart boundary for that one.
+A Stack is `provisionedFor` exactly one Environment, Core Infrastructure, Application, or Service
+Instance, read from what applies it (see *Ownership*), and everything it declares and makes is for
+that one: nothing inside a Stack is provisioned for anything narrower. A Stack is known from its
+root, or only from its record, as when a practitioner supplies a state whose root the estate has
+not read (see *Identity and keys*).
 
 Not Core Infrastructure, which is what shared things are provisioned for: a shared root is a Stack
 `provisionedFor` a Core Infrastructure, and the two have the same key parts but not the same role.
@@ -358,6 +366,7 @@ asserted too; the annotation syntax does this, and section 7 requires it of ever
 | `declaredIn` | Service, Pipeline, Core Infrastructure, Stack, Declared Resource | Repository | |
 | `appliedIn` | Declared Resource | Stack | |
 | `recordedIn` | Stack | Cloud Account, Declared Resource, Deployed Resource, External System | record location |
+| `madeBy` | Deployed Resource | Stack | |
 | `resolvedFrom` | Identity | Declared Resource | |
 | `declaredAs` | Deployed Resource | Declared Resource | |
 | `inScope` | Service Instance | Scope | |
@@ -371,8 +380,8 @@ asserted too; the annotation syntax does this, and section 7 requires it of ever
 | `builds` | Pipeline | Service | job, tag scheme |
 | `deliversTo` | Pipeline | Service Instance, Declared Resource, Deployed Resource, External System | job |
 | `pullsFrom` | Service Instance | Service Instance, Declared Resource, Deployed Resource, External System | image reference, pull secret name |
-| `provisionedFor` | Stack, Declared Resource | Environment, Core Infrastructure, Software, Service Instance | |
-| `runsOn` | Service Instance | Declared Resource, Deployed Resource | |
+| `provisionedFor` | Stack | Environment, Core Infrastructure, Software, Service Instance | |
+| `runsOn` | Service Instance | Deployed Resource | |
 | `providedAs` | Service Instance | Declared Resource, Deployed Resource | |
 | `within` | Declared Resource, Deployed Resource, Identity, Cloud Account | Cloud Account, Declared Resource, Deployed Resource | |
 | `connectsTo` | Runtime | Runtime, External System | |
@@ -411,7 +420,7 @@ gives the identifier and the declaration together. It is not `declaredIn`: an Id
 its provider's identifier, so no Repository is part of its key, and an Identity whose declaration
 moves to another Repository is the same Identity, its earlier `resolvedFrom` invalidated and never
 rewritten, `resolvedFrom` another Declared Resource. The Repository that declares it and what it
-is provisioned for are the Declared Resource's own, its `declaredIn` and its `provisionedFor`.
+is provisioned for are the Declared Resource's, its `declaredIn` and its Stack's `provisionedFor`.
 
 ### Declaration and deployment
 
@@ -431,6 +440,10 @@ so an answer does not depend on which kind of evidence an estate holds.
 `appliedIn` runs from a Declared Resource to the Stack its declaration is applied in. The Declared
 Resource's key holds the Stack's key parts, so it has exactly one, read from the key and never
 inferred.
+
+`madeBy` runs from a Deployed Resource to the Stack whose record reports it, read from that record,
+so it holds whether or not the code that declares the resource has been read. A Deployed Resource
+reported only by the provider, such as a line in a billing export, has none.
 
 `recordedIn` runs from a Stack to what holds its record: the bucket or other resource a state file
 is kept in, as a Declared or Deployed Resource; an External System, for a hosted service that keeps
@@ -465,18 +478,18 @@ confirmed it.
 
 `deploys` runs from a Pipeline to anything `provisionedFor` can name: an Environment or Service
 Instance it deploys into, or the Core Infrastructure, Application, or Service whose declarations it
-applies. So the Pipeline and job that change a Declared Resource are one join from it, through what
-it is provisioned for. `deploys` carries the job, the variables the job sets, such as one that
-selects which component it deploys, and, where the deploy writes a version, the pinned write
-location: the repository, path, and field it writes, at the commit it was read at, with the value
-declared there. The declared value is the one fact on a relation that changes with every deploy, so
-an implementation may hold it as data refreshed at each reading of the pinned location rather than
-as part of the fact it asks a person to review, provided it is the value at the commit the location
-was read at. `builds` carries the job and the tag scheme, `$CI_COMMIT_SHA` or a version scheme,
-which links what is declared in an Environment to the commit it came from; the artifact itself is
-not modeled. `triggers` carries the variables one Pipeline sends another. Neither `triggers` nor
-`deploys` says whether it runs automatically or on which branch: that is the job's rule, read in the
-cited file.
+applies. So the Pipeline and job that change a Declared Resource are reached from it through its
+Stack and what that is provisioned for. `deploys` carries the job, the variables the job sets, such
+as one that selects which component it deploys, and, where the deploy writes a version, the pinned
+write location: the repository, path, and field it writes, at the commit it was read at, with the
+value declared there. The declared value is the one fact on a relation that changes with every
+deploy, so an implementation may hold it as data refreshed at each reading of the pinned location
+rather than as part of the fact it asks a person to review, provided it is the value at the commit
+the location was read at. `builds` carries the job and the tag scheme, `$CI_COMMIT_SHA` or a version
+scheme, which links what is declared in an Environment to the commit it came from; the artifact
+itself is not modeled. `triggers` carries the variables one Pipeline sends another. Neither
+`triggers` nor `deploys` says whether it runs automatically or on which branch: that is the job's
+rule, read in the cited file.
 
 A registry is where build meets runtime. A Pipeline `deliversTo` the image repository it pushes to,
 and a Service Instance `pullsFrom` the one its manifest's image reference names, with that
@@ -488,55 +501,60 @@ the registry's.
 
 ### Where a Service Instance runs, and what it is
 
-`runsOn` is the resource an Instance runs on: a cluster, a virtual machine, a function runtime.
-`providedAs` is the resource an Instance is, such as a serverless function. A
-Kubernetes workload `runsOn` its cluster; a serverless deployment is `providedAs` its function. An
-Instance's Cloud Account is derived through them, never stored beside them.
+`runsOn` is the resource an Instance runs on: a cluster, a virtual machine, a function runtime. It
+ends at a Deployed Resource, never at a declaration: a declaration repeated for several regions is
+several clusters, and an Instance runs on one of them. The deployment names which, as the kube
+context, cluster, or service it targets, and the Instance carries each such target as a
+`deployTarget`, exactly as written and cited, wherever the deployment states it: a deploy job, or
+the manifest a cluster's agent pulls. `runsOn` is asserted once a Deployed Resource the target names
+is reported, by a Stack's record or by the provider; until then the Instance's placement is its
+target, not yet seen. A target no cited file sets, such as a variable the CI system holds or the
+credentials of the runner that takes the job, is asked, and the answer is a confirmation.
+
+`providedAs` is the resource an Instance is, such as a serverless function. A Kubernetes workload
+`runsOn` its cluster; a serverless deployment is `providedAs` its function. An Instance's Cloud
+Account is derived through them, never stored beside them.
 
 ### Ownership
 
 An owner is a Team. Three questions are asked of a runtime thing, and each has its own answer:
 
 - **What it is provisioned for**: the Environment, Core Infrastructure, Application, or Service
-  Instance it is `provisionedFor`. Every Stack and Declared Resource is provisioned for exactly one,
-  and a Deployed Resource is for what its Declared Resource is. Cost and failure climb by it.
+  Instance its Stack is `provisionedFor`. Every Stack is provisioned for exactly one, and what it
+  declares and makes is for that one. Cost and failure climb by it.
 - **Its owner**, the Team accountable for it: the Team what it is provisioned for is `ownedBy`. A
   database provisioned for checkout's prod Instance is owned by the Team that owns checkout.
 - **Who maintains its declaration**: the Team the Repository that declares it is `ownedBy`. It may
   differ from the owner, as when a platform team maintains the repository that declares a database
   another team's service uses, and neither answers for the other.
 
-**What a thing is provisioned for is read from the innermost boundary that is for exactly one
-thing.** In order:
+**What a Stack is provisioned for is read from what applies it.** In order:
 
-1. A module call or chart instance inside a root, made for one Service Instance: that Instance.
-2. A Stack applied by the same step that deploys one Service Instance, or by a step that names that
+1. A Stack applied by the same step that deploys one Service Instance, or by a step that names that
    Instance in what it runs: that Instance. A deploy repository whose script for `user-svc` applies
    the root `services/user-svc/infra` and installs `user-svc`'s chart is this case.
-3. A module for one Application outside any Environment, such as a deploy repository's `app/`
-   declaring the Application's DNS zone: that Application.
-4. A Stack whose applied configuration, or the step that applies it, is for one Environment: that
+2. A Stack whose applied configuration, or the step that applies it, is for one Environment: that
    Environment.
-5. A root in a repository of shared infrastructure, applied for no one Environment: its Core
+3. A Stack applied once, for no one Environment, in a repository for one Application, such as a
+   deploy repository's `app/` declaring the Application's DNS zone: that Application.
+4. A root in a repository of shared infrastructure, applied for no one Environment: its Core
    Infrastructure.
 
-A Declared Resource is provisioned for what its Stack is, unless a boundary inside the Stack (1
-or 3) is for something else. Where no boundary applies, it is not read: it is asked, and the answer
-is a confirmation. A declaration exactly one Service Instance uses may be proposed as
-`provisionedFor` that Instance, as an inference, and holds only once confirmed; a later use by
-another Instance is a `connectsTo`, never a change of what it is provisioned for.
+Where none applies, it is not read: it is asked, and the answer is a confirmation. Nothing inside a
+Stack is for anything narrower: a resource one Service Instance alone answers for is declared in a
+Stack of that Instance's own.
 
-Nothing else establishes it: not a name or a path token, not the account a resource is in, not
-which workloads use it, and not a tag. A tag that states what a resource is for, such as a
-provider's default tags naming an Environment, corroborates what structure says, and one that
-disagrees is a warning.
+Nothing else establishes what a Stack is for: not a name or a path token, not the account it
+applies to, not which workloads use what it makes, and not a tag. A tag that states what a resource
+is for, such as a provider's default tags naming an Environment, corroborates what its Stack is
+for, and one that disagrees is a warning.
 
 `ownedBy` names a Team and only a Team, from evidence that names a Team: a team in `CODEOWNERS` for
 the declaring path, a catalog entry, a team tag. Evidence that names only individuals, `@jane` in
 `CODEOWNERS`, establishes no owner. An Environment's owner and a Pipeline's are derived from their
 Application and Repository. `ownedBy` on a Declared Resource is stated only where evidence names a
-Team for that one resource, and one that disagrees with the owner reached through what it is
-provisioned for is a warning. Membership is not ownership: `memberOf` says which Application a
+Team for that one resource, and one that disagrees with the owner reached through what its Stack
+is provisioned for is a warning. Membership is not ownership: `memberOf` says which Application a
 Service is part of, `ownedBy` says whose it is.
 
 ### Access
@@ -640,7 +658,8 @@ name `prod-admin` to operate prod, and one workstation holds a profile for the r
 :role-shop-prod-admin estate:within :identity-host ;
     estate:resolvedFrom :platform.role.shop_prod_admin .
 :platform.role.shop_prod_admin estate:declaredIn :platform ;
-    estate:provisionedFor :platform-core .
+    estate:appliedIn :platform.core .
+:platform.core estate:provisionedFor :platform-core .
 :workstation.prod-admin estate:assumes :role-shop-prod-admin ;
     estate:actsOn :shop-prod-account .
 ```
@@ -847,7 +866,7 @@ or account name would put "cluster" in identifiers read by people who think "pro
 | Repository | its canonical remote |
 | Pipeline | its Repository and its definition path |
 | Core Infrastructure | the Repository, the stack, module, or root that declares it, and its applied configuration |
-| Stack | the Repository that declares it, a source kind, its root, and its applied configuration |
+| Stack | the Repository that declares it, a source kind, its root, and its applied configuration; for one known only from its record, the identifier that record carries for itself |
 | Declared Resource | the Repository that declares it, a source kind, the declared address, and its root's applied configuration |
 | Deployed Resource | its provider and the provider's id for it |
 | Identity | its provider and the provider's identifier for it |
@@ -887,9 +906,14 @@ provisioning tool's to compute and to report. A block whose count is zero in an 
 configuration is still declared there, and nothing is `declaredAs` it.
 
 **A declaration may be a module call, and one root may be applied more than once.** A resource
-declared through a module, such as a cluster created by a call to a registry module, is declared by
-that call: its address is the module call's address in the root, and each resource inside the
-module, which the repository does not contain, is a Deployed Resource `declaredAs` that call. A root
+declared through a module is declared by that call, whatever the module's source: a registry,
+another repository, or a directory of the same repository. Its address is the module call's address
+in the root, and each resource inside the module is a Deployed Resource `declaredAs` that call.
+Nothing in the module is evaluated. A resource inside a module the repository holds is a Declared
+Resource of its own, keyed by its address within the call, only where a question needs it before
+any record is read, and a Deployed Resource is `declaredAs` the innermost declaration the estate
+holds for its address. A change to a module's directory reaches every Stack with a call whose cited
+source is that directory. A root
 applied once per environment, with a var file, a workspace, a stack, or an overlay, declares a
 separate resource for each, so the applied configuration is part of the key of every Declared
 Resource and Core Infrastructure it declares: one module call applied with `prod.tfvars` and with
@@ -906,6 +930,12 @@ file the tool loads on every application without being selected, such as Terrafo
 `terraform.tfvars` or a `*.auto.tfvars` file, is not part of it; a root applied with nothing
 selected has none. A name computed from variables is read with every file it is computed from
 cited.
+
+**A Stack known only from its record is keyed by that record.** A record a practitioner supplies,
+whose root the estate has not read, still belongs to one Stack. It is keyed by the identifier the
+record carries for itself across every write, such as a Terraform state's lineage. When the root is
+read and its record carries the same identifier, the two are one Stack, under the key read from the
+root.
 
 **Identity and Cloud Account are keyed by their provider identifier**, because it is fixed before
 anything is applied: an account id is issued when the account exists, and a role ARN is derivable
@@ -991,14 +1021,14 @@ rewritten, because keys are derived and the base is a prefix.
 
 ## 7. Constraints
 
-**Every Service Instance and Declared Resource is for exactly one thing, so Environments never
-overlap.** A Service Instance is in exactly one Scope, by its key. A Declared Resource is
-`provisionedFor` exactly one of an Environment, a Core Infrastructure, an Application, a Service, or
-a Service Instance; one provisioned for an Application or Service is in no Environment. Use across
-Environments is `connectsTo`, never shared membership, and a `connectsTo` from one Environment into
-another is a gap worth surfacing. A Deployed Resource is for what the Declared Resource it is
-`declaredAs` is provisioned for, and is provisioned for nothing of its own; one `declaredAs` nothing
-is for nothing and has no owner, which is a gap, not an error.
+**Every Service Instance and Stack is for exactly one thing, so Environments never overlap.** A
+Service Instance is in exactly one Scope, by its key. A Stack is `provisionedFor` exactly one of an
+Environment, a Core Infrastructure, an Application, or a Service Instance; one provisioned for an
+Application is in no Environment. What a Stack declares and makes is for what the Stack is for, and
+is provisioned for nothing of its own. Use across Environments is `connectsTo`, never shared
+membership, and a `connectsTo` from one Environment into another is a gap worth surfacing. A
+Deployed Resource `madeBy` no Stack is for nothing and has no owner, which is a gap, not an
+error.
 
 Further constraints, each to be stated as a SHACL shape. The ones about details are checked today as
 SPARQL 1.2 queries, until SHACL 1.2 is published:
@@ -1019,7 +1049,10 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
   `deployedFrom`.
 - `ownedBy` targets only a Team.
 - A `readsSecretsFrom` carries no secret value, and no key carries one.
-- A Deployed Resource has at most one `declaredAs` with no `prov:invalidatedAtTime`.
+- A Deployed Resource has at most one `declaredAs` with no `prov:invalidatedAtTime`, and at most
+  one `madeBy` with no `prov:invalidatedAtTime`.
+- Only a Stack is `provisionedFor` anything.
+- `runsOn` ends only at a Deployed Resource. A `deployTarget` is a string carried as written.
 - A Declared Resource is `appliedIn` exactly one Stack, whose key parts its own key holds.
 - A Stack is `provisionedFor` exactly one Environment, Core Infrastructure, Application, or
   Service Instance.
@@ -1077,18 +1110,24 @@ does not hold says which.
 ## 9. Cost
 
 Cost adds no terms. Cost rows are not in the estate. A row lands on a Deployed Resource by its
-provider id and climbs through `declaredAs` to its Declared Resource, or, for a charge that belongs
-to no resource (a commitment, support, a credit, tax), on the Cloud Account billed for it, and
-climbs by what it is provisioned for. It climbs two ways that answer different questions: by place,
-Instance to Environment to Application, "what does checkout's prod cost", or Instance to Core
-Infrastructure for software the platform installs; by software, Instance to Service to Application,
-"what does `auth-svc` cost everywhere". A resource provisioned for an Application or Service is in
-no Environment's cost: it joins the climb at the Application or the Service. They agree for a
-Service in one Application and differ, correctly, for a shared one. A tag, or a controller's tag, is
-evidence for a relation the model already has. How cost shared through Core Infrastructure is split
-is decided downstream: the estate serves what each thing is provisioned for and its owner. A
-Deployed Resource `declaredAs` nothing is a gap, cost with no declaration, never "other"; a row that
-matches no Deployed Resource is cost from something no source the estate read reported.
+provider id and climbs through the Stack it is `madeBy` to what that Stack is provisioned for; a
+charge that belongs to no resource (a commitment, support, a credit, tax) lands on the Cloud Account
+billed for it. A row for a resource no record the estate read reports is still a Deployed Resource,
+reported by the provider's billing: it is `madeBy` no Stack, its cost stays on the Cloud Account it
+is `within`, and it is shown as spend no Stack the estate knows made. Cost climbs two ways that
+answer different questions: by place, Instance to Environment to Application, "what does checkout's
+prod cost", or Instance to Core Infrastructure for software the platform installs; by software,
+Instance to Service to Application, "what does `auth-svc` cost everywhere". A resource made by a
+Stack provisioned for an Application is in no Environment's cost: it joins the climb at the
+Application. They agree for a Service in one Application and differ, correctly, for a shared one. A
+tag, or a controller's tag, is evidence for a relation the model already has. How cost shared
+through Core Infrastructure is split is decided downstream: the estate serves what each thing is
+provisioned for and its owner. A Deployed Resource `declaredAs` nothing still climbs through its
+Stack: it is a gap in what the estate has read of the code, not in where its cost goes.
+
+`declaredAs` is not how cost is attributed but how a change reaches it: the Declared Resources a
+change to the code touches, and the Deployed Resources `declaredAs` them, are the spend the change
+could affect. A change to a block with no Deployed Resource yet is new spend of unknown size.
 
 ## 10. Testing the model
 
@@ -1179,7 +1218,8 @@ day it landed, and it could not hold identities that live in no cloud account. H
 declaration as the Identity itself was rejected too: an Identity needs its provider's identifier, so
 a declared role whose identifier is computed from a value no file sets, which is usual for the roles
 a pipeline assumes, would not be in the graph at all. So the declaration is a Declared Resource,
-provisioned for one thing like any other, and the principal is an Identity `resolvedFrom` it.
+for what its Stack is provisioned for like any other, and the principal is an Identity
+`resolvedFrom` it.
 
 **An Identity's declaration is `resolvedFrom`, not `declaredIn`.** `declaredIn` is containment: the
 Repository is part of the child's key, so it has exactly one. An Identity is keyed by its provider's
@@ -1302,14 +1342,36 @@ tool's loading rules rather than on how the root is applied.
 
 **An owner is a Team, and a resource reaches its owner through what it is provisioned for.**
 Practitioners mean a team when they say "owner"; using the word for what `provisionedFor` names
-would answer "who owns this database" with an Environment. What a
-thing is provisioned for is structural, read from where its declaration sits and what applies it,
-and is exactly one; an owner is read only from evidence that names a Team, and is often missing.
-Joining them gives every resource an owner wherever what it is for has one, without a Team on every
-resource. Who maintains a declaration is a third answer because maintaining a declaration and
-answering for what it makes are different work. Rejected: a noun for what `provisionedFor` names,
-such as "home" or "parent", which each read as something else; and usage as what a thing is for,
-which moves a database's cost to another service the day that service first connects to it.
+would answer "who owns this database" with an Environment. What a thing is provisioned for is
+structural, read from what applies its Stack, and is exactly one; an owner is read only from
+evidence that names a Team, and is often missing. Joining them gives every resource an owner
+wherever what it is for has one, without a Team on every resource. Who maintains a declaration is a
+third answer because maintaining a declaration and answering for what it makes are different work.
+Rejected: a noun for what `provisionedFor` names, such as "home" or "parent", which each read as
+something else; and usage as what a thing is for, which moves a database's cost to another service
+the day that service first connects to it.
+
+**Only a Stack is provisioned for something.** A boundary inside a root, such as a module call
+made for one service, needs a reading of what that call is for that nothing in the code states, and
+gives a second answer that can disagree with the Stack's. What a Stack is for is read from what
+applies it, which the repository states; a team that wants a resource charged to one service
+declares it in that service's own root. Cost then climbs from a Deployed Resource through the record
+that reports it, with no declaration on the way, so it climbs the same whether or not the code has
+been read. Rejected: the innermost boundary, which moves cost by a reading of intent; and proposing
+what a declaration is for from which workloads use it.
+
+**A module call is one declaration, whatever its source.** Reading every resource inside a module
+the repository holds, once for every call that uses it, is the provisioning tool's work done again;
+the record reports what each call made. The call, with its source cited, is what a change to the
+module reaches, and a resource inside is read only where a question needs it before any record is.
+
+**An Instance runs on what its deployment names, not on a declaration.** A declaration repeated for
+several regions is several clusters, and an Instance runs on one; only the deployment says which,
+and only a deployed cluster is the one it runs on. The target is carried as written because a
+deployment names it in its tool's form, such as a kube context, which is not always the provider's
+name for the resource. Rejected: `runsOn` a Declared Resource, which answers "a cluster from this
+block" where the question is which cluster; and a Deployed Resource known only by the name a
+deployment gives, whose key would change once the provider's id is read.
 
 **Environments belong to an Application, not the organization.** Organization-level environments
 would remove the hierarchy practitioners work in, and what several Applications' environments share

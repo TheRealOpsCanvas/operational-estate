@@ -99,7 +99,7 @@ estate:Environment
     rdfs:subClassOf estate:Scope ;
     rdfs:label "Environment"@en ;
     skos:altLabel "app-env"@en, "the environment"@en, "stage"@en ;
-    skos:definition "A named set of runtime things belonging to one Application, as a practitioner means it, across whatever clouds, accounts, and clusters it spans. Each Application has its own. A Declared Resource whose declaration is in its own code is provisionedFor it; a Service Instance deployed into it is inScope it."@en ;
+    skos:definition "A named set of runtime things belonging to one Application, as a practitioner means it, across whatever clouds, accounts, and clusters it spans. Each Application has its own. A Stack applied for it is provisionedFor it, and what that Stack makes is in it; a Service Instance deployed into it is inScope it."@en ;
     skos:scopeNote "Not the cluster or account it runs in, and not shared between Applications: what several Applications' Environments share is Core Infrastructure. It does not run; its Service Instances do."@en ;
     estate:keyRule "Its asserted Application name and its identifying name when its key is first established; descriptive renames of either entity preserve this key."@en ;
     estate:maturity "draft" .
@@ -119,7 +119,7 @@ estate:CoreInfrastructure
     rdfs:subClassOf estate:Scope ;
     rdfs:label "Core Infrastructure"@en ;
     skos:altLabel "landing zone"@en ;
-    skos:definition "Infrastructure declared outside the declarations of any single Environment, Application, or Service: a platform team's repository, stack, or module. It is what shared things are for: Declared Resources are provisioned for it, and the Service Instances of the software it installs are in it. The test is where the declaration lives, not how many Environments use it today."@en ;
+    skos:definition "Infrastructure declared outside the declarations of any single Environment, Application, or Service: a platform team's repository, stack, or module. It is what shared things are for: Stacks are provisioned for it, and the Service Instances of the software it installs are in it. The test is where the declaration lives, not how many Environments use it today."@en ;
     skos:scopeNote "Not a place and not the cluster provisioned for it, which is a Declared Resource. Not an Application."@en ;
     estate:keyRule "The Repository, the stack, module, or root that declares it, and its applied configuration: everything selected for one application of the root, where anything is."@en ;
     estate:maturity "draft" .
@@ -129,16 +129,16 @@ estate:Stack
     rdfs:subClassOf estate:Entity ;
     rdfs:label "Stack"@en ;
     skos:altLabel "root"@en, "workspace"@en ;
-    skos:definition "One root of a provisioning tool applied with one configuration: what the tool plans and applies as one unit, keeping one record of what it made. Every Declared Resource is appliedIn exactly one Stack, and a Stack is provisionedFor exactly one thing of any kind."@en ;
+    skos:definition "One root of a provisioning tool applied with one configuration: what the tool plans and applies as one unit, keeping one record of what it made. Every Declared Resource is appliedIn exactly one Stack, every Deployed Resource its record reports is madeBy it, and a Stack is provisionedFor exactly one thing, read from what applies it; nothing inside it is provisioned for anything narrower."@en ;
     skos:scopeNote "Not Core Infrastructure, which is what shared things are for: a shared root is a Stack provisionedFor a Core Infrastructure. Not a Pipeline, which applies it by deploying what it is provisioned for. Not its record, which is where it is recordedIn."@en ;
-    estate:keyRule "The Repository that declares it, a source kind, its root, and its applied configuration: everything selected for one application of the root, where anything is."@en ;
+    estate:keyRule "The Repository that declares it, a source kind, its root, and its applied configuration: everything selected for one application of the root, where anything is. For a Stack known only from its record, the identifier that record carries for itself across every write, until its root is read."@en ;
     estate:maturity "draft" .
 
 estate:DeclaredResource
     a owl:Class ;
     rdfs:subClassOf estate:Runtime ;
     rdfs:label "Declared Resource"@en ;
-    skos:definition "A thing in a cloud or cluster as a declaration states it: a database, a bucket, a load balancer, a cluster, a function, a registry repository, a secret, a role or a service account. It is provisioned for exactly one thing. What a provider reports was made of it is a Deployed Resource declaredAs it."@en ;
+    skos:definition "A thing in a cloud or cluster as a declaration states it: a database, a bucket, a load balancer, a cluster, a function, a registry repository, a secret, a role or a service account. It is for what the Stack it is appliedIn is provisioned for, and is provisioned for nothing of its own. What a provider reports was made of it is a Deployed Resource declaredAs it. It answers where the code is, what a change touches, and what spend a change could affect; cost is never attributed through it."@en ;
     skos:scopeNote "Not a confirmation that the thing exists or is running: whether it does is a query to the provider. Not what a provider reports was made of it, which is a Deployed Resource. Not an Identity and not a Cloud Account: a role or service account a repository declares is a Declared Resource, and the principal something acts as is an Identity resolvedFrom it."@en ;
     estate:keyRule "The Repository that declares it, a source kind, the declared address (the block's address for a repeated declaration, never an instance address), and its root's applied configuration: everything selected for one application of the root, where anything is."@en ;
     estate:maturity "draft" .
@@ -147,8 +147,8 @@ estate:DeployedResource
     a owl:Class ;
     rdfs:subClassOf estate:Runtime ;
     rdfs:label "Deployed Resource"@en ;
-    skos:definition "A thing in a cloud or cluster as it is reported to exist, by a provisioning tool's record of what it made or by the provider itself, as of when it was reported. It is declaredAs the Declared Resource whose declaration produced it, and one declaration may be deployed as many. One declaredAs nothing is a gap."@en ;
-    skos:scopeNote "Not a confirmation that the thing is running now, which is a query to the provider. Provisioned for nothing of its own: it is for what its Declared Resource is provisioned for, and owned by that one's owner. Not a replica, pod, or task a Service Instance's deployment makes, nor the workload object it deploys, which are live and the provider's. Not an Identity and not a Cloud Account, even where a module creates one."@en ;
+    skos:definition "A thing in a cloud or cluster as it is reported to exist, by a provisioning tool's record of what it made or by the provider itself, such as in its billing export, as of when it was reported. It is madeBy the Stack whose record reports it, where one does, and declaredAs the Declared Resource whose declaration produced it, and one declaration may be deployed as many. One declaredAs nothing is a gap in what has been read of the code; one madeBy nothing is something no known Stack made."@en ;
+    skos:scopeNote "Not a confirmation that the thing is running now, which is a query to the provider. Provisioned for nothing of its own: it is for what the Stack it is madeBy is provisioned for, and owned by that one's owner. Not a replica, pod, or task a Service Instance's deployment makes, nor the workload object it deploys, which are live and the provider's. Not an Identity and not a Cloud Account, even where a module creates one."@en ;
     skos:altLabel "cloud resource"@en ;
     estate:keyRule "Its provider and the provider's id for it: unique across the provider, in the one form the provider uses in its own references."@en ;
     estate:maturity "draft" .
@@ -324,17 +324,17 @@ estate:deploymentSourceOf
 estate:provisionedFor
     a owl:ObjectProperty ;
     rdfs:label "provisioned for"@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:Stack estate:DeclaredResource ) ] ;
+    rdfs:domain estate:Stack ;
     rdfs:range [ a owl:Class ; owl:unionOf ( estate:Environment estate:CoreInfrastructure estate:Software estate:ServiceInstance ) ] ;
     owl:inverseOf estate:hasProvisioned ;
-    skos:definition "What a Stack or a Declared Resource is provisioned for: read from the innermost boundary that is for exactly one thing: a module or chart made for one Service Instance, a Stack applied by the step that deploys one Service Instance, a module for one Application, a Stack applied for one Environment, or a shared root's Core Infrastructure. Each has exactly one."@en ;
-    skos:scopeNote "Not an owner: a thing's owner is the Team what it is provisioned for is ownedBy. Not read from a name, a path token, an account, a tag, or which workloads use it. Not who or what applied the declaration; a Pipeline that applies it deploys its owner."@en ;
+    skos:definition "What a Stack is provisioned for, read from what applies it: the Service Instance whose deploy step applies it or that the step names, the Environment its applied configuration or applying step is for, the Application a Stack applied once for no Environment in that Application's repository is for, or a shared root's Core Infrastructure. Each Stack has exactly one, and everything it declares and makes is for that one."@en ;
+    skos:scopeNote "Only a Stack carries it: nothing inside a Stack is provisioned for anything narrower. Not an owner: a thing's owner is the Team what it is provisioned for is ownedBy. Not read from a name, a path token, an account, a tag, or which workloads use what it makes. Not who or what applied the declaration; a Pipeline that applies it deploys what it is provisioned for."@en ;
     estate:maturity "draft" .
 
 estate:hasProvisioned
     a owl:ObjectProperty ;
     rdfs:label "has provisioned"@en ;
-    skos:definition "A Declared Resource provisioned for it."@en ;
+    skos:definition "A Stack provisioned for it."@en ;
     estate:maturity "draft" .
 
 estate:resolvedFrom
@@ -357,10 +357,10 @@ estate:runsOn
     a owl:ObjectProperty ;
     rdfs:label "runs on"@en ;
     rdfs:domain estate:ServiceInstance ;
-    rdfs:range [ a owl:Class ; owl:unionOf ( estate:DeclaredResource estate:DeployedResource ) ] ;
+    rdfs:range estate:DeployedResource ;
     owl:inverseOf estate:hosts ;
-    skos:definition "The resource, declared or deployed, a Service Instance runs on: a cluster, a virtual machine, a function runtime."@en ;
-    skos:scopeNote "Not what the Instance is, which is providedAs."@en ;
+    skos:definition "The deployed resource a Service Instance runs on: a cluster, a virtual machine, a function runtime, as its deployTarget names it. Asserted once a Deployed Resource the target names is reported."@en ;
+    skos:scopeNote "Never a Declared Resource: a repeated declaration is several resources and an Instance runs on one. Not what the Instance is, which is providedAs."@en ;
     estate:maturity "draft" .
 
 estate:hosts
@@ -383,6 +383,31 @@ estate:provides
     a owl:ObjectProperty ;
     rdfs:label "provides"@en ;
     skos:definition "The Service Instance a resource is the runtime form of."@en ;
+    estate:maturity "draft" .
+
+estate:deployTarget
+    a owl:DatatypeProperty ;
+    rdfs:label "deploy target"@en ;
+    rdfs:domain estate:ServiceInstance ;
+    rdfs:range xsd:string ;
+    skos:definition "What a Service Instance's deployment targets, such as a kube context, a cluster, or a service, exactly as the deploy job or the manifest a cluster's agent pulls writes it, cited: one value for each target."@en ;
+    skos:scopeNote "Never normalized. A target no cited file sets is asked, and the answer is a confirmation. What runsOn resolves from once a Deployed Resource it names is reported."@en ;
+    estate:maturity "draft" .
+
+estate:madeBy
+    a owl:ObjectProperty ;
+    rdfs:label "made by"@en ;
+    rdfs:domain estate:DeployedResource ;
+    rdfs:range estate:Stack ;
+    owl:inverseOf estate:made ;
+    skos:definition "The Stack whose record of what it made reports a Deployed Resource, read from that record."@en ;
+    skos:scopeNote "What a Deployed Resource's cost climbs through, to what the Stack is provisioned for. Holds whether or not the code that declares the resource has been read. A Deployed Resource has at most one current madeBy; one reported only by the provider has none."@en ;
+    estate:maturity "draft" .
+
+estate:made
+    a owl:ObjectProperty ;
+    rdfs:label "made"@en ;
+    skos:definition "The inverse of madeBy."@en ;
     estate:maturity "draft" .
 
 estate:appliedIn
@@ -668,7 +693,7 @@ estate:deploys
     rdfs:domain estate:Pipeline ;
     rdfs:range [ a owl:Class ; owl:unionOf ( estate:Environment estate:CoreInfrastructure estate:Software estate:ServiceInstance ) ] ;
     owl:inverseOf estate:deployedBy ;
-    skos:definition "What a Pipeline deploys, or whose declarations it applies: an Environment or Service Instance it deploys into, or the Core Infrastructure, Application, or Service whose infrastructure it applies. Its targets are what provisionedFor names, so the Pipeline that changes a Declared Resource is one join away."@en ;
+    skos:definition "What a Pipeline deploys, or whose declarations it applies: an Environment or Service Instance it deploys into, or the Core Infrastructure, Application, or Service whose infrastructure it applies. Its targets are what provisionedFor names, so the Pipeline that changes a Declared Resource is reached through its Stack."@en ;
     skos:scopeNote "States that the deploy is declared, not whether it runs automatically or on which branch: that is a reading of the job's rule in the cited file."@en ;
     estate:maturity "draft" .
 

@@ -73,17 +73,19 @@ Terms: Pipeline, `triggers`, `deploys`; one file read (tool).
   computed verdict true at one reading of files nothing re-checks. An effective gate or a
   deployment path is deliberately not computed.
 
-### What software owns this cloud resource?
+### What is this cloud resource for?
 
-Terms: Declared Resource, Deployed Resource, `declaredAs`, `provisionedFor`; `instantiatedFrom`.
+Terms: Deployed Resource, `madeBy`, Declared Resource, `appliedIn`, Stack, `provisionedFor`;
+`instantiatedFrom`.
 
-- **Estate returns.** The resource by declared address, or by provider id and the Declared
-  Resource its Deployed Resource is `declaredAs`; `provisionedFor` the Instance,
-  Environment, Application, Service, or Core Infrastructure whose declaration creates it; from an
-  Instance, `instantiatedFrom` Service, and from a Service, `memberOf` Application.
+- **Estate returns.** The resource by provider id and the Stack it is `madeBy`, or by declared
+  address and the Stack it is `appliedIn`; the Instance, Environment, Application, or Core
+  Infrastructure that Stack is `provisionedFor`; from an Instance, `instantiatedFrom` Service, and
+  from a Service, `memberOf` Application.
 - **Last mile.** None. At most four hops.
-- **Same for everyone.** What it is provisioned for is read from the module or chart boundary the
-  declaration sits inside, never a name match.
+- **Same for everyone.** What it is for is read from what applies its Stack, never a name match.
+  A Deployed Resource `madeBy` no Stack is for nothing the estate can name, and the answer says
+  so.
 
 ### What team owns this service or application?
 
@@ -97,12 +99,12 @@ Terms: Team, `ownedBy`.
 
 ### Which Environments are production, and what runs in them?
 
-Terms: Environment, `environmentTier`, `inScope`, `provisionedFor`, `runsOn`.
+Terms: Environment, `environmentTier`, `inScope`, Stack, `provisionedFor`, `runsOn`.
 
 - **Estate returns.** Every Environment whose confirmed `environmentTier` is `production`, with the
-  agent that confirmed it; each one's Service Instances, the Declared Resources provisioned for it,
-  and the resources its Instances run on; and, apart from them, the Environments with no confirmed
-  tier.
+  agent that confirmed it; each one's Service Instances, the Stacks provisioned for it and what they
+  declare and made, and the resources its Instances run on; and, apart from them, the Environments
+  with no confirmed tier.
 - **Last mile.** None.
 - **Same for everyone.** The tier is confirmed once and attributed, never read from a name, so an
   Environment called `live` and one called `prod` answer the same way for every reader. One with no
@@ -266,12 +268,12 @@ system (tool).
 
 ### What changed in production since yesterday that explains the latency spike?
 
-Terms: `deploys` and its write location; Declared Resource, `runsOn`, `connectsTo`,
+Terms: `deploys` and its write location; Declared Resource, `declaredAs`, `runsOn`, `connectsTo`,
 `provisionedFor`, `observedBy` identifiers; git diff and monitoring tool (tool).
 
-- **Estate returns.** Prod's Instances and their pinned write paths; the Declared Resources they
-  `runsOn` and `connectsTo`, with the declared addresses of each and of the Core Infrastructure
-  that the shared ones are provisioned for; the monitoring identifiers.
+- **Estate returns.** Prod's Instances and their pinned write paths; the resources they `runsOn`
+  and `connectsTo`, with the declared address each is `declaredAs`, and the Core Infrastructure the
+  Stacks of the shared ones are provisioned for; the monitoring identifiers.
 - **Last mile.** `git diff` at the pinned paths since yesterday; latency from the tool.
 - **Same for everyone.** The set of paths to diff is the estate's, so nobody diffs a different
   set.
@@ -291,65 +293,81 @@ Terms: `connectsTo`, `readsSecretsFrom`, `runsOn`; git diff and cluster events
 
 ### How much does prod cost per month, and what are the most expensive resources?
 
-Terms: Deployed Resource, `declaredAs`, `provisionedFor`, Cloud Account; cost store (tool).
+Terms: Deployed Resource, `madeBy`, Stack, `provisionedFor`, Cloud Account; cost store (tool).
 
-- **Estate returns.** Prod's resources by what they are provisioned for, an Instance or the
-  Environment; the
-  shared resources of the Core Infrastructure prod's Instances run on; the Deployed Resources
-  `declaredAs` each, by provider id; the Cloud Accounts billed, for charges that belong to no
-  resource.
+- **Estate returns.** The Deployed Resources `madeBy` Stacks provisioned for prod or one of its
+  Instances, by provider id, with what each Stack is for; those made by Stacks provisioned for the
+  Core Infrastructure prod's Instances run on, as shared; the Cloud Accounts billed, for charges
+  that belong to no resource.
 - **Last mile.** Sum the rows those provider ids match and sort; report shared Core
   Infrastructure cost as shared.
-- **Same for everyone.** Provider ids and what each resource is provisioned for are pinned. How
+- **Same for everyone.** Provider ids and what each Stack is provisioned for are pinned. How
   shared cost is split is decided downstream of the estate, so the estate's answer is the exact
   cost of what is provisioned for prod plus the shared cost beside it, never a silent split.
 
 ### What does a service cost across every environment?
 
-Terms: Declared Resource, `declaredAs`, `provisionedFor`; `instantiatedFrom`; cost store
+Terms: Deployed Resource, `madeBy`, Stack, `provisionedFor`; `instantiatedFrom`; cost store
 (tool).
 
-- **Estate returns.** The climb by software: Deployed Resource, `declaredAs` its Declared
-  Resource, `provisionedFor` Instance,
-  `instantiatedFrom` Service, `memberOf` Application; a resource `provisionedFor` the Service
-  itself joins the climb at the Service.
+- **Estate returns.** The climb by software: Deployed Resource, `madeBy` its Stack,
+  `provisionedFor` Instance, `instantiatedFrom` Service, `memberOf` Application; a resource made by
+  a Stack provisioned for the Application joins the climb at the Application.
 - **Last mile.** Sum along that climb.
 - **Same for everyone.** The question names which climb it takes, by place or by software.
   They agree for a service in one Application and disagree, correctly, for a shared one.
 
 ### Show me the resources whose cost went up the most in the last 30 days.
 
-Terms: Deployed Resource, `declaredAs`; cost store (tool).
+Terms: Deployed Resource, `madeBy`, `declaredAs`; cost store (tool).
 
-- **Estate returns.** Every Deployed Resource by provider id, with the Declared Resource it is
-  `declaredAs` and what that resource is provisioned for.
+- **Estate returns.** Every Deployed Resource by provider id, with the Stack it is `madeBy` and
+  what that Stack is provisioned for, and the Declared Resource it is `declaredAs`.
 - **Last mile.** Two periods from the cost store, diff, rank, climb through what each is
   provisioned for.
 - **Same for everyone.** Rows land by provider id, the same string the cost store carries. A
-  Deployed Resource `declaredAs` nothing is a gap, cost with no declaration, never "other".
+  Deployed Resource `madeBy` no Stack is spend no Stack the estate knows made, never "other".
 
 ### What is deployed that no declaration accounts for, and what does it cost?
 
-Terms: Deployed Resource, `declaredAs`, `within`, Cloud Account; cost store (tool).
+Terms: Deployed Resource, `declaredAs`, `madeBy`, `within`, Cloud Account; cost store (tool).
 
 - **Estate returns.** Every Deployed Resource with no current `declaredAs`, by provider id, with
-  the source that reported it and as of when, and the Cloud Account it is `within`; and the
-  sources the scan read, so a resource whose declaration sits somewhere the scan never read is
-  told apart from one nothing the scan read declares.
+  the source that reported it and as of when, and the Cloud Account it is `within`, in two lists:
+  those `madeBy` a Stack, whose declaration the scan has not read, with that Stack; and those
+  `madeBy` no Stack, reported only by the provider, such as in its billing export. Also the sources
+  the scan read, so a resource whose declaration sits somewhere the scan never read is told apart
+  from one nothing the scan read declares.
 - **Last mile.** Sum each one's rows from the cost store by provider id.
 - **Same for everyone.** The set is a query over the graph, never a search of the cloud, and each
   member cites what reported it. Whether it was built by hand, imported, or declared somewhere
-  unread is said by what the scan read, not guessed.
+  unread is said by what the scan read, not guessed. A resource in the first list still climbs
+  through its Stack; one in the second has its cost on its Cloud Account.
+
+### What spend could a change to this declaration affect?
+
+Terms: Declared Resource, `appliedIn`, Stack, `declaredAs`, Deployed Resource; git diff and cost
+store (tool).
+
+- **Estate returns.** For each Declared Resource whose cited lines a change touches, and each
+  module call whose cited source is a directory the change touches: its Stack, and the Deployed
+  Resources `declaredAs` it by provider id, as of the Stack's last read record. For a Stack whose
+  record has not been read, the Stack alone, and that it is unread.
+- **Last mile.** Diff the change for the files it touches; sum each touched Deployed Resource's
+  recent rows from the cost store. A block the change adds is new spend of unknown size.
+- **Same for everyone.** The declarations a change touches are found by citation and by a module
+  call's source, never by evaluating the code, and what they made is what their Stack's record
+  reports. Whether the change updates or replaces each one is a plan's answer, not the estate's.
 
 ## Capacity and dependencies
 
 ### Can I upgrade my EKS clusters from 1.28 to 1.32 without issues? Which pods need upgrading?
 
-Terms: Core Infrastructure, Declared Resource address, `runsOn`; file reads (tool).
+Terms: Core Infrastructure, Declared Resource address, `declaredAs`, `runsOn`; file reads (tool).
 
-- **Estate returns.** Each cluster, a Declared Resource with its declared address and the Core
-  Infrastructure it is provisioned for; every Instance that `runsOn` it; each Instance's deploy
-  evidence pointing at its manifests.
+- **Estate returns.** Each cluster, a Deployed Resource with the declared address it is
+  `declaredAs` and the Core Infrastructure its Stack is provisioned for; every Instance that
+  `runsOn` it; each Instance's deploy evidence pointing at its manifests.
 - **Last mile.** Read the declared version at the commit; read each manifest for APIs removed
   by 1.32 against the model's own knowledge.
 - **Same for everyone.** The set of manifests is the estate's. The version is a pinned read at
@@ -405,7 +423,7 @@ Cloud Account, Workstation Identity, `actsOn`, `assumes`, Identity, `accessedAs`
   Identity on this workstation that `actsOn` one of them, nearest first, with what activates it, and
   the Identity it `assumes` where it assumes one; and the Identities the thing's Environment is
   `accessedAs`, with each credential name and the Cloud Account it is `usedIn`. Asked of an
-  Environment, the same for each Declared Resource `provisionedFor` it and each Service Instance
+  Environment, the same for each resource of a Stack `provisionedFor` it and each Service Instance
   `inScope` of it, so that an Environment spanning accounts, clouds, and tools gets a credential per
   thing, not one for all.
 - **Last mile.** None: activate the first credential and, where it acts on several accounts or
@@ -478,17 +496,17 @@ Terms: Pipeline, Identity, `runsAs`, `within`, Cloud Account; policy reads (tool
 
 ### Where is this identity declared, and what applies its declaration?
 
-Terms: Identity, `resolvedFrom`, Declared Resource, `declaredIn`, `provisionedFor`, Pipeline,
-`deploys`.
+Terms: Identity, `resolvedFrom`, Declared Resource, `declaredIn`, `appliedIn`, `provisionedFor`,
+Pipeline, `deploys`.
 
 - **Estate returns.** The Declared Resource the Identity is `resolvedFrom`, with the line that
-  declares it, pinned to a commit; the Repository that resource is `declaredIn`; what it is
-  `provisionedFor`; and the Pipeline and job that `deploys` that. For an Identity with no
-  `resolvedFrom`, no declaration, and the answer says so.
+  declares it, pinned to a commit; the Repository that resource is `declaredIn`; what the Stack it
+  is `appliedIn` is `provisionedFor`; and the Pipeline and job that `deploys` that. For an Identity
+  with no `resolvedFrom`, no declaration, and the answer says so.
 - **Last mile.** None for where. One read of the cited declaration for how it is configured.
 - **Same for everyone.** The declaration is joined by the provider's identifier, never by a
-  matching name, and the Repository and what it is provisioned for are the Declared Resource's
-  own.
+  matching name, and the Repository and what it is provisioned for are the Declared Resource's and
+  its Stack's.
 
 ### Which declared roles are unused in this estate?
 
@@ -538,13 +556,13 @@ Terms: `within`, `connectsTo`, `runsOn`, `providedAs`, `networkRole`, `inScope`.
 
 ### Which networks are prod's own, and which hold Instances of more than one Environment?
 
-Terms: `networkRole`, `provisionedFor`, `declaredAs`, `inScope`; the placement walk.
+Terms: `networkRole`, `appliedIn`, `madeBy`, `provisionedFor`, `inScope`; the placement walk.
 
-- **Estate returns.** The networks `provisionedFor` prod, through `declaredAs` for those reported
-  by the provider; for each network prod's Instances are placed in, what it is provisioned for,
-  and the Scopes of every Instance placed in it.
+- **Estate returns.** The networks of Stacks `provisionedFor` prod, through `appliedIn` for those
+  declared and `madeBy` for those a record reports; for each network prod's Instances are placed
+  in, what its Stack is provisioned for, and the Scopes of every Instance placed in it.
 - **Last mile.** None.
-- **Same for everyone.** What it is provisioned for is read from the declaration's boundary and use
+- **Same for everyone.** What it is provisioned for is read from what applies its Stack and use
   from placement, and the two are reported apart. A Core Infrastructure network only prod uses is
   not shared; an Environment's network that another Environment's Instances are placed in is use
   across Environments, a gap worth surfacing.
@@ -665,12 +683,12 @@ External System, `networkRole`.
 
 ### How much traffic crossed this link or gateway last week?
 
-Terms: `observedBy` and its identifiers, Deployed Resource, `declaredAs`, `provisionedFor`; the
+Terms: `observedBy` and its identifiers, Deployed Resource, `madeBy`, `provisionedFor`; the
 observing tool (tool).
 
 - **Estate returns.** The link or gateway, a Deployed Resource; the tool it is `observedBy` and the
-  identifiers the tool knows it by, as the tool spells them; what it is for, through
-  `declaredAs` and `provisionedFor`.
+  identifiers the tool knows it by, as the tool spells them; what it is for, through `madeBy` and
+  `provisionedFor`.
 - **Last mile.** One query to the tool with those identifiers.
 - **Same for everyone.** The identifiers are the same strings for everyone, and the estate never
   holds a traffic volume, only the join to the tool that measures it.
@@ -722,13 +740,13 @@ reads (tool).
 
 ### Which declaration declares this network or connector, and which pipeline deploys it?
 
-Terms: `declaredAs`, `declaredIn`, `provisionedFor`, `deploys`.
+Terms: `declaredAs`, `declaredIn`, `appliedIn`, `provisionedFor`, `deploys`.
 
 - **Estate returns.** The Declared Resource it is, or is `declaredAs`, with its Repository, address,
-  and applied configuration; what it is `provisionedFor`; the Pipeline and job that `deploys`
+  and applied configuration; what its Stack is `provisionedFor`; the Pipeline and job that `deploys`
   that.
 - **Last mile.** None.
-- **Same for everyone.** The Pipeline is one join through what it is provisioned for, never a
+- **Same for everyone.** The Pipeline is reached through what its Stack is provisioned for, never a
   search for which job applies a directory.
 
 ### Which agent recorded this network fact, and is it older than its declaration's last change?
@@ -745,15 +763,15 @@ Terms: `prov:wasDerivedFrom`, `prov:wasGeneratedBy`, `prov:wasAttributedTo`,
 
 ### Which networks and connectors are Core Infrastructure's rather than one Environment's?
 
-Terms: `networkRole`, `declaredAs`, `provisionedFor`.
+Terms: `networkRole`, `appliedIn`, `madeBy`, `provisionedFor`.
 
-- **Estate returns.** Each resource whose role is `network` or `connector`, with what it is
-  `provisionedFor`, through `declaredAs` for one the provider reported: an Environment, a Core
-  Infrastructure, an Application, a Service, or a Service Instance; and those `declaredAs` nothing,
-  which are provisioned for nothing.
+- **Estate returns.** Each resource whose role is `network` or `connector`, with what its Stack is
+  `provisionedFor`, through `appliedIn` for one declared and `madeBy` for one a record reports: an
+  Environment, a Core Infrastructure, an Application, or a Service Instance; and those `madeBy` no
+  Stack, which are for nothing.
 - **Last mile.** None.
-- **Same for everyone.** What it is for is read from the declaration's boundary. One with no
-  declaration is listed as a gap, never counted as shared.
+- **Same for everyone.** What it is for is read from what applies its Stack. One no Stack made is
+  listed as a gap, never counted as shared.
 
 ## Network migration
 
@@ -818,8 +836,8 @@ is reported apart, as keeping none in the repositories the estate read, or not r
 Terms: `copiedTo`, `copyKind`, `copyRegion`, `region`, `within`, `provisionedFor`, `connectsTo`;
 declaration reads (tool).
 
-- **Estate returns.** Prod's Instances, such as a database deployed from a chart; the Declared
-  Resources `provisionedFor` prod or one of its Instances, and those prod's Instances `connectsTo`;
+- **Estate returns.** Prod's Instances, such as a database deployed from a chart; the resources of
+  Stacks `provisionedFor` prod or one of its Instances, and those prod's Instances `connectsTo`;
   for each, every holder it is `copiedTo` with `copyKind` `backup`, with the holder's Cloud Account
   and region, the Copy's `copyRegion` and `configuredBy`, each with its citation; the Instances and
   resources with no backup recorded, each as read or not read.
@@ -930,11 +948,11 @@ Terms: `connectsTo`, `provisionedFor`, `trusts`, `resolvedFrom`, `runsOn`; Deplo
 `declaredAs`.
 
 - **Estate returns.** The Instances that `runsOn` it; what it `connectsTo`, its subnets and security
-  groups, and whatever else `connectsTo` those; the Declared Resources provisioned for the same Core
-  Infrastructure, which share its declaration; every declared role or Identity that `trusts` its
-  OIDC provider, and each Identity `resolvedFrom` one of those roles; the Deployed Resources
-  `declaredAs` each, with their as-of; the Core Infrastructure it is provisioned for, the Pipeline
-  job that `deploys` it, and the commit its declaration was read at.
+  groups, and whatever else `connectsTo` those; the Declared Resources applied in the same Stack,
+  which share its declaration; every declared role or Identity that `trusts` its OIDC provider, and
+  each Identity `resolvedFrom` one of those roles; the Deployed Resources `declaredAs` each, with
+  their as-of; the Core Infrastructure its Stack is provisioned for, the Pipeline job that `deploys`
+  it, and the commit its declaration was read at.
 - **Last mile.** Read the cited declarations for what a shared resource would lose; whether each
   still exists is a query to the cloud. Before any plan or destroy from the declaring job, compare
   the declaration at its commit with the live resource: a resource changed from somewhere else,
