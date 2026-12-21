@@ -222,3 +222,48 @@ shape:CoreInfrastructureNameShape
         sh:datatype xsd:string ;
         sh:pattern "\\S" ;
     ] .
+
+#################################################################
+# Stack records
+#################################################################
+
+shape:LocalRecordShape
+    a sh:NodeShape ;
+    rdfs:comment "Only a Stack carries localRecord, at most one boolean value."@en ;
+    sh:targetSubjectsOf estate:localRecord ;
+    sh:class estate:Stack ;
+    sh:property [
+        sh:path estate:localRecord ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:boolean ;
+    ] .
+
+shape:LocalRecordWarningShape
+    a sh:NodeShape ;
+    rdfs:comment "A Stack whose record is kept on whatever machine applied it is a warning, because no other reader can read what it made. It has no recordedIn."@en ;
+    sh:targetSubjectsOf estate:localRecord ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Keeps its record on whatever machine applies it." ;
+        sh:prefixes <https://w3id.org/operational-estate/shapes> ;
+        sh:select """
+            SELECT $this WHERE {
+                $this estate:localRecord true .
+            }""" ;
+    ] .
+
+shape:LocalRecordNotRecordedShape
+    a sh:NodeShape ;
+    rdfs:comment "A Stack that carries localRecord true has no recordedIn."@en ;
+    sh:targetSubjectsOf estate:localRecord ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Carries localRecord true but is recordedIn a holder." ;
+        sh:prefixes <https://w3id.org/operational-estate/shapes> ;
+        sh:select """
+            SELECT $this WHERE {
+                $this estate:localRecord true ;
+                    estate:recordedIn ?holder .
+            }""" ;
+    ] .
