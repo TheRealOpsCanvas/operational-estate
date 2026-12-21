@@ -293,7 +293,8 @@ Terms: `connectsTo`, `readsSecretsFrom`, `runsOn`; git diff and cluster events
 
 Terms: Deployed Resource, `declaredAs`, `provisionedFor`, Cloud Account; cost store (tool).
 
-- **Estate returns.** Prod's resources by owner, Instance-owned and Environment-owned; the
+- **Estate returns.** Prod's resources by what they are provisioned for, an Instance or the
+  Environment; the
   shared resources of the Core Infrastructure prod's Instances run on; the Deployed Resources
   `declaredAs` each, by provider id; the Cloud Accounts billed, for charges that belong to no
   resource.
@@ -321,8 +322,9 @@ Terms: Declared Resource, `declaredAs`, `provisionedFor`; `instantiatedFrom`; co
 Terms: Deployed Resource, `declaredAs`; cost store (tool).
 
 - **Estate returns.** Every Deployed Resource by provider id, with the Declared Resource it is
-  `declaredAs` and that resource's owner.
-- **Last mile.** Two periods from the cost store, diff, rank, climb to owners.
+  `declaredAs` and what that resource is provisioned for.
+- **Last mile.** Two periods from the cost store, diff, rank, climb through what each is
+  provisioned for.
 - **Same for everyone.** Rows land by provider id, the same string the cost store carries. A
   Deployed Resource `declaredAs` nothing is a gap, cost with no declaration, never "other".
 
@@ -438,8 +440,8 @@ Asked of a bucket, a hosted state service, or any holder of a record.
 
 Terms: Stack, `recordedIn`, `provisionedFor`, Declared Resource, `appliedIn`, `readsSecretsFrom`.
 
-- **Estate returns.** Every Stack `recordedIn` the holder, with its location there and the owner it
-  is `provisionedFor`; and, for each, its Declared Resources, including those a secret is read from
+- **Estate returns.** Every Stack `recordedIn` the holder, with its location there and what it is
+  `provisionedFor`; and, for each, its Declared Resources, including those a secret is read from
   (`readsSecretsFrom`), whose values its record may hold.
 - **Last mile.** Read the holder's access policy for who can read it.
 - **Same for everyone.** The set is a walk over cited `recordedIn`, never a listing of the holder.
@@ -480,12 +482,13 @@ Terms: Identity, `resolvedFrom`, Declared Resource, `declaredIn`, `provisionedFo
 `deploys`.
 
 - **Estate returns.** The Declared Resource the Identity is `resolvedFrom`, with the line that
-  declares it, pinned to a commit; the Repository that resource is `declaredIn`; the owner it is
-  `provisionedFor`; and the Pipeline and job that `deploys` that owner. For an Identity with no
+  declares it, pinned to a commit; the Repository that resource is `declaredIn`; what it is
+  `provisionedFor`; and the Pipeline and job that `deploys` that. For an Identity with no
   `resolvedFrom`, no declaration, and the answer says so.
 - **Last mile.** None for where. One read of the cited declaration for how it is configured.
 - **Same for everyone.** The declaration is joined by the provider's identifier, never by a
-  matching name, and the Repository and the owner are the Declared Resource's own.
+  matching name, and the Repository and what it is provisioned for are the Declared Resource's
+  own.
 
 ### Which declared roles are unused in this estate?
 
@@ -496,7 +499,8 @@ Terms: Declared Resource, Identity, `resolvedFrom`, `runsAs`, `accessedAs`, `ass
   an Identity is `resolvedFrom` that no workload or pipeline `runsAs` and no Environment is
   `accessedAs`. Second, those no Identity is `resolvedFrom`, reported as unresolved, not as unused:
   the identifier may be unread, or what acts as the role may be. Each comes with its declaring line
-  and its owner. Declarations of a source kind whose address does not name the type are named as
+  and what it is provisioned for. Declarations of a source kind whose address does not name the
+  type are named as
   not classified.
 - **Last mile.** For the first list, one query to the provider for whether the principal was used,
   by the Identity's identifier. None for the second, which has no identifier to query by.
@@ -537,7 +541,8 @@ Terms: `within`, `connectsTo`, `runsOn`, `providedAs`, `networkRole`, `inScope`.
 Terms: `networkRole`, `provisionedFor`, `declaredAs`, `inScope`; the placement walk.
 
 - **Estate returns.** The networks `provisionedFor` prod, through `declaredAs` for those reported
-  by the provider; for each network prod's Instances are placed in, its owner, and the Scopes of
+  by the provider; for each network prod's Instances are placed in, what it is provisioned for,
+  and the Scopes of
   every Instance placed in it.
 - **Last mile.** None.
 - **Same for everyone.** Ownership is read from the declaration's boundary and use from placement,
@@ -665,7 +670,7 @@ Terms: `observedBy` and its identifiers, Deployed Resource, `declaredAs`, `provi
 observing tool (tool).
 
 - **Estate returns.** The link or gateway, a Deployed Resource; the tool it is `observedBy` and the
-  identifiers the tool knows it by, as the tool spells them; the owner it takes through
+  identifiers the tool knows it by, as the tool spells them; what it is for, through
   `declaredAs` and `provisionedFor`.
 - **Last mile.** One query to the tool with those identifiers.
 - **Same for everyone.** The identifiers are the same strings for everyone, and the estate never
@@ -721,11 +726,11 @@ reads (tool).
 Terms: `declaredAs`, `declaredIn`, `provisionedFor`, `deploys`.
 
 - **Estate returns.** The Declared Resource it is, or is `declaredAs`, with its Repository, address,
-  and applied configuration; the owner it is `provisionedFor`; the Pipeline and job that `deploys`
-  that owner.
+  and applied configuration; what it is `provisionedFor`; the Pipeline and job that `deploys`
+  that.
 - **Last mile.** None.
-- **Same for everyone.** The Pipeline is one join through the owner, never a search for which job
-  applies a directory.
+- **Same for everyone.** The Pipeline is one join through what it is provisioned for, never a
+  search for which job applies a directory.
 
 ### Which agent recorded this network fact, and is it older than its declaration's last change?
 
@@ -743,13 +748,13 @@ Terms: `prov:wasDerivedFrom`, `prov:wasGeneratedBy`, `prov:wasAttributedTo`,
 
 Terms: `networkRole`, `declaredAs`, `provisionedFor`.
 
-- **Estate returns.** Each resource whose role is `network` or `connector`, with the owner it is
+- **Estate returns.** Each resource whose role is `network` or `connector`, with what it is
   `provisionedFor`, through `declaredAs` for one the provider reported: an Environment, a Core
   Infrastructure, an Application, a Service, or a Service Instance; and those `declaredAs` nothing,
-  which have no owner.
+  which are provisioned for nothing.
 - **Last mile.** None.
-- **Same for everyone.** The owner is read from the declaration's boundary. One with no declaration
-  is listed as a gap, never counted as shared.
+- **Same for everyone.** What it is for is read from the declaration's boundary. One with no
+  declaration is listed as a gap, never counted as shared.
 
 ## Network migration
 

@@ -70,8 +70,9 @@ A grouping is a class only where a relation needs exactly that set of classes.
 | **Runtime** | Service Instance, Declared Resource, Deployed Resource | domain of `connectsTo` and `copiedTo` |
 | **Scope** | Environment, Core Infrastructure | range of `inScope` |
 
-Scope is the named unit runtime things are placed in and owned by: an Application's Environment, or
-the Core Infrastructure a platform declares. Every other class sits directly under `estate:Entity`.
+Scope is the named unit runtime things are placed in and provisioned for: an Application's
+Environment, or the Core Infrastructure a platform declares. Every other class sits directly under
+`estate:Entity`.
 
 **A role is not a class.** Where what a relation points at crosses classes, the relation carries the
 role. What a workload reads secrets from may be a Service Instance (a self-hosted Vault), a Declared
@@ -147,8 +148,8 @@ is a live fact the estate never holds.
 Infrastructure declared outside the declarations of any single Environment, Application, or Service:
 a platform team's repository, stack, or module. The test is where the declaration lives, not how
 many Environments use it today, so a cluster a shared infrastructure repository declares is Core
-Infrastructure while only dev uses it. It is an owner, not a place: Declared Resources are
-provisioned for it, the Service Instances of the software it installs are in it, and
+Infrastructure while only dev uses it. It is what shared things are for, not a place: Declared
+Resources are provisioned for it, the Service Instances of the software it installs are in it, and
 it is not the cluster provisioned for it.
 
 Its descriptive `name` may be unknown. Adding or changing it does not change its key, which is
@@ -159,11 +160,12 @@ established from its declaration and applied configuration.
 ### Declared Resource
 
 A thing in a cloud or cluster as a declaration states it: a database, a bucket, a load balancer, a
-cluster, a function, a registry repository, a secret, a role or a service account. It has exactly
-one owner. It is what the declaration says practitioners expect to exist, not a confirmation that it
-exists or is running: whether it does is a query to the provider. What a provider reports was made
-of it is a Deployed Resource `declaredAs` it. A role or service account a repository declares is a
-Declared Resource; the principal something acts as is an Identity `resolvedFrom` it.
+cluster, a function, a registry repository, a secret, a role or a service account. It is provisioned
+for exactly one thing. It is what the declaration says practitioners expect to exist, not a
+confirmation that it exists or is running: whether it does is a query to the provider. What a
+provider reports was made of it is a Deployed Resource `declaredAs` it. A role or service account a
+repository declares is a Declared Resource; the principal something acts as is an Identity
+`resolvedFrom` it.
 
 ### Deployed Resource
 
@@ -174,9 +176,10 @@ as every resource inside the module, such as the subnets, route tables, and NAT 
 network module, and a repeated declaration as each element it creates (see *Identity and keys*).
 It is not a confirmation that the thing is running now, which is a query to the provider.
 
-It owns nothing and has no owner of its own: it takes its Declared Resource's. One `declaredAs`
-nothing is a gap, something deployed that no declaration the estate has read accounts for, because
-its cost and its failures belong to nobody the estate can name.
+It is provisioned for nothing of its own: it is for what its Declared Resource is provisioned for,
+and its Team is that one's. One `declaredAs` nothing is a gap, something deployed that no
+declaration the estate has read accounts for, because its cost and its failures belong to nobody the
+estate can name.
 
 Not a replica, pod, or task a Service Instance's deployment makes, nor the workload object it
 deploys: those are live and the provider's, and the Service Instance stands for them. Not an
@@ -193,14 +196,15 @@ state, the stack the provider holds, or the objects in a cluster. Every Declared
 `appliedIn` exactly one Stack, and what the Stack's record reports is a Deployed Resource
 `declaredAs` one of them, or a gap.
 
-Any owner may have a Stack: it is `provisionedFor` exactly one Environment, Core Infrastructure,
-Application, or Service Instance, read as a Declared Resource's owner is, and a Declared Resource
-in it may be provisioned for another, where its declaration sits inside that owner's module or
-chart boundary.
+Anything a Declared Resource can be provisioned for may have a Stack: it is `provisionedFor`
+exactly one Environment, Core Infrastructure, Application, or Service Instance, read as a Declared
+Resource's is (see *Ownership*), and a Declared Resource in it may be provisioned for another, where
+its declaration sits inside a module or chart boundary for that one.
 
-Not Core Infrastructure, which is an owner: a shared root is a Stack `provisionedFor` a Core
-Infrastructure, and the two have the same key parts but not the same role. Not a Pipeline, which
-applies a Stack by deploying its owner. Not its record, which is where it is `recordedIn`.
+Not Core Infrastructure, which is what shared things are provisioned for: a shared root is a Stack
+`provisionedFor` a Core Infrastructure, and the two have the same key parts but not the same role.
+Not a Pipeline, which applies a Stack by deploying what it is provisioned for. Not its record, which
+is where it is `recordedIn`.
 
 *Aliases:* "root", "workspace".
 
@@ -211,12 +215,13 @@ applies a Stack by deploying its owner. Not its record, which is where it is `re
 Something that acts: the role a deploy job assumes, the role a workload runs as, a service
 principal, a managed identity, a permission set people assume, a Kubernetes user. A workload or a
 pipeline `runsAs` it; a practitioner reaches an Environment through one the Environment is
-`accessedAs`. Not a Declared or Deployed Resource: many identities have no owner in the estate and
-no declaration, such as a permission set created in a console, and that is normal rather than a gap;
-and some live in no cloud account, such as an identity provider's group or the OIDC subject a role
-trusts. The role or service account a repository's files declare is a Declared Resource, and the
-Identity is `resolvedFrom` it. Not a Workstation Identity, the credential one workstation holds for
-it. Never a human principal: a user account named after a person stays out.
+`accessedAs`. Not a Declared or Deployed Resource: many identities are provisioned for nothing in
+the estate and have no declaration, such as a permission set created in a console, and that is
+normal rather than a gap; and some live in no cloud account, such as an identity provider's group or
+the OIDC subject a role trusts. The role or service account a repository's files declare is a
+Declared Resource, and the Identity is `resolvedFrom` it. Not a Workstation Identity, the credential
+one workstation holds for it. Never a human principal: a user account named after a person stays
+out.
 
 ### Workstation Identity
 
@@ -321,10 +326,10 @@ Deployed Resource.
 
 A group of people who work on part of the estate, named as its sources name it: `@acme/platform` in
 `CODEOWNERS`, `group:platform` in a catalog, `team=platform` as a tag, each an alias of one Team. A
-Team owns things and contains no one. A Team is not an owner in the sense of `provisionedFor`: it
-is the Team accountable for an owner, or the Team that maintains a declaration (see *Ownership*).
+Team owns things and contains no one. A Team is the owner of what it is accountable for and of the
+repositories it maintains (see *Ownership*).
 
-*Aliases:* "owning team".
+*Aliases:* "owner".
 
 ## 5. Relations
 
@@ -405,8 +410,8 @@ provider's group or an OIDC subject, or a report of it, such as a provisioning t
 gives the identifier and the declaration together. It is not `declaredIn`: an Identity is keyed by
 its provider's identifier, so no Repository is part of its key, and an Identity whose declaration
 moves to another Repository is the same Identity, its earlier `resolvedFrom` invalidated and never
-rewritten, `resolvedFrom` another Declared Resource. The Repository that declares it and the owner
-it belongs to are the Declared Resource's own, its `declaredIn` and its `provisionedFor`.
+rewritten, `resolvedFrom` another Declared Resource. The Repository that declares it and what it
+is provisioned for are the Declared Resource's own, its `declaredIn` and its `provisionedFor`.
 
 ### Declaration and deployment
 
@@ -458,20 +463,20 @@ confirmed it.
 
 ### Delivery
 
-`deploys` runs from a Pipeline to any owner `provisionedFor` names: an Environment or Service
+`deploys` runs from a Pipeline to anything `provisionedFor` can name: an Environment or Service
 Instance it deploys into, or the Core Infrastructure, Application, or Service whose declarations it
-applies. So the Pipeline and job that change a Declared Resource are one join from it, through its
-owner. `deploys` carries the job, the variables the job sets, such as one that selects which
-component it deploys, and, where the deploy writes a version, the pinned write location: the
-repository, path, and field it writes, at the commit it was read at, with the value declared there.
-The declared value is the one fact on a relation that changes with every deploy, so an
-implementation may hold it as data refreshed at each reading of the pinned location rather than as
-part of the fact it asks a person to review, provided it is the value at the commit the location
-was read at.
-`builds` carries the job and the tag scheme, `$CI_COMMIT_SHA` or a version scheme, which links what
-is declared in an Environment to the commit it came from; the artifact itself is not modeled.
-`triggers` carries the variables one Pipeline sends another. Neither `triggers` nor `deploys` says
-whether it runs automatically or on which branch: that is the job's rule, read in the cited file.
+applies. So the Pipeline and job that change a Declared Resource are one join from it, through what
+it is provisioned for. `deploys` carries the job, the variables the job sets, such as one that
+selects which component it deploys, and, where the deploy writes a version, the pinned write
+location: the repository, path, and field it writes, at the commit it was read at, with the value
+declared there. The declared value is the one fact on a relation that changes with every deploy, so
+an implementation may hold it as data refreshed at each reading of the pinned location rather than
+as part of the fact it asks a person to review, provided it is the value at the commit the location
+was read at. `builds` carries the job and the tag scheme, `$CI_COMMIT_SHA` or a version scheme,
+which links what is declared in an Environment to the commit it came from; the artifact itself is
+not modeled. `triggers` carries the variables one Pipeline sends another. Neither `triggers` nor
+`deploys` says whether it runs automatically or on which branch: that is the job's rule, read in the
+cited file.
 
 A registry is where build meets runtime. A Pipeline `deliversTo` the image repository it pushes to,
 and a Service Instance `pullsFrom` the one its manifest's image reference names, with that
@@ -490,19 +495,19 @@ Instance's Cloud Account is derived through them, never stored beside them.
 
 ### Ownership
 
-Three questions are asked of a runtime thing, and each has its own answer:
+An owner is a Team. Three questions are asked of a runtime thing, and each has its own answer:
 
-- **What it is for** is its owner: the Environment, Core Infrastructure, Application, or Service
-  Instance it is `provisionedFor`. Every Stack and Declared Resource has exactly one, and a
-  Deployed Resource takes its Declared Resource's. Cost and failure climb by it.
-- **Which Team is accountable for it** is the Team its owner is `ownedBy`, reached through the
-  owner: a database provisioned for checkout's prod Instance is the Team's that owns checkout.
-- **Which Team maintains its declaration** is the Team the Repository that declares it is
-  `ownedBy`. It may differ from the accountable Team, as when a platform team maintains the
-  repository that declares a database another team's service uses, and neither answers for the
-  other.
+- **What it is provisioned for**: the Environment, Core Infrastructure, Application, or Service
+  Instance it is `provisionedFor`. Every Stack and Declared Resource is provisioned for exactly one,
+  and a Deployed Resource is for what its Declared Resource is. Cost and failure climb by it.
+- **Its owner**, the Team accountable for it: the Team what it is provisioned for is `ownedBy`. A
+  database provisioned for checkout's prod Instance is owned by the Team that owns checkout.
+- **Who maintains its declaration**: the Team the Repository that declares it is `ownedBy`. It may
+  differ from the owner, as when a platform team maintains the repository that declares a database
+  another team's service uses, and neither answers for the other.
 
-**An owner is read from the innermost boundary that is for exactly one thing.** In order:
+**What a thing is provisioned for is read from the innermost boundary that is for exactly one
+thing.** In order:
 
 1. A module call or chart instance inside a root, made for one Service Instance: that Instance.
 2. A Stack applied by the same step that deploys one Service Instance, or by a step that names that
@@ -515,24 +520,24 @@ Three questions are asked of a runtime thing, and each has its own answer:
 5. A root in a repository of shared infrastructure, applied for no one Environment: its Core
    Infrastructure.
 
-A Declared Resource's owner is its Stack's, unless a boundary inside the Stack (1 or 3) is for
-something else. Where no boundary applies, the owner is not read: it is asked, and the answer is a
-confirmation. A declaration exactly one Service Instance uses may be proposed as `provisionedFor`
-that Instance, as an inference, and holds only once confirmed; a later use by another Instance is a
-`connectsTo`, never a change of owner.
+A Declared Resource is provisioned for what its Stack is, unless a boundary inside the Stack (1
+or 3) is for something else. Where no boundary applies, it is not read: it is asked, and the answer
+is a confirmation. A declaration exactly one Service Instance uses may be proposed as
+`provisionedFor` that Instance, as an inference, and holds only once confirmed; a later use by
+another Instance is a `connectsTo`, never a change of what it is provisioned for.
 
-Nothing else establishes an owner: not a name or a path token, not the account a resource is in, not
-which workloads use it, and not a tag. A tag that states an owner, such as a provider's default tags
-naming an Environment, corroborates the owner read from structure, and one that disagrees is a
-warning.
+Nothing else establishes it: not a name or a path token, not the account a resource is in, not
+which workloads use it, and not a tag. A tag that states what a resource is for, such as a
+provider's default tags naming an Environment, corroborates what structure says, and one that
+disagrees is a warning.
 
 `ownedBy` names a Team and only a Team, from evidence that names a Team: a team in `CODEOWNERS` for
 the declaring path, a catalog entry, a team tag. Evidence that names only individuals, `@jane` in
-`CODEOWNERS`, establishes none. An Environment's Team and a Pipeline's are derived from their
+`CODEOWNERS`, establishes no owner. An Environment's owner and a Pipeline's are derived from their
 Application and Repository. `ownedBy` on a Declared Resource is stated only where evidence names a
-Team for that one resource, and one that disagrees with its owner's Team is a warning. Membership
-is not ownership: `memberOf` says which Application a Service is part of, `ownedBy` says whose it
-is.
+Team for that one resource, and one that disagrees with the owner reached through what it is
+provisioned for is a warning. Membership is not ownership: `memberOf` says which Application a
+Service is part of, `ownedBy` says whose it is.
 
 ### Access
 
@@ -986,14 +991,14 @@ rewritten, because keys are derived and the base is a prefix.
 
 ## 7. Constraints
 
-**Every Service Instance and Declared Resource has exactly one owner, so Environments never
+**Every Service Instance and Declared Resource is for exactly one thing, so Environments never
 overlap.** A Service Instance is in exactly one Scope, by its key. A Declared Resource is
 `provisionedFor` exactly one of an Environment, a Core Infrastructure, an Application, a Service, or
 a Service Instance; one provisioned for an Application or Service is in no Environment. Use across
 Environments is `connectsTo`, never shared membership, and a `connectsTo` from one Environment into
-another is a gap worth surfacing. A Deployed Resource takes the owner of the Declared Resource it is
-`declaredAs` and has none of its own; one `declaredAs` nothing has no owner, which is a gap, not an
-error.
+another is a gap worth surfacing. A Deployed Resource is for what the Declared Resource it is
+`declaredAs` is provisioned for, and is provisioned for nothing of its own; one `declaredAs` nothing
+is for nothing and has no owner, which is a gap, not an error.
 
 Further constraints, each to be stated as a SHACL shape. The ones about details are checked today as
 SPARQL 1.2 queries, until SHACL 1.2 is published:
@@ -1016,7 +1021,8 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
 - A `readsSecretsFrom` carries no secret value, and no key carries one.
 - A Deployed Resource has at most one `declaredAs` with no `prov:invalidatedAtTime`.
 - A Declared Resource is `appliedIn` exactly one Stack, whose key parts its own key holds.
-- A Stack is `provisionedFor` exactly one owner.
+- A Stack is `provisionedFor` exactly one Environment, Core Infrastructure, Application, or
+  Service Instance.
 - A Stack has at most one `recordedIn` with no `prov:invalidatedAtTime`, and a Stack with none is a
   gap, not an error.
 - A `recordedIn` has a Record, and the Record carries exactly one `recordLocation`.
@@ -1073,16 +1079,16 @@ does not hold says which.
 Cost adds no terms. Cost rows are not in the estate. A row lands on a Deployed Resource by its
 provider id and climbs through `declaredAs` to its Declared Resource, or, for a charge that belongs
 to no resource (a commitment, support, a credit, tax), on the Cloud Account billed for it, and
-climbs by ownership. It climbs two ways that answer different questions: by place, Instance to
-Environment to Application, "what does checkout's prod cost", or Instance to Core Infrastructure for
-software the platform installs; by software, Instance to Service to Application, "what does
-`auth-svc` cost everywhere". A resource provisioned for an Application or Service is in no
-Environment's cost: it joins the climb at the Application or the Service. They agree for a Service
-in one Application and differ, correctly, for a shared one. A tag, or a controller's tag, is
+climbs by what it is provisioned for. It climbs two ways that answer different questions: by place,
+Instance to Environment to Application, "what does checkout's prod cost", or Instance to Core
+Infrastructure for software the platform installs; by software, Instance to Service to Application,
+"what does `auth-svc` cost everywhere". A resource provisioned for an Application or Service is in
+no Environment's cost: it joins the climb at the Application or the Service. They agree for a
+Service in one Application and differ, correctly, for a shared one. A tag, or a controller's tag, is
 evidence for a relation the model already has. How cost shared through Core Infrastructure is split
-is decided downstream: the estate serves the ownership. A Deployed Resource `declaredAs` nothing is
-a gap, cost with no declaration, never "other"; a row that matches no Deployed Resource is cost from
-something no source the estate read reported.
+is decided downstream: the estate serves what each thing is provisioned for and its owner. A
+Deployed Resource `declaredAs` nothing is a gap, cost with no declaration, never "other"; a row that
+matches no Deployed Resource is cost from something no source the estate read reported.
 
 ## 10. Testing the model
 
@@ -1115,11 +1121,12 @@ changes after its terms are stable.
 ## Appendix: rationale
 
 **OWL for the vocabulary, SHACL for constraints.** OWL states classes, properties, domain, range,
-subclass, inverses, and keys, and it is what the industry reads a model in. It cannot state "exactly
-one owner" or "no value on a secret reference"; SHACL can, and validating an estate graph against
-shapes makes the specification checkable by anyone. Rejected: a programming-language schema, which
-speaks to nobody outside one codebase; LinkML, which adds a generator between the model and OWL for
-a model this size; prose alone, because nothing checks a description.
+subclass, inverses, and keys, and it is what the industry reads a model in. It cannot state
+"provisioned for exactly one thing" or "no value on a secret reference"; SHACL can, and validating
+an estate graph against shapes makes the specification checkable by anyone. Rejected: a
+programming-language schema, which speaks to nobody outside one codebase; LinkML, which adds a
+generator between the model and OWL for a model this size; prose alone, because nothing checks a
+description.
 
 **RDF 1.2 reifiers for a relation's data, rather than qualified details.** RDF 1.1 can put data on a
 relation only through a separate resource that repeats the relation's target, PROV-O's
@@ -1167,21 +1174,21 @@ software two paths and needs a rule for which applies; and a monolith that grows
 would move its existing Instance from Application to Service.
 
 **Identity is not a resource, declared or deployed; its declaration is.** As a subclass it would
-need exceptions to both the one-owner rule and the undeclared-is-a-gap rule on the day it landed,
-and it could not hold identities that live in no cloud account. Holding the declaration as the
-Identity itself was rejected too: an Identity needs its provider's identifier, so a declared role
-whose identifier is computed from a value no file sets, which is usual for the roles a pipeline
-assumes, would not be in the graph at all. So the declaration is a Declared Resource, with one owner
-like any other, and the principal is an Identity `resolvedFrom` it.
+need exceptions to both the provisioned-for-one-thing rule and the undeclared-is-a-gap rule on the
+day it landed, and it could not hold identities that live in no cloud account. Holding the
+declaration as the Identity itself was rejected too: an Identity needs its provider's identifier, so
+a declared role whose identifier is computed from a value no file sets, which is usual for the roles
+a pipeline assumes, would not be in the graph at all. So the declaration is a Declared Resource,
+provisioned for one thing like any other, and the principal is an Identity `resolvedFrom` it.
 
 **An Identity's declaration is `resolvedFrom`, not `declaredIn`.** `declaredIn` is containment: the
 Repository is part of the child's key, so it has exactly one. An Identity is keyed by its provider's
 identifier, independent of where it is declared, and many Identities have no declaration at all.
 Widening `declaredIn` to Identity would give it two meanings, part of the key for some classes and
 optional provenance for one, and every reader that derives a key from it would need an exception.
-`resolvedFrom` ends at the Declared Resource rather than the Repository, so the Repository, the
-owner, and what applies the declaration are reached as they are for any resource, and an Identity
-needs no `provisionedFor` of its own.
+`resolvedFrom` ends at the Declared Resource rather than the Repository, so the Repository, what it
+is provisioned for, its owner, and what applies the declaration are reached as they are for any
+resource, and an Identity needs no `provisionedFor` of its own.
 
 **The join from an Identity is named for resolving, not declaring.** `declaredIn` and `declaredAs`
 state what holds of every subject they apply to, and a Deployed Resource with no `declaredAs` is a
@@ -1268,12 +1275,12 @@ what the provisioning tool evaluates, for the reasons above; and the instance ad
 keys are literal in the file, which gives one class two key forms depending on how a block's keys
 are written.
 
-**A Stack is a class, not a role of Core Infrastructure.** Any owner may have a root of its own:
-an Environment's, an Application's, a Core Infrastructure's. Core Infrastructure answers who owns a
-shared declaration; a Stack answers what a tool applies and records as one unit, which every root
-has. Rejected: the record's location on Core Infrastructure, which leaves every other owner's root
-with nowhere to say where its record is; and on each Declared Resource, which repeats one location
-on every resource of a root and lets them disagree.
+**A Stack is a class, not a role of Core Infrastructure.** Anything resources are provisioned for
+may have a root of its own: an Environment, an Application, a Core Infrastructure. Core
+Infrastructure answers what a shared declaration is for; a Stack answers what a tool applies and
+records as one unit, which every root has. Rejected: the record's location on Core Infrastructure,
+which leaves every other root with nowhere to say where its record is; and on each Declared
+Resource, which repeats one location on every resource of a root and lets them disagree.
 
 **A record's location is carried as the tool writes it.** Each tool, and each place a tool can keep
 its record, has its own form of location. Naming those forms would make the vocabulary a catalog of
@@ -1293,15 +1300,16 @@ first's key. Values such a file sets are still read, and the file is cited, wher
 value is computed from it. Rejected: naming every file loaded, which makes the key depend on the
 tool's loading rules rather than on how the root is applied.
 
-**An owner is what a thing is for, and a Team answers for an owner.** One word for both left "who
-owns this database" with two answers and no way to tell which was meant. What a thing is for is
-structural, read from where its declaration sits and what applies it, and is exactly one; a Team is
-read only from evidence that names a Team, and is often missing. Joining them through the owner
-gives every resource an accountable Team where its owner has one, without a Team on every resource.
-The maintaining Team is a third answer because maintaining a declaration and answering for what it
-makes are different work. Rejected: the owner as a Team, which leaves a resource with no owner
-wherever no Team is named; and usage as ownership, which moves a database's cost to another service
-the day that service first connects to it.
+**An owner is a Team, and a resource reaches its owner through what it is provisioned for.**
+Practitioners mean a team when they say "owner"; using the word for what `provisionedFor` names
+would answer "who owns this database" with an Environment. What a
+thing is provisioned for is structural, read from where its declaration sits and what applies it,
+and is exactly one; an owner is read only from evidence that names a Team, and is often missing.
+Joining them gives every resource an owner wherever what it is for has one, without a Team on every
+resource. Who maintains a declaration is a third answer because maintaining a declaration and
+answering for what it makes are different work. Rejected: a noun for what `provisionedFor` names,
+such as "home" or "parent", which each read as something else; and usage as what a thing is for,
+which moves a database's cost to another service the day that service first connects to it.
 
 **Environments belong to an Application, not the organization.** Organization-level environments
 would remove the hierarchy practitioners work in, and what several Applications' environments share
@@ -1310,11 +1318,11 @@ is Core Infrastructure, which the model already has.
 **Nothing infrastructural in a key.** A key derived from the deploy boundary would put "cluster" in
 every identifier read by people who think "prod".
 
-**A network is a role on a resource, not a class.** A network has the key, the single owner, the
-declaration, the provider id, and the relations of any other resource, and one module call deploys
-the network, its subnets, and its gateways together. A Network class would need a declared and a
-deployed form, as resources do, and a rule for which a network module call is. Rejected for the
-same reason: classes for subnets, connectors, exits, or entries.
+**A network is a role on a resource, not a class.** A network has the key, the one thing it is
+provisioned for, the declaration, the provider id, and the relations of any other resource, and one
+module call deploys the network, its subnets, and its gateways together. A Network class would need
+a declared and a deployed form, as resources do, and a rule for which a network module call is.
+Rejected for the same reason: classes for subnets, connectors, exits, or entries.
 
 **The network role is a listed value, not subclasses or a concept scheme.** Subclasses would put a
 role in the class hierarchy, against the rule that a role is not a class, and would have to be
@@ -1338,7 +1346,7 @@ Environment belongs to.
 
 **No `connects` relation from a network to a network through a connector.** A connector is a
 resource that `connectsTo` both sides, which says the same thing with a node of its own, so a cost
-row, an owner, and a declaration can land on it. A `connects` edge would repeat `connectsTo` under
+row, an owner, and a declaration can reach it. A `connects` edge would repeat `connectsTo` under
 another name.
 
 **No `exitsThrough` relation from a network to its way out.** Which exit a network's traffic takes
@@ -1429,7 +1437,7 @@ it, and names disagree: `live`, `prd`, and `main` are production in some estates
 others. A tier read from the name would be a reading true until someone named an Environment
 differently, so a tier is held only where an agent confirmed it, attributed to that agent. It is on
 the Environment, not on each resource, because every runtime thing reaches its Environment through
-its key or its owner. Rejected: a free-text tier, which two estates spell two ways.
+its key or what it is provisioned for. Rejected: a free-text tier, which two estates spell two ways.
 
 **No criticality term.** How much breaking a thing matters is a judgement over connections the
 estate already holds: the Environment's tier, what depends on the thing, whether it is shared Core
