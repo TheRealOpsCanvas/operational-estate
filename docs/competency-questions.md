@@ -82,8 +82,8 @@ Terms: Declared Resource, Deployed Resource, `declaredAs`, `provisionedFor`; `in
   Environment, Application, Service, or Core Infrastructure whose declaration creates it; from an
   Instance, `instantiatedFrom` Service, and from a Service, `memberOf` Application.
 - **Last mile.** None. At most four hops.
-- **Same for everyone.** Ownership is read from the module or chart boundary the declaration
-  sits inside, never a name match.
+- **Same for everyone.** What it is provisioned for is read from the module or chart boundary the
+  declaration sits inside, never a name match.
 
 ### What team owns this service or application?
 
@@ -300,9 +300,9 @@ Terms: Deployed Resource, `declaredAs`, `provisionedFor`, Cloud Account; cost st
   resource.
 - **Last mile.** Sum the rows those provider ids match and sort; report shared Core
   Infrastructure cost as shared.
-- **Same for everyone.** Provider ids and ownership are pinned. How shared cost is split is decided
-  downstream of the estate, so the estate's answer is the exact owned cost plus the shared cost
-  beside it, never a silent split.
+- **Same for everyone.** Provider ids and what each resource is provisioned for are pinned. How
+  shared cost is split is decided downstream of the estate, so the estate's answer is the exact
+  cost of what is provisioned for prod plus the shared cost beside it, never a silent split.
 
 ### What does a service cost across every environment?
 
@@ -542,13 +542,12 @@ Terms: `networkRole`, `provisionedFor`, `declaredAs`, `inScope`; the placement w
 
 - **Estate returns.** The networks `provisionedFor` prod, through `declaredAs` for those reported
   by the provider; for each network prod's Instances are placed in, what it is provisioned for,
-  and the Scopes of
-  every Instance placed in it.
+  and the Scopes of every Instance placed in it.
 - **Last mile.** None.
-- **Same for everyone.** Ownership is read from the declaration's boundary and use from placement,
-  and the two are reported apart. A Core Infrastructure network only prod uses is not shared; an
-  Environment's network that another Environment's Instances are placed in is use across
-  Environments, a gap worth surfacing.
+- **Same for everyone.** What it is provisioned for is read from the declaration's boundary and use
+  from placement, and the two are reported apart. A Core Infrastructure network only prod uses is
+  not shared; an Environment's network that another Environment's Instances are placed in is use
+  across Environments, a gap worth surfacing.
 
 ### Which account and region is this network in?
 
@@ -719,7 +718,7 @@ reads (tool).
   is on-premises by its provider, as stated or confirmed, the same for every reader that records
   it.
 
-## Network ownership and confirmation
+## Network provenance and confirmation
 
 ### Which declaration declares this network or connector, and which pipeline deploys it?
 
