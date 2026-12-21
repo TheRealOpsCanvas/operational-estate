@@ -91,8 +91,9 @@ Terms: Deployed Resource, `madeBy`, Declared Resource, `appliedIn`, Stack, `prov
 
 Terms: Team, `ownedBy`.
 
-- **Estate returns.** `ownedBy` Team, from `CODEOWNERS`, a catalog file's `owner:`, or a
-  `team=` tag, cited.
+- **Estate returns.** `ownedBy` Team, from a catalog file's `owner:` or a `team=` tag, cited, or as
+  an agent confirmed it. Where it has none, the Teams that own the Repositories it is
+  `implementedIn`, from their `CODEOWNERS`, as proposals and never as the answer.
 - **Last mile.** None.
 - **Same for everyone.** A Team carries no personal data; who is on it is outside the estate.
   A thing whose only owners are individuals has no Team owner, which is a gap.
@@ -283,8 +284,8 @@ Terms: `deploys` and its write location; Declared Resource, `declaredAs`, `runsO
 Terms: `connectsTo`, `readsSecretsFrom`, `runsOn`; git diff and cluster events
 (tool).
 
-- **Estate returns.** The Application's Instances that `runsOn` that cluster; what each
-  `connectsTo` and `readsSecretsFrom`, with paths; their deploy write paths.
+- **Estate returns.** The Application's Instances that `runsOn` that cluster or a resource `within`
+  it; what each `connectsTo` and `readsSecretsFrom`, with paths; their deploy write paths.
 - **Last mile.** Diff those paths; read cluster events from the tool.
 - **Same for everyone.** "Critical" is the practitioner's word: the estate lists, it does not
   rank. Dependencies, what a workload reaches, are what blast radius is made of.
@@ -365,9 +366,9 @@ store (tool).
 
 Terms: Core Infrastructure, Declared Resource address, `declaredAs`, `runsOn`; file reads (tool).
 
-- **Estate returns.** Each cluster, a Deployed Resource with the declared address it is
-  `declaredAs` and the Core Infrastructure its Stack is provisioned for; every Instance that
-  `runsOn` it; each Instance's deploy evidence pointing at its manifests.
+- **Estate returns.** Each cluster, a Deployed Resource with the declared address it is `declaredAs`
+  and the Core Infrastructure its Stack is provisioned for; every Instance that `runsOn` it or a
+  resource `within` it; each Instance's deploy evidence pointing at its manifests.
 - **Last mile.** Read the declared version at the commit; read each manifest for APIs removed
   by 1.32 against the model's own knowledge.
 - **Same for everyone.** The set of manifests is the estate's. The version is a pinned read at
@@ -415,17 +416,16 @@ Terms: Deployed Resource, `declaredAs`, `connectsTo`, `runsOn`; route reads (too
 
 Asked of prod's state bucket, a function, prod's cluster, or a workload in that cluster.
 
-Terms: Declared Resource, Deployed Resource, Service Instance, `runsOn`, `providedAs`, `within`,
+Terms: Declared Resource, Deployed Resource, Service Instance, `runsOn`, `within`,
 Cloud Account, Workstation Identity, `actsOn`, `assumes`, Identity, `accessedAs`, `usedIn`.
 
-- **Estate returns.** The thing to operate, or for a Service Instance the resource it `runsOn` or is
-  `providedAs`, and the chain of what it is `within` up to its Cloud Account; each Workstation
-  Identity on this workstation that `actsOn` one of them, nearest first, with what activates it, and
-  the Identity it `assumes` where it assumes one; and the Identities the thing's Environment is
-  `accessedAs`, with each credential name and the Cloud Account it is `usedIn`. Asked of an
-  Environment, the same for each resource of a Stack `provisionedFor` it and each Service Instance
-  `inScope` of it, so that an Environment spanning accounts, clouds, and tools gets a credential per
-  thing, not one for all.
+- **Estate returns.** The thing to operate, or for a Service Instance the resource it `runsOn`, and
+  the chain of what it is `within` up to its Cloud Account; each Workstation Identity on this
+  workstation that `actsOn` one of them, nearest first, with what activates it, and the Identity it
+  `assumes` where it assumes one; and the Identities the thing's Environment is `accessedAs`, with
+  each credential name and the Cloud Account it is `usedIn`. Asked of an Environment, the same for
+  each resource of a Stack `provisionedFor` it and each Service Instance `inScope` of it, so that an
+  Environment spanning accounts, clouds, and tools gets a credential per thing, not one for all.
 - **Last mile.** None: activate the first credential and, where it acts on several accounts or
   clusters, point it at the one the walk matched, never at its stored default. Where several act on
   the same thing, one that `assumes` an Identity the Environment is `accessedAs` is the team's
@@ -528,28 +528,27 @@ Terms: Declared Resource, Identity, `resolvedFrom`, `runsAs`, `accessedAs`, `ass
 ## Network placement
 
 Network questions use the walks the specification defines under Networks: placement, from an
-Instance through the resource it `runsOn` or is `providedAs` to a subnet and the network it is
-`within`; and attachment, from a network to the connectors, exits, and entries joined to it. Every
-walk follows `declaredAs` both ways.
+Instance through the resource it `runsOn` to a subnet and the network it is `within`; and
+attachment, from a network to the connectors, exits, and entries joined to it. Every walk follows
+`declaredAs` both ways.
 
 ### Which networks does `checkout` in prod run in?
 
-Terms: `runsOn`, `providedAs`, `connectsTo`, `within`, `networkRole`, `declaredAs`.
+Terms: `runsOn`, `connectsTo`, `within`, `networkRole`, `declaredAs`.
 
-- **Estate returns.** The Instance; the resource it `runsOn` or is `providedAs`; the subnets that
-  resource `connectsTo` and the network each is `within`, or the network it `connectsTo` directly;
-  each step with its citation.
+- **Estate returns.** The Instance; the resource it `runsOn`; the subnets that resource `connectsTo`
+  and the network each is `within`, or the network it `connectsTo` directly; each step with its
+  citation.
 - **Last mile.** None.
 - **Same for everyone.** Placement is a walk over cited references that ends at resources whose
   role is `network`, never a guess from a name or an address range.
 
 ### Which Service Instances run in this network?
 
-Terms: `within`, `connectsTo`, `runsOn`, `providedAs`, `networkRole`, `inScope`.
+Terms: `within`, `connectsTo`, `runsOn`, `networkRole`, `inScope`.
 
 - **Estate returns.** The subnets `within` the network; the resources that `connectsTo` them or the
-  network itself; the Instances that `runsOn` or are `providedAs` those resources, each with its
-  Scope.
+  network itself; the Instances that `runsOn` those resources, each with its Scope.
 - **Last mile.** None for what is declared. What is running in the network now is a query to the
   provider.
 - **Same for everyone.** It is the placement walk read backwards, so the two directions agree.
@@ -631,8 +630,8 @@ Terms: `networkRole`, `connectsTo`, `within`; route reads (tool).
 Terms: `networkRole`, `connectsTo`, `within`, `runsOn`; rule reads (tool).
 
 - **Estate returns.** Each network's attached resources whose role is `entry`; what each
-  `connectsTo` behind it, and the Instances that `runsOn` or are `providedAs` those resources; the
-  network's exits, which an entry may depend on.
+  `connectsTo` behind it, and the Instances that `runsOn` those resources; the network's exits,
+  which an entry may depend on.
 - **Last mile.** Whether the cited security rules admit the traffic: one read of each. A machine
   given a public address by a setting on its subnet, rather than by a resource of its own, is found
   by one read of each cited subnet declaration in the network.
@@ -802,10 +801,10 @@ Terms: `connectsTo`, `networkRole`; the placement walk.
 
 ### Which Service Instances have no recorded network placement?
 
-Terms: `runsOn`, `providedAs`, `connectsTo`, `within`, `networkRole`; the sources a scan read.
+Terms: `runsOn`, `connectsTo`, `within`, `networkRole`; the sources a scan read.
 
-- **Estate returns.** Every Instance with no placement path; for each, the resource it `runsOn` or
-  is `providedAs`, if any, with its citation; the sources the scan read.
+- **Estate returns.** Every Instance with no placement path; for each, the resource it `runsOn`,
+  if any, with its citation; the sources the scan read.
 - **Last mile.** Whether each resource attaches to a network at all: one read of its cited
   declaration.
 - **Same for everyone.** "Attaches to no network" and "not recorded" are told apart by what was
@@ -854,14 +853,14 @@ declaration reads (tool).
 Terms: `copiedTo`, `copyKind`, `copyRegion`, `region`, `within`; Cloud Account.
 
 - **Estate returns.** Prod's resources `within` the account or in the region, through `declaredAs`,
-  and prod's Instances placed there, through the resource each `runsOn` or is `providedAs`; for
-  each, every holder it is `copiedTo` of either kind, with each of the copy's recorded locations,
-  classed one by one as inside the lost account or region or outside it: its holder's account, and
-  its Copy's `copyRegion` values, or the holder's own `region` where the holder is not the source,
-  because a holder that keeps its own copies is placed where the source is, not where its copies
-  are; an Instance holder's account and region are those of the resource it `runsOn` or is
-  `providedAs`; so a copy with a location on each side is listed on both; each resource's other
-  `region` values; the copies whose location is not recorded.
+  and prod's Instances placed there, through the resource each `runsOn`; for each, every holder it
+  is `copiedTo` of either kind, with each of the copy's recorded locations, classed one by one as
+  inside the lost account or region or outside it: its holder's account, and its Copy's `copyRegion`
+  values, or the holder's own `region` where the holder is not the source, because a holder that
+  keeps its own copies is placed where the source is, not where its copies are; an Instance holder's
+  account and region are those of the resource it `runsOn`; so a copy with a location on each side
+  is listed on both; each resource's other `region` values; the copies whose location is not
+  recorded.
 - **Last mile.** None for which copies have a location outside. Whether a resource placed in
   several regions keeps a complete copy in each, rather than dividing its data between them, is
   one read of its cited declaration; its placements are never read as survival on their own. A
@@ -877,8 +876,8 @@ Terms: `copiedTo`, `copyKind`, `region`, `connectsTo`, `inScope`.
 
 - **Estate returns.** `orders-db` and its Deployed Resources; every holder it is `copiedTo` with
   `copyKind` `replica`, with its region and Cloud Account, an Instance holder's through the resource
-  it `runsOn` or is `providedAs`; every Instance and resource that `connectsTo` `orders-db`, with
-  its Scope and its own region, an Instance's through the resource it `runsOn` or is `providedAs`.
+  it `runsOn`; every Instance and resource that `connectsTo` `orders-db`, with its Scope and its own
+  region, an Instance's through the resource it `runsOn`.
 - **Last mile.** How failover promotes the replica and repoints its clients: one read of the cited
   declarations and of the connection configuration each `connectsTo` cites.
 - **Same for everyone.** The replica is the one the declaration names, and the clients are the
@@ -935,9 +934,9 @@ Terms: `deliversTo`, `pullsFrom`, `connectsTo`; `within`.
 
 Terms: `runsOn`, `inScope`, Core Infrastructure; `instantiatedFrom`.
 
-- **Estate returns.** Every Service Instance that `runsOn` the cluster, each with its Scope: an
-  Application's Environment, or the Core Infrastructure whose declaration installs it, such as an
-  ingress controller or a CI runner; each Instance's Service.
+- **Estate returns.** Every Service Instance that `runsOn` the cluster or a resource `within` it,
+  each with its Scope: an Application's Environment, or the Core Infrastructure whose declaration
+  installs it, such as an ingress controller or a CI runner; each Instance's Service.
 - **Last mile.** None for what is declared. What is running now is a query to the cluster.
 - **Same for everyone.** Platform software has a Scope like any other, so it is never left out
   for lacking an Application.
@@ -947,12 +946,12 @@ Terms: `runsOn`, `inScope`, Core Infrastructure; `instantiatedFrom`.
 Terms: `connectsTo`, `provisionedFor`, `trusts`, `resolvedFrom`, `runsOn`; Deployed Resource,
 `declaredAs`.
 
-- **Estate returns.** The Instances that `runsOn` it; what it `connectsTo`, its subnets and security
-  groups, and whatever else `connectsTo` those; the Declared Resources applied in the same Stack,
-  which share its declaration; every declared role or Identity that `trusts` its OIDC provider, and
-  each Identity `resolvedFrom` one of those roles; the Deployed Resources `declaredAs` each, with
-  their as-of; the Core Infrastructure its Stack is provisioned for, the Pipeline job that `deploys`
-  it, and the commit its declaration was read at.
+- **Estate returns.** The Instances that `runsOn` it or a resource `within` it; what it
+  `connectsTo`, its subnets and security groups, and whatever else `connectsTo` those; the Declared
+  Resources applied in the same Stack, which share its declaration; every declared role or Identity
+  that `trusts` its OIDC provider, and each Identity `resolvedFrom` one of those roles; the Deployed
+  Resources `declaredAs` each, with their as-of; the Core Infrastructure its Stack is provisioned
+  for, the Pipeline job that `deploys` it, and the commit its declaration was read at.
 - **Last mile.** Read the cited declarations for what a shared resource would lose; whether each
   still exists is a query to the cloud. Before any plan or destroy from the declaring job, compare
   the declaration at its commit with the live resource: a resource changed from somewhere else,

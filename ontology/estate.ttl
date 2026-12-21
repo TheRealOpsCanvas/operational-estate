@@ -60,7 +60,7 @@ estate:Software
     rdfs:subClassOf estate:Entity ;
     rdfs:label "Software"@en ;
     skos:definition "What is built: an Application or a Service."@en ;
-    skos:scopeNote "A grouping, not something with individuals of its own. It exists because implementedIn and provisionedFor range over exactly its members."@en ;
+    skos:scopeNote "A grouping, not something with individuals of its own. It exists because implementedIn's domain is exactly its members."@en ;
     estate:maturity "draft" .
 
 estate:Runtime
@@ -325,7 +325,7 @@ estate:provisionedFor
     a owl:ObjectProperty ;
     rdfs:label "provisioned for"@en ;
     rdfs:domain estate:Stack ;
-    rdfs:range [ a owl:Class ; owl:unionOf ( estate:Environment estate:CoreInfrastructure estate:Software estate:ServiceInstance ) ] ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( estate:Environment estate:CoreInfrastructure estate:Application estate:ServiceInstance ) ] ;
     owl:inverseOf estate:hasProvisioned ;
     skos:definition "What a Stack is provisioned for, read from what applies it: the Service Instance whose deploy step applies it or that the step names, the Environment its applied configuration or applying step is for, the Application a Stack applied once for no Environment in that Application's repository is for, or a shared root's Core Infrastructure. Each Stack has exactly one, and everything it declares and makes is for that one."@en ;
     skos:scopeNote "Only a Stack carries it: nothing inside a Stack is provisioned for anything narrower. Not an owner: a thing's owner is the Team what it is provisioned for is ownedBy. Not read from a name, a path token, an account, a tag, or which workloads use what it makes. Not who or what applied the declaration; a Pipeline that applies it deploys what it is provisioned for."@en ;
@@ -359,30 +359,14 @@ estate:runsOn
     rdfs:domain estate:ServiceInstance ;
     rdfs:range estate:DeployedResource ;
     owl:inverseOf estate:hosts ;
-    skos:definition "The deployed resource a Service Instance runs on: a cluster, a virtual machine, a function runtime, as its deployTarget names it. Asserted once a Deployed Resource the target names is reported."@en ;
-    skos:scopeNote "Never a Declared Resource: a repeated declaration is several resources and an Instance runs on one. Not what the Instance is, which is providedAs."@en ;
+    skos:definition "The deployed resource a Service Instance runs on: a cluster, a virtual machine, a function runtime, as its deployTarget names it: the most specific where one is within another, so a workload's cluster, a serverless deployment's function, or a container service with a provider id of its own. Asserted once a Deployed Resource the target names is reported."@en ;
+    skos:scopeNote "Never a Declared Resource: a repeated declaration is several resources and an Instance runs on one."@en ;
     estate:maturity "draft" .
 
 estate:hosts
     a owl:ObjectProperty ;
     rdfs:label "hosts"@en ;
     skos:definition "A Service Instance a resource runs."@en ;
-    estate:maturity "draft" .
-
-estate:providedAs
-    a owl:ObjectProperty ;
-    rdfs:label "provided as"@en ;
-    rdfs:domain estate:ServiceInstance ;
-    rdfs:range [ a owl:Class ; owl:unionOf ( estate:DeclaredResource estate:DeployedResource ) ] ;
-    owl:inverseOf estate:provides ;
-    skos:definition "The resource, declared or deployed, a Service Instance is, such as a serverless function."@en ;
-    skos:scopeNote "Not what it runs on, which is runsOn."@en ;
-    estate:maturity "draft" .
-
-estate:provides
-    a owl:ObjectProperty ;
-    rdfs:label "provides"@en ;
-    skos:definition "The Service Instance a resource is the runtime form of."@en ;
     estate:maturity "draft" .
 
 estate:deployTarget
@@ -598,7 +582,7 @@ estate:ownedBy
     rdfs:range estate:Team ;
     owl:inverseOf estate:owns ;
     skos:definition "The Team whose thing it is: its owner, from evidence that names a Team. On what things are provisioned for, the Team accountable for them; on a Repository, the Team that maintains what it declares. Evidence that names only individuals establishes none."@en ;
-    skos:scopeNote "Not membership, which is memberOf. On a Declared Resource only where evidence names a Team for that one resource; one that disagrees with the owner reached through what it is provisioned for is a warning."@en ;
+    skos:scopeNote "A code owners file establishes the owner of its Repository only; a Team it names is a proposal for anything else. Not membership, which is memberOf. On a Declared Resource only where evidence names a Team for that one resource; one that disagrees with the owner reached through what it is provisioned for is a warning."@en ;
     estate:maturity "draft" .
 
 estate:owns
@@ -691,9 +675,9 @@ estate:deploys
     a owl:ObjectProperty ;
     rdfs:label "deploys"@en ;
     rdfs:domain estate:Pipeline ;
-    rdfs:range [ a owl:Class ; owl:unionOf ( estate:Environment estate:CoreInfrastructure estate:Software estate:ServiceInstance ) ] ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( estate:Environment estate:CoreInfrastructure estate:Application estate:ServiceInstance ) ] ;
     owl:inverseOf estate:deployedBy ;
-    skos:definition "What a Pipeline deploys, or whose declarations it applies: an Environment or Service Instance it deploys into, or the Core Infrastructure, Application, or Service whose infrastructure it applies. Its targets are what provisionedFor names, so the Pipeline that changes a Declared Resource is reached through its Stack."@en ;
+    skos:definition "What a Pipeline deploys, or whose declarations it applies: an Environment or Service Instance it deploys into, or the Core Infrastructure or Application whose infrastructure it applies. Its targets are what provisionedFor names, so the Pipeline that changes a Declared Resource is reached through its Stack."@en ;
     skos:scopeNote "States that the deploy is declared, not whether it runs automatically or on which branch: that is a reading of the job's rule in the cited file."@en ;
     estate:maturity "draft" .
 
@@ -1015,8 +999,8 @@ estate:sourceKind
     a owl:DatatypeProperty, owl:FunctionalProperty ;
     rdfs:label "source kind"@en ;
     rdfs:domain estate:DeclaredResource ;
-    rdfs:range [ a rdfs:Datatype ; owl:oneOf ( "terraform" "cloudformation" "cdk" "pulumi" "kubernetes" "compose" ) ] ;
-    skos:definition "The address grammar of a Declared Resource's declaration: \"terraform\", a resource address in its root module; \"cloudformation\", a stack and logical id; \"cdk\", a construct path; \"pulumi\", a URN; \"kubernetes\", a manifest path and object; or \"compose\", a Compose file and a service, network, volume, config, or secret in it."@en ;
+    rdfs:range [ a rdfs:Datatype ; owl:oneOf ( "terraform" "cloudformation" "cdk" "pulumi" "kubernetes" ) ] ;
+    skos:definition "The address grammar of a Declared Resource's declaration: \"terraform\", a resource address in its root module; \"cloudformation\", a stack and logical id; \"cdk\", a construct path; \"pulumi\", a URN; or \"kubernetes\", a manifest path and object."@en ;
     estate:maturity "draft" .
 
 estate:declaredAddress
