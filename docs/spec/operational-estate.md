@@ -893,7 +893,8 @@ is built from a name, as a role's is, changing that name changes the identifier:
 then reports is another Identity, and neither is an alias of the other. Such changes require
 separately specified identity-transition treatment or an explicit refusal. They must not silently
 rekey or merge entities under the rename rule. Changing a Repository's access spelling or transport
-while preserving its canonical remote is not a location change. This specification adds no automatic migration for identifying-input changes.
+while preserving its canonical remote is not a location change. This specification adds no automatic
+migration for identifying-input changes.
 
 [Portable rename conformance scenarios](../conformance/rename-continuity.md) specify before/after
 and import/export checks for Application, Service, Environment, Service Instance, Repository, Core
