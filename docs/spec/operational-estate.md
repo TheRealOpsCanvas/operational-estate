@@ -818,6 +818,19 @@ from its account and name. A declaration is cited when one exists. A value that 
 variable, a secret, or a command whose value no cited file sets is not an identifier: the fact
 waits until the value is read or confirmed, and is not in the graph until then.
 
+The identifier is the full one: unique across the provider, in the one form the provider uses in its
+own references, so that two readers key one thing the same way. A short name that is unique only
+within an account, a tenant, or a cluster is not an identifier by itself. It becomes one where cited
+evidence says which account, tenant, or cluster it is in, and is then written in the provider's full
+form or, where the provider has none, as a user known only inside one cluster has none, together
+with the identifier of what it is unique within. Until then the fact waits like any value not yet
+read. A display name or an account alias is never the identifier.
+
+Where a provider refers to one principal by more than one full identifier, this specification does
+not choose among them: implementations that exchange a graph agree on one form for each provider,
+and state it where they state the exchange. An identifier in another form is not in the key, and is
+taken for the same principal only where a cited source gives both.
+
 **An External System with an address is keyed by its kind and that address.** The address is the
 host, or the host and the part of the path that names the system itself, in the one form every
 reference to it reduces to: lowercased, without the scheme, credentials, a default port, or the
@@ -863,21 +876,29 @@ through import. Existing provenance is preserved; retaining a former name does n
 asserting agent or timestamp. Core Infrastructure and Repository use `name` without adding
 alternate-name support in this amendment.
 
+An Identity's or Cloud Account's name is descriptive and may be unknown. Its key holds the
+provider's identifier and no name, so naming it, renaming it, or learning its name later leaves its
+key and every relationship to it unchanged. Neither carries `alternateName`. A Cloud Account that
+moves to another payer or organization is the same Cloud Account with a different `within`.
+
 Continuity applies to established identities carried through edits and imports. It does not imply
 equivalence of entities independently discovered under different identifying names, nor automatic
 merging by a matching name or alternate name. Installation-local identifiers and storage mechanisms
 are outside the contract.
 
 Changing a Repository's actual canonical location, a Core Infrastructure's declaration root or
-applied configuration, or a Service Instance's Scope is an identifying-input change, not a
-descriptive rename. Such changes require separately specified identity-transition treatment or an
-explicit refusal. They must not silently rekey or merge entities under the rename rule. Changing a
-Repository's access spelling or transport while preserving its canonical remote is not a location
-change. This specification adds no automatic migration for identifying-input changes.
+applied configuration, a Service Instance's Scope, or an Identity's or Cloud Account's provider
+identifier is an identifying-input change, not a descriptive rename. Where the provider's identifier
+is built from a name, as a role's is, changing that name changes the identifier: what the provider
+then reports is another Identity, and neither is an alias of the other. Such changes require
+separately specified identity-transition treatment or an explicit refusal. They must not silently
+rekey or merge entities under the rename rule. Changing a Repository's access spelling or transport
+while preserving its canonical remote is not a location change. This specification adds no automatic
+migration for identifying-input changes.
 
 [Portable rename conformance scenarios](../conformance/rename-continuity.md) specify before/after
-and import/export checks for Application, Service, Environment, Service Instance, Repository, and
-Core Infrastructure.
+and import/export checks for Application, Service, Environment, Service Instance, Repository, Core
+Infrastructure, Identity, and Cloud Account.
 
 ### Relation details and serialization
 

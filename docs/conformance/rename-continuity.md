@@ -1,7 +1,8 @@
 # Rename continuity conformance scenarios
 
 These scenarios exercise the [identity contract](../spec/operational-estate.md#6-identity-and-keys)
-for six classes. They specify fixtures, operations, and semantic invariants for any implementation.
+for eight classes. They specify fixtures, operations, and semantic invariants for any
+implementation.
 A valid snapshot alone cannot prove continuity: both an original and an incorrectly rekeyed graph
 can satisfy structural constraints.
 
@@ -12,12 +13,15 @@ Application `shop`; Service `user-svc` declared and implemented in `shop-code`, 
 Environment `prod` placed under `shop`; and Instance `user-svc-prod` in `prod`, instantiated from
 `user-svc`. Load Core Infrastructure declared in `platform-code`, root `platform`, configuration
 `shared`, initially with no descriptive name. Add a Service `gateway` declared in `platform-code`
-and an Instance `gateway-shared` in that Core Infrastructure, instantiated from `gateway`.
+and an Instance `gateway-shared` in that Core Infrastructure, instantiated from `gateway`. Load a
+Cloud Account with no name, and an Identity `within` it with no name, each with a distinct provider
+identifier; `user-svc-prod` `runsAs` the Identity.
 Record every established class/key pair and every relationship endpoint before editing.
 
 These labels describe fixture entities, not a prescribed key encoding. Include the forward edges
-`declaredIn`, `implementedIn`, `memberOf`, `placedUnder`, `inScope`, and `instantiatedFrom` just
-specified. Implementations may materialize inverses; comparison treats those as the same relations.
+`declaredIn`, `implementedIn`, `memberOf`, `placedUnder`, `inScope`, `instantiatedFrom`, `within`,
+and `runsAs` just specified. Implementations may materialize inverses; comparison treats those as
+the same relations.
 Use a fresh baseline for each case, then repeat with successive renames to check accumulated aliases.
 
 Compare established identities, descriptive values, and relationship endpoints. Ignore ordering,
@@ -57,6 +61,12 @@ For each case below:
 - **Repository:** rename the descriptive label `shop-code` to `store-code`. Preserve canonical
   remote identity and all dependent keys and references. Repeat with access spellings or transports
   that the implementation resolves to that same canonical remote. No alternate name is required.
+- **Identity:** add the name `user-svc-runtime` to the unnamed entity, then rename it to
+  `accounts-runtime`. Preserve its provider and provider identifier, `within`, and the Instance's
+  `runsAs`. No alternate name is kept.
+- **Cloud Account:** add the name `shop-production` to the unnamed entity, then rename it to
+  `store-production`. Preserve its provider and provider identifier and the Identity's `within`. No
+  alternate name is kept.
 
 ## Collisions and identifying-input changes
 
@@ -69,11 +79,15 @@ explicit collision policy and exercise it. It may refuse the edit or preserve di
 identities and report ambiguity; it must not silently merge or rekey either entity. The ontology
 does not prescribe global descriptive-name uniqueness or automatic matching by an alias.
 
+Add a second Identity with the same name `within` a different Cloud Account. Both remain distinct
+through export/import, because the name is in neither key.
+
 Separately attempt to change each of these identifying inputs:
 
 - A Repository's actual canonical host/path, rather than access spelling for the same remote.
 - A Core Infrastructure's declaration root, and then its applied configuration.
 - An Instance's Scope, including an Environment-to-Core Infrastructure move.
+- An Identity's provider identifier, and separately a Cloud Account's.
 
 Record the specified identity-transition behavior or explicit refusal. A refusal leaves the
 original graph intact. An implemented transition must have a separate explicit contract and retain
