@@ -149,7 +149,7 @@ estate:Identity
     rdfs:label "Identity"@en ;
     skos:definition "Something that acts: the role a deploy job assumes, the role a workload runs as, a service principal, a managed identity, a permission set people assume, a Kubernetes user. It is established by a workload or pipeline that acts as it, an Environment reached through it, a trust policy that names it by its provider identifier, or a report of it, never by its own declaration alone or a Workstation Identity. It may have no declaration and no owner in the estate, which is normal rather than a gap."@en ;
     skos:scopeNote "Not a Declared or Deployed Resource: the role or service account a repository declares is a Declared Resource, which the Identity is resolvedFrom. Not a credential held on a workstation, which is a Workstation Identity. Never a human principal: a user account named after a person stays out of the estate."@en ;
-    estate:keyRule "Its provider and the provider's identifier for it. A value that still names a variable, a secret, or a command whose value no cited file sets is not an identifier."@en ;
+    estate:keyRule "Its provider and the provider's identifier for it: unique across the provider, in the one form the provider uses in its own references, or, where the provider has no such form, the name with the identifier of the account, tenant, or cluster it is unique within; never that name alone. A value that still names a variable, a secret, or a command whose value no cited file sets is not an identifier."@en ;
     estate:maturity "draft" .
 
 estate:WorkstationIdentity
@@ -169,7 +169,7 @@ estate:CloudAccount
     skos:altLabel "account"@en, "project"@en, "subscription"@en ;
     skos:definition "An AWS account, a GCP project, an Azure subscription: the provider-defined unit that Declared Resources, Deployed Resources, and Identities sit within, that credentials are used in, and that charges belonging to no resource land on."@en ;
     skos:scopeNote "A place things live, not a thing that runs: not a Declared or Deployed Resource, and not a unit a practitioner defines."@en ;
-    estate:keyRule "Its provider and the provider's id."@en ;
+    estate:keyRule "Its provider and the provider's id: unique across the provider, in the one form the provider uses in its own references, never a display name or an alias."@en ;
     estate:maturity "draft" .
 
 estate:Repository
