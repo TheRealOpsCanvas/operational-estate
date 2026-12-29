@@ -120,8 +120,9 @@ Terms: Deployed Resource, `madeBy`, State, `provisionedFor`, `appliedFrom`; Decl
   the Components it is `instantiatedFrom` and its Scope. Asked of a Declared Resource, the Component
   it is `partOf`, and each Deployed Resource `declaredAs` it with the same.
 - **Last mile.** None.
-- **Same for everyone.** What it is for is held once, on its State, never matched by name. A
-  Deployed Resource `madeBy` no State is for nothing the estate can name, and the answer says so.
+- **Same for everyone.** What it is for is held once, on its State, never matched by name. A State
+  whose purpose is not known is named, and the answer says so. A Deployed Resource `madeBy` no State
+  is for nothing the estate can name, and the answer says so.
 
 ### What team is accountable for this application, or for what it runs?
 
@@ -260,8 +261,9 @@ Terms: State, `recordedIn`, `recordLocation`, `provisionedFor`, `ownedBy`, `appl
   4. Application `ownedBy` Team; Core Infrastructure `ownedBy` Team
 - **Estate returns.** Every State `recordedIn` it, each with the location of its record there, such
   as a state file's path; the Component it was `appliedFrom`, where one is known; what it is
-  `provisionedFor`, and that one's owner. Listed apart, because any of them could be kept there too:
-  the States whose place is not known, and the Components with no State found.
+  `provisionedFor`, and that one's owner, or that neither is known. Listed apart, because any of
+  them could be kept there too: the States whose place is not known, and the Components with no
+  State found.
 - **Last mile.** Nothing more for the States the estate knows. To find state files it does not know,
   list what is in the bucket or service and compare.
 - **Same for everyone.** The answer comes from the places cited files name, so everyone gets the
@@ -569,8 +571,9 @@ Cloud Account; cost store (tool).
   5. Deployed Resource `within` Cloud Account
 - **Estate returns.** The Deployed Resources `madeBy` States provisioned for prod or one of its
   Instances, by provider id, with what each State is for; those made by States provisioned for the
-  Core Infrastructure prod's Instances run on, as shared; the Cloud Accounts all of these are
-  `within`, for charges that belong to no resource.
+  Core Infrastructure prod's Instances run on, as shared; the States whose purpose is not known,
+  whose cost may be prod's and is not counted as it; the Cloud Accounts all of these are `within`,
+  for charges that belong to no resource.
 - **Last mile.** Sum the rows those provider ids match and sort; report shared Core Infrastructure
   cost as shared.
 - **Same for everyone.** Provider ids and what each State is provisioned for are pinned. How shared

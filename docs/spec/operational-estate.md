@@ -235,15 +235,16 @@ updates it, so a root applied once for dev and five times for prod has two State
 
 A State is `appliedFrom` the one Component it was applied from, where one is known. One known before
 its code is read, or left by a chart nobody in the estate holds, has none; the second is normal. It
-is `provisionedFor` exactly one Environment, Core Infrastructure, Application, or Deployed Instance,
+is `provisionedFor` at most one Environment, Core Infrastructure, Application, or Deployed Instance,
 and the Deployed Resources it lists are `madeBy` it. Applying a chart or Kubernetes manifests leaves
 a State too, which lists the cloud resources that application caused, such as a load balancer or a
 volume.
 
-A State exists once the location of its record is known, before its contents are read. Until they
-are, what it made is reported as not read, never as nothing. Where no location is known, no State
-exists, and the Component is reported as having no State found, never as not applied; what it is
-applied into is answered from the Pipeline job that applies it.
+A State exists once the location of its record is known, before its contents are read and whether or
+not what it is for is known: a state file found with no code is one. Until they are, what it made is
+reported as not read, never as nothing. Where no location is known, no State exists, and the
+Component is reported as having no State found, never as not applied; what it is applied into is
+answered from the Pipeline job that applies it.
 
 It holds where the parameters it was applied with come from (see *States and their
 records*), so the settings of two States of one Component can be compared. It holds no parameter's
@@ -484,9 +485,23 @@ code that declares the resource has been read. When a State stops listing a reso
 is invalidated, never deleted, so what it was made by stays known. A Deployed Resource reported only
 by the provider, such as a line in a billing export, has none.
 
-`provisionedFor` runs from a State to exactly one Environment, Core Infrastructure, Application, or
-Deployed Instance. Everything the State lists is for that one: nothing in it is for anything
-narrower. Nothing is provisioned for a Component.
+`provisionedFor` runs from a State to the one Environment, Core Infrastructure, Application, or
+Deployed Instance it was applied for. It is the first of these that fits, so that two readers with
+the same evidence name the same one:
+
+1. A **Deployed Instance**, where the State is applied as part of deploying that Instance alone,
+   such as one holding its queue.
+2. A **Core Infrastructure**, where the State's Component is in a Repository of shared
+   infrastructure, however few Environments use what it makes.
+3. An **Environment**, where the State is applied for one Environment of one Application.
+4. An **Application**, where the State is applied once for the whole Application, such as one
+   holding its DNS zone.
+
+Where none fits, or what would say so has not been read, the State has no `provisionedFor` until a
+practitioner confirms one, and what it is for is reported as not known, never guessed from a name,
+an account, or which workloads use what it lists. What it lists is still `madeBy` it, but cost and
+ownership stop at the State. Everything a State lists is for the one thing the State is for: nothing
+in it is for anything narrower. Nothing is provisioned for a Component.
 
 `recordedIn` runs from a State to what holds its record now: the bucket or other resource a state
 file is kept in; an External System, for a hosted service that keeps it; the Cloud Account, for a
@@ -1111,8 +1126,8 @@ rewritten, because keys are derived and the base is a prefix.
 
 ## 7. Constraints
 
-**Every Deployed Instance and State is for exactly one thing, so Environments never overlap.** A
-Deployed Instance is in exactly one Scope, by its key. A State is `provisionedFor` exactly one of an
+**No Deployed Instance or State is for two things, so Environments never overlap.** A
+Deployed Instance is in exactly one Scope, by its key. A State is `provisionedFor` at most one of an
 Environment, a Core Infrastructure, an Application, or a Deployed Instance; one provisioned for an
 Application is in no Environment. What a State lists is for what the State is for, and is
 provisioned for nothing of its own. Use across Environments is `connectsTo`, never shared
@@ -1160,8 +1175,8 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
 - Nothing is `copiedTo` itself.
 - No Declared Resource is `observedBy` anything, and nothing is `observedBy` one.
 - Only a Declared or Deployed Resource carries `managedBackup`, at most one boolean value.
-- A State is `provisionedFor` exactly one Environment, Core Infrastructure, Application, or
-  Deployed Instance.
+- A State is `provisionedFor` at most one Environment, Core Infrastructure, Application, or Deployed
+  Instance. One with none is a gap, not an error.
 - A State has at most one `recordedIn` with no `prov:invalidatedAtTime`.
 - A `recordedIn` has a Record, and the Record carries exactly one `recordLocation`.
 - A `parametersFrom` carries no parameter name and no value, and never ends at a Pipeline.
@@ -1221,14 +1236,15 @@ provider's full name and climbs through the State it is `madeBy` to what that St
 for; a charge that belongs to no resource (a commitment, support, a credit, tax) lands on the Cloud
 Account billed for it. A row for a resource no State lists is still a Deployed Resource, reported by
 the provider's billing: its cost stays on the Cloud Account it is `within` and is reported as
-unattributed, never guessed. Cost climbs two ways that answer different questions: by place,
-Instance to Environment to Application, "what does checkout's prod cost", or Instance to Core
-Infrastructure for software the platform installs; by software, Instance to Component, "what does
-`auth-svc` cost everywhere". A resource made by a State provisioned for an Application is in no
-Environment's cost: it joins the climb at the Application. A tag, or a controller's tag, is evidence
-for a relation the model already has. How cost shared through Core Infrastructure is split is
-decided downstream: the estate serves what each thing is provisioned for and its owner. A Deployed
-Resource `declaredAs` nothing still climbs through its State.
+unattributed, never guessed. A row for a resource of a State whose purpose is not known climbs to
+that State and stops there. Cost climbs two ways that answer different questions: by place, Instance
+to Environment to Application, "what does checkout's prod cost", or Instance to Core Infrastructure
+for software the platform installs; by software, Instance to Component, "what does `auth-svc` cost
+everywhere". A resource made by a State provisioned for an Application is in no Environment's cost:
+it joins the climb at the Application. A tag, or a controller's tag, is evidence for a relation the
+model already has. How cost shared through Core Infrastructure is split is decided downstream: the
+estate serves what each thing is provisioned for and its owner. A Deployed Resource `declaredAs`
+nothing still climbs through its State.
 
 `declaredAs` is not how cost is attributed but how a change reaches it: the Declared Resources a
 change to the code touches, and the Deployed Resources `declaredAs` them, are the spend the change
@@ -1266,7 +1282,7 @@ changes after its terms are stable.
 
 **OWL for the vocabulary, SHACL for constraints.** OWL states classes, properties, domain, range,
 subclass, inverses, and keys, and it is what the industry reads a model in. It cannot state
-"provisioned for exactly one thing" or "no value on a secret reference"; SHACL can, and validating
+"provisioned for at most one thing" or "no value on a secret reference"; SHACL can, and validating
 an estate graph against shapes makes the specification checkable by anyone. Rejected: a
 programming-language schema, which speaks to nobody outside one codebase; LinkML, which adds a
 generator between the model and OWL for a model this size; prose alone, because nothing checks a
@@ -1470,6 +1486,13 @@ Deployed Resource is reported. Rejected: the instance address, which makes the e
 what the provisioning tool evaluates, for the reasons above; and the instance address where the
 keys are literal in the file, which gives one class two key forms depending on how a block's keys
 are written.
+
+**What a State is for is defined, and how it is found is not.** The four meanings and their order
+are what two implementations must share to put one State's cost in one place. Which files show it,
+and when to ask, are an implementation's own. A shared Repository comes before an Environment
+because where the code lives is one fact for the whole Repository, while who uses what it makes
+changes. Rejected: requiring a purpose, which keeps a state file nobody can explain out of the
+estate, where it most needs to be seen.
 
 **A State is a class, not a role of Core Infrastructure.** Anything resources are provisioned for
 may have records of its own: an Environment, an Application, a Core Infrastructure. Core

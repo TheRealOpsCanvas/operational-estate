@@ -20,7 +20,7 @@ tests it against estates other than the one it was first drawn from.
   a Deployed Resource carrying only the values its Declared Resource carries; a subnet within at
   most one network; a warning for an account zone with no Cloud Account; a warning for a restore
   from something that holds no recorded copy; what each kind of Component can have; and a State
-  provisioned for exactly one thing. `check.py` checks that the shapes name only declared terms and
+  provisioned for at most one thing. `check.py` checks that the shapes name only declared terms and
   the values the vocabulary lists.
 - To come in `estate-shapes.ttl`: SHACL for the rest of what OWL cannot state. Key derivation;
   exactly one Scope per Deployed Instance; relation endpoint classes; the rules every detail keeps,

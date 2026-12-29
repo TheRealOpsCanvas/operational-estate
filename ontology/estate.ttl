@@ -126,7 +126,7 @@ estate:State
     a owl:Class ;
     rdfs:subClassOf estate:Entity ;
     rdfs:label "State"@en ;
-    skos:definition "The record a Component leaves when it is applied for one target, such as a provisioning tool's state file, a stack the provider holds, or a chart's release in a cluster. A later run for the same target updates it. It lists the Deployed Resources made for that target, is appliedFrom the one Component it was applied from where one is known, and is provisionedFor exactly one thing. It exists once the location of its record is known, whether or not its contents have been read."@en ;
+    skos:definition "The record a Component leaves when it is applied for one target, such as a provisioning tool's state file, a stack the provider holds, or a chart's release in a cluster. A later run for the same target updates it. It lists the Deployed Resources made for that target, is appliedFrom the one Component it was applied from where one is known, and is provisionedFor at most one thing. It exists once the location of its record is known, whether or not its contents have been read or what it is for is known."@en ;
     skos:scopeNote "Not the code, which is a Component. Not a new record for every run. A State with no known Component is normal where nobody in the estate holds the code. Not a record kept only on whatever machine applied it, which no other reader can reach. Where no location is known no State exists, and the Component is reported as having no State found, never as not applied."@en ;
     estate:keyRule "Its kind and the address of its record, one string written the way its tool identifies that record. The key holds no Component. A record that moves to another address is a new State there."@en ;
     estate:maturity "draft" .
@@ -321,8 +321,8 @@ estate:provisionedFor
     rdfs:domain estate:State ;
     rdfs:range [ a owl:Class ; owl:unionOf ( estate:Environment estate:CoreInfrastructure estate:Application estate:DeployedInstance ) ] ;
     owl:inverseOf estate:hasProvisioned ;
-    skos:definition "This State was applied for this Environment, Core Infrastructure, Application, or Deployed Instance. It has exactly one, and everything the State lists is for that one."@en ;
-    skos:scopeNote "Only a State carries it: nothing is provisioned for a Component, and nothing a State lists is for anything narrower. Not an owner: a thing's owner is the Team what it is provisioned for is ownedBy. Not which workloads use what the State lists. Not who or what applied it."@en ;
+    skos:definition "This State was applied for this Environment, Core Infrastructure, Application, or Deployed Instance. It has at most one, and everything the State lists is for that one. It is the first that fits: the Deployed Instance it is applied as part of deploying, the Core Infrastructure whose shared Repository holds its code, the Environment it is applied for, or the Application it is applied once for."@en ;
+    skos:scopeNote "Absent where it is not known, which is a gap and not an error. Only a State carries it: nothing is provisioned for a Component, and nothing a State lists is for anything narrower. Not an owner: a thing's owner is the Team what it is provisioned for is ownedBy. Not which workloads use what the State lists. Not who or what applied it."@en ;
     estate:maturity "draft" .
 
 estate:hasProvisioned
