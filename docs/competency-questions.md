@@ -481,6 +481,24 @@ Terms: `connectsTo`, Declared Resource, Deployed Resource, `declaredAs`; manifes
 - **Same for everyone.** Dependencies are evidence-cited from configuration, never inferred
   from a name.
 
+### If this secret store is down, which workloads and pipelines are affected?
+
+Asked of a self-hosted store, a managed one, or a hosted service.
+
+Terms: `readsSecretsFrom`, Secret Read, `secretPath`, Deployed Instance, `deployedInto`, Pipeline,
+`deploys`, `applies`, Declared Resource, Deployed Resource, `declaredAs`, External System; manifest
+and definition reads (tool).
+
+- **Estate returns.** Every Deployed Instance that `readsSecretsFrom` the store or a secret declared
+  in it, with the path or name it reads and what it is `deployedInto`; every Pipeline that does,
+  with the same, and what it `deploys` and `applies`, which cannot be changed through it while its
+  secrets cannot be read; and the repositories the scan read, so one not read is named as not known.
+- **Last mile.** Whether each reads at start, at each run, or keeps a copy that outlasts the outage:
+  one read of its cited manifest or definition.
+- **Same for everyone.** The set is a walk back over cited `readsSecretsFrom`, never a search for
+  the store's hostname. What deploys the store is a different relation, so the Pipeline that
+  installs it is not counted as reading from it. No secret's value is held.
+
 ### Which workloads lose their route out if this NAT gateway is removed?
 
 Terms: Deployed Resource, `declaredAs`, `connectsTo`, `runsOn`; route reads (tool).
