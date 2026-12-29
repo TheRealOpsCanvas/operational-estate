@@ -33,7 +33,8 @@ Five rules the questions are written against:
 - **Every pointer is pinned.** A path at a commit, a field, a tool identifier. Never "the
   current file".
 - **Identity is what evidence asserts.** Keys carry what the manifest or repository asserts;
-  Application is attached by edges resolved by name; nothing infrastructural is in a key.
+  Application is attached by edges resolved by name; nothing infrastructural is in the key
+  of anything practitioners name.
 - **Nothing about a person.** Facts are attributed to the agent that asserted them, ownership
   is by Team, and "who" lives in the CI system or the identity provider, outside the estate.
 
