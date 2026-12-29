@@ -48,11 +48,7 @@ For each case below:
 - **Application:** rename `shop` to `store`. Preserve Environment placements
   and the established keys of the Environment and its Instance.
 - **Component:** rename `user-svc` to `account-svc`. Preserve its key, which holds no name, its
-  implementation, and the Instance's reference to it. Separately move it from `services/user-svc` to
-  `apps/user-svc`, with the Repository's history as evidence: the key keeps the first path, the old
-  `componentPath` is invalidated and the new one asserted, and no second Component appears. Repeat
-  for a Component of kind `terraform` that holds a Declared Resource: the Declared Resource keeps
-  its key too.
+  implementation, and the Instance's reference to it.
 - **Environment:** rename `prod` to `live`. Preserve placement under the Application and the scope
   key embedded in `user-svc-prod`'s established key.
 - **Deployed Instance:** rename `user-svc-prod` to `account-live`. Preserve Scope and Component
@@ -91,6 +87,13 @@ Separately attempt to change each of these identifying inputs:
 - A Core Infrastructure's target name.
 - An Instance's Scope, including an Environment-to-Core Infrastructure move.
 - An Identity's provider identifier, and separately a Cloud Account's.
+- A Component's path. Move `user-svc` from `services/user-svc` to `apps/user-svc` and read again: a
+  Component keyed by the new path appears, the old one is invalidated, and `user-svc-prod` keeps its
+  key and is instantiated from the new one. Then put other code at `services/user-svc` and read
+  again: it has the key that path always has. A second reader that reads only the final state
+  derives the same keys. Repeat with a Declared Resource in the moved Component, whose key moves
+  with it.
+- A State's record address, with the same checks for the State and what is `madeBy` it.
 
 Record the specified identity-transition behavior or explicit refusal. A refusal leaves the
 original graph intact. An implemented transition must have a separate explicit contract and retain

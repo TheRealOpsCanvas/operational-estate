@@ -266,9 +266,14 @@ shape:CoreInfrastructureNameShape
 
 shape:ComponentShape
     a sh:NodeShape ;
-    rdfs:comment "Every Component has exactly one sourceKind and is implementedIn exactly one Repository."@en ;
+    rdfs:comment "Every Component has exactly one sourceKind and one componentPath and is implementedIn exactly one Repository."@en ;
     sh:targetClass estate:Component ;
     sh:property [
+        sh:path estate:componentPath ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+    ] , [
         sh:path estate:sourceKind ;
         sh:minCount 1 ;
         sh:maxCount 1 ;
@@ -282,9 +287,14 @@ shape:ComponentShape
 
 shape:StateShape
     a sh:NodeShape ;
-    rdfs:comment "A State is provisionedFor exactly one Environment, Core Infrastructure, Application, or Deployed Instance, and is appliedFrom at most one Component."@en ;
+    rdfs:comment "A State has exactly one recordAddress, is provisionedFor exactly one Environment, Core Infrastructure, Application, or Deployed Instance, and is appliedFrom at most one Component."@en ;
     sh:targetClass estate:State ;
     sh:property [
+        sh:path estate:recordAddress ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+    ] , [
         sh:path estate:provisionedFor ;
         sh:minCount 1 ;
         sh:maxCount 1 ;

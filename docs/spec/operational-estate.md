@@ -116,9 +116,9 @@ The kind says what a Component can have. Only a `code` Component is built. Only 
 another kind has States and Declared Resources. A Deployed Instance is `instantiatedFrom` Components
 of kind `code`, `kubernetes`, and `helm` only.
 
-It carries its `name`, the `componentPath` it is at now, and the `packageName` its own manifest
-declares, where it declares one, by which uses of it in other Repositories are matched to it. A
-Component that moves to another folder is the same Component (see *Identity and keys*).
+It carries its `name`, the `componentPath` it is at, and the `packageName` its own manifest
+declares, where it declares one, by which uses of it in other Repositories are matched to it. Code
+that moves to another folder is a new Component there (see *Identity and keys*).
 
 Not a running copy, which is a Deployed Instance. Not what applying it made, which its States
 record. Not a Repository, which may hold several, and not a Pipeline, which builds or applies it.
@@ -342,9 +342,9 @@ one: who is on it is outside the estate.
 
 Two handles, such as `@acme/platform` in a code owners file and `group:platform` in a catalog, are
 aliases of one Team only where a source or a practitioner says so, never because the names are
-alike. When two Teams are confirmed to be one, the one recorded first stays and gains the other's
-names as aliases; the other is invalidated, never rewritten, and what it owned is read again against
-the one that stays.
+alike. When two Teams are confirmed to be one, the one whose name the source or practitioner gives
+as the Team's stays and gains the other's names as aliases; the other is invalidated, never
+rewritten, and what it owned is read again against the one that stays.
 
 *Aliases:* "owner".
 
@@ -495,11 +495,11 @@ States kept in a resource are found. Its Record carries `recordLocation`, the pl
 as the tool's configuration writes it, exactly as written and never normalized. A location assembled
 from several files cites each. A part no cited file sets is not filled in: the State waits, as any
 value computed from unread variables does, until it is read or confirmed. Where the holder is not in
-the estate, the State has no `recordedIn`, keeps its `recordAddress`, and the holder is reported as
-not read.
+the estate, the State has no `recordedIn`, still has its `recordAddress`, and the holder is reported
+as not read.
 
-When a record moves, the old `recordedIn` and `recordAddress` are invalidated and the new ones
-asserted, and the State is the same State (see *Identity and keys*).
+A record that moves to another address is a new State there, and the old State is invalidated (see
+*Identity and keys*).
 
 A record kept only on whatever machine applies a Component is not a State, and is in no estate
 graph: no other reader can read it, and two machines applying the Component keep two records that
@@ -940,50 +940,46 @@ the record is what its readers agree on.
 |---|---|
 | Application | its identifying name at key establishment |
 | Environment | its asserted Application name and its identifying name at key establishment |
-| Component | the Repository that holds it, its kind, and the path it was first recorded at |
+| Component | the Repository that holds it, its kind, and the path it is at |
 | Deployed Instance | its Scope's established key and its deployed name at key establishment |
 | Repository | its canonical remote |
 | Pipeline | its Repository and its definition path |
 | Core Infrastructure | its Repository and the name of its target, where it has one |
-| State | its kind and the address of its record, as first recorded |
-| Declared Resource | its Component's established key and the declared address within that Component |
+| State | its kind and the address of its record |
+| Declared Resource | its Component's key and the declared address within that Component |
 | Deployed Resource | its provider and the provider's full name for it |
 | Identity | its provider and the provider's identifier for it |
 | Workstation Identity | whatever lets its implementation activate the same credential again |
 | Cloud Account | its provider and the provider's id |
 | External System | its kind and its address, where it is reached at one; otherwise its provider, kind, and name |
-| Team | its name when first recorded |
+| Team | its name |
 
-**A Component's key never changes.** The path in it is the one the Component was first recorded at.
-Its current path is `componentPath`, held apart from the key. Where the Repository's history shows
-the folder renamed, or the Component's manifest states the same name at a new path, it is the same
-Component: the old path is invalidated and the new one asserted. With neither, a practitioner
-confirms that it moved, or it is a new Component.
+**A Component is keyed by where it is.** Its key is its Repository, its kind, and the path it is at,
+its `componentPath`, which every reader of the Repository sees alike, whenever they read it. Code
+that moves to another folder is a new Component there, and its relations are read again. The
+Component at the old path is invalidated when nothing is there, and is the same Component, with its
+relations read again, when other code is. What runs is not keyed by the code, so a Deployed Instance
+stays the same Instance and is `instantiatedFrom` the new Component. A fact a person confirmed of
+the old path, such as an owner, is not carried to the new one: it is confirmed again.
 
-**A State is keyed by the address of its record.** The address is one string, written the way the
-tool that keeps the record identifies it: the location a root's backend names; the account, region,
-and stack name, for a stack the provider holds; the cluster, namespace, and release name, for a
-chart installed as a release; or the cluster, namespace, and the path applied, for manifests applied
-with no release record, the one address that changes if the code moves. No Component is in the key,
-so it is the same whether or not the State's code is known. The address in the key is the one first
-recorded, and the key never changes; the current one is its `recordAddress`.
-
-The same Component applied for the same target and naming a new address is the same State, known
-from the Repository alone. A State with no known Component is recognized by the identifier its
-record carries for itself across every write, its `recordIdentifier`. Failing both, a practitioner
-confirms it. A chart's release installed under a new name or namespace is a new State, since the old
-one may still be running.
+**A State is keyed by the address of its record.** The address, its `recordAddress`, is one string,
+written the way the tool that keeps the record identifies it: the location a root's backend names;
+the account, region, and stack name, for a stack the provider holds; the cluster, namespace, and
+release name, for a chart installed as a release; or the cluster, namespace, and the path applied,
+for manifests applied with no release record. No Component is in the key, so it is the same whether
+or not the State's code is known. A record that moves to another address is a new State there. The
+old one is invalidated, and what it listed is `madeBy` the new one once that is read.
 
 **A Declared Resource is keyed by its Component and its address within it.** The Component's key
-holds the Repository and the source kind, and never changes, so a Declared Resource keeps its key
-when the folder that declares it moves, and two roots in one Repository never share one. A block
-moved to another Component is another Declared Resource. The source kind names the address grammar:
-for `terraform`, the block's address in its root or module, never the file it is written in; for
-`cloudformation`, a template and logical id; for `kubernetes`, the object's kind, namespace, and
-name. A Kubernetes manifest is how controller-created resources are declared: a `Service` of type
-`LoadBalancer` declares a load balancer, and a `PersistentVolumeClaim` a volume. Applying the block
-for another target changes nothing in the key, because each result is a Deployed Resource of its
-own.
+holds the Repository, the source kind, and the path, so two roots in one Repository never share one.
+A block moved to another Component, or with its Component to another folder, is another Declared
+Resource, and what was made of it is `declaredAs` the new one once that is read. The source kind
+names the address grammar: for `terraform`, the block's address in its root or module, never the
+file it is written in; for `cloudformation`, a template and logical id; for `kubernetes`, the
+object's kind, namespace, and name. A Kubernetes manifest is how controller-created resources are
+declared: a `Service` of type `LoadBalancer` declares a load balancer, and a `PersistentVolumeClaim`
+a volume. Applying the block for another target changes nothing in the key, because each result is a
+Deployed Resource of its own.
 
 **A repeated declaration is one Declared Resource.** Where one block creates several resources, as
 Terraform's `count` and `for_each` do, the block is the Declared Resource, keyed by the block's
@@ -1063,11 +1059,12 @@ remain fixed even when current Environment `applicationName` or Deployed Instanc
 values change.
 
 Application, Component, Environment, Deployed Instance, and Team carry `alternateName` values. A
-Team is keyed by the name it was first recorded under, so a rename or a new handle adds an alternate
-name and changes nothing else. For the first four classes, a descriptive rename retains the former
-name as an alternate name, including through import. Existing provenance is preserved; retaining a
-former name does not invent a past asserting agent or timestamp. Core Infrastructure and Repository
-use `name` without adding alternate-name support in this amendment.
+Team is keyed by its name, and another name or handle a source or a practitioner says is its own is
+an alternate name. A new name nothing joins to it is another Team. For the first four classes, a
+descriptive rename retains the former name as an alternate name, including through import. Existing
+provenance is preserved; retaining a former name does not invent a past asserting agent or
+timestamp. Core Infrastructure and Repository use `name` without adding alternate-name support in
+this amendment.
 
 An Identity's or Cloud Account's name is descriptive and may be unknown. Its key holds the
 provider's identifier, so naming it, changing its display name, or learning its name later leaves
@@ -1084,11 +1081,13 @@ Instance's Scope, or an Identity's or Cloud Account's provider identifier is an 
 change, not a descriptive rename. Where the provider's identifier is built from a name, as a role's
 is, changing that name changes the identifier: what the provider then reports is another Identity,
 and neither is an alias of the other. One deleted and created again under the same identifier has
-the same key, and whether the policies that named it still apply is a read of the provider. Such
-changes require separately specified identity-transition treatment or an explicit refusal. They must
-not silently rekey or merge entities under the rename rule. Changing a Repository's access spelling
-or transport while preserving its canonical remote is not a location change. This specification adds
-no automatic migration for identifying-input changes.
+the same key, and whether the policies that named it still apply is a read of the provider. So is
+moving a Component to another path or a State's record to another address, for which *Identity and
+keys* gives the treatment: what is at the new place is a new entity, and the old one is invalidated
+or read again. The others require separately specified identity-transition treatment or an explicit
+refusal. They must not silently rekey or merge entities under the rename rule. Changing a
+Repository's access spelling or transport while preserving its canonical remote is not a location
+change. This specification adds no automatic migration for identifying-input changes.
 
 [Portable rename conformance scenarios](../conformance/rename-continuity.md) specify before/after
 and import/export checks for Application, Component, Environment, Deployed Instance, Repository,
@@ -1143,8 +1142,8 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
   `code`.
 - A Declared Resource is `partOf` exactly one Component, whose `sourceKind` it carries and whose
   Repository it is `declaredIn`.
-- A Component has at most one `componentPath`, and a State at most one `recordAddress`, with no
-  `prov:invalidatedAtTime`.
+- A Component has exactly one `componentPath`, and a State exactly one `recordAddress`: each is part
+  of its key.
 - A State is `appliedFrom` at most one Component; one with none is not an error.
 - An Environment has exactly one asserted Application.
 - A Pipeline that `deploys` an Instance is in one of the Repositories the Instance is
@@ -1332,9 +1331,14 @@ one class for a root applied with one configuration, which joined the code to th
 root applied for two targets was two of them, and the code itself was nowhere. The word it used,
 "stack", names the applied thing in more than one tool, so it names neither class here.
 
-**A Component's path at first recording is its key.** A name is not unique in a Repository and
-changes; a path is unique for one kind. Rejected: recomputing the key when the folder moves, which
-breaks every reference to the Component.
+**A Component, a State, and a Team are keyed by where or what they are now.** Two readers of one
+estate see the same path, address, or name whenever they read it, so they derive the same key with
+nothing to agree on first. A name is not unique in a Repository, and a path is, for one kind.
+Rejected: the path, address, or name first recorded, which gives two readers two keys when one reads
+before a move and the other after, and gives one key to two things when the old place is used again;
+and either of those with the commit that began it, which rests on every reader tracing a history the
+same way, and which a State and a Team have none of. What is given up is that a move is not
+followed: the thing is new at its new place, and what a person confirmed of it is confirmed again.
 
 **A State's key holds no Component.** A record may be known before its code, or have no code in the
 estate. With the Component in the key, one record would have two identities across the moment its
@@ -1446,10 +1450,9 @@ seen only as cost rows that matched nothing. Rejected too: one class keyed by it
 it has one and its provider id where it has none, which gives the class two keys and the same
 database two identities across the moment its declaration is found.
 
-**A Declared Resource is keyed by its declaration, not its provider id or its folder.** For most
-resources the provider id exists only after apply, so two readings could never agree on it. A folder
-is where the declaration is kept and not what it declares, so moving one leaves every key in it as
-it was.
+**A Declared Resource is keyed by its declaration, not its provider id.** For most resources the
+provider id exists only after apply, so two readings could never agree on it. The folder is in the
+key because two roots in one Repository may each declare a block of the same name.
 
 **A Declared Resource is the block, not each instance it creates.** Which instances a block with
 `count` or `for_each` creates is computed, from variables, data sources, and the outputs of other

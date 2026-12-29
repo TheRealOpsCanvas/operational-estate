@@ -90,7 +90,7 @@ estate:Component
     rdfs:label "Component"@en ;
     skos:definition "A unit of code a Repository in the estate holds that is built, applied, or used by other Components: software that is built, a library among it, or infrastructure code a tool reads, such as a root, a module, a chart, or a directory of manifests a tool applies. What one path holds for one kind is one Component, the same one in every Environment and however many times it is applied."@en ;
     skos:scopeNote "Not a running copy, which is a Deployed Instance. Not what applying it made, which its States record. Not a Repository, which may hold several, and not a Pipeline, which builds or applies it. Not a values file or a variable file, which only sets what a Component is applied with. Not code no Repository in the estate holds, such as a public image, a public chart, or a package from a public registry."@en ;
-    estate:keyRule "The Repository that holds it, its kind, and the path it was first recorded at. The key never changes: its current path is held apart from it."@en ;
+    estate:keyRule "The Repository that holds it, its kind, and the path it is at. Code that moves to another path is a new Component there."@en ;
     estate:maturity "draft" .
 
 estate:Environment
@@ -128,7 +128,7 @@ estate:State
     rdfs:label "State"@en ;
     skos:definition "The record a Component leaves when it is applied for one target, such as a provisioning tool's state file, a stack the provider holds, or a chart's release in a cluster. A later run for the same target updates it. It lists the Deployed Resources made for that target, is appliedFrom the one Component it was applied from where one is known, and is provisionedFor exactly one thing. It exists once the location of its record is known, whether or not its contents have been read."@en ;
     skos:scopeNote "Not the code, which is a Component. Not a new record for every run. A State with no known Component is normal where nobody in the estate holds the code. Not a record kept only on whatever machine applied it, which no other reader can reach. Where no location is known no State exists, and the Component is reported as having no State found, never as not applied."@en ;
-    estate:keyRule "Its kind and the address of its record, one string written the way its tool identifies that record, as first recorded. The key never changes and holds no Component: the current location is held apart from it."@en ;
+    estate:keyRule "Its kind and the address of its record, one string written the way its tool identifies that record. The key holds no Component. A record that moves to another address is a new State there."@en ;
     estate:maturity "draft" .
 
 estate:DeclaredResource
@@ -137,7 +137,7 @@ estate:DeclaredResource
     rdfs:label "Declared Resource"@en ;
     skos:definition "One block of infrastructure code that declares a resource, as written and counted once wherever it is in its Repository: a database, a bucket, a load balancer, a cluster, a role, or a call to a module. It is partOf the Component whose path holds the block. What was made of it is a Deployed Resource declaredAs it. It answers where the code is, what a change touches, and what spend a change could affect."@en ;
     skos:scopeNote "Not a confirmation that the thing exists or is running. It has no cost, no owner, and nothing it is provisioned for: the Team that maintains it is its Component's owner. A program or a templated chart has none. Not an Identity and not a Cloud Account: a role or service account a repository declares is a Declared Resource, and the principal something acts as is an Identity resolvedFrom it."@en ;
-    estate:keyRule "Its Component's established key, which holds the Repository and the source kind, and its declared address within that Component: the block's address, never an instance address. It does not change when the folder moves."@en ;
+    estate:keyRule "Its Component's key, which holds the Repository, the source kind, and the path, and its declared address within that Component: the block's address, never an instance address."@en ;
     estate:maturity "draft" .
 
 estate:DeployedResource
@@ -214,7 +214,7 @@ estate:Team
     skos:altLabel "owner"@en ;
     skos:definition "A group that owns things and is accountable for them, named as its sources name it. Two handles are one Team only where a source or a practitioner says so, never because the names are alike."@en ;
     skos:scopeNote "Not a person, and it has no members in the estate. It owns what it is accountable for, reached through what a thing is provisioned for, and the repositories it maintains."@en ;
-    estate:keyRule "Its name when it is first recorded. The key never changes: a later name or handle is an alternate name."@en ;
+    estate:keyRule "Its name. Another name or handle a source or a practitioner says is its own is an alternate name."@en ;
     estate:maturity "draft" .
 
 estate:Identifier
@@ -443,7 +443,7 @@ estate:recordedIn
     rdfs:range [ a owl:Class ; owl:unionOf ( estate:CloudAccount estate:DeclaredResource estate:DeployedResource estate:ExternalSystem ) ] ;
     owl:inverseOf estate:holdsRecordOf ;
     skos:definition "This State's record is kept here now: in this bucket, this hosted service, this Cloud Account for a stack the provider holds, or this cluster for a chart's release."@en ;
-    skos:scopeNote "It ends at the Deployed Resource where one is reported, and at the Declared Resource until then. A State has at most one current recordedIn. One whose holder is not in the estate has none and keeps its address, and the holder is reported as not read. A moved record invalidates the old relation, never the State."@en ;
+    skos:scopeNote "It ends at the Deployed Resource where one is reported, and at the Declared Resource until then. A State has at most one current recordedIn. One whose holder is not in the estate has none and keeps its address, and the holder is reported as not read. A record that moves to another address is a new State there."@en ;
     estate:maturity "draft" .
 
 estate:holdsRecordOf
@@ -1033,12 +1033,12 @@ estate:deployedName
     estate:maturity "draft" .
 
 estate:componentPath
-    a owl:DatatypeProperty ;
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
     rdfs:label "component path"@en ;
     rdfs:domain estate:Component ;
     rdfs:range xsd:string ;
-    skos:definition "The path in its Repository where a Component is. When it moves, the old value is invalidated and the new one asserted, on the evidence of the Repository's history, of its manifest stating the same name at the new path, or of a practitioner's confirmation."@en ;
-    skos:scopeNote "Not the path in its key, which is the one it was first recorded at and never changes."@en ;
+    skos:definition "The path in its Repository where a Component is, which is part of its key."@en ;
+    skos:scopeNote "Not a name: code that moves to another path is a new Component there."@en ;
     estate:maturity "draft" .
 
 estate:packageName
@@ -1051,21 +1051,12 @@ estate:packageName
     estate:maturity "draft" .
 
 estate:recordAddress
-    a owl:DatatypeProperty ;
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
     rdfs:label "record address"@en ;
     rdfs:domain estate:State ;
     rdfs:range xsd:string ;
-    skos:definition "The address of a State's record as it is now, one string written the way its tool identifies that record."@en ;
-    skos:scopeNote "Not the address in its key, which is the one first recorded and never changes. When the record moves the old value is invalidated and the new one asserted."@en ;
-    estate:maturity "draft" .
-
-estate:recordIdentifier
-    a owl:DatatypeProperty ;
-    rdfs:label "record identifier"@en ;
-    rdfs:domain estate:State ;
-    rdfs:range xsd:string ;
-    skos:definition "The identifier a State's record carries for itself across every write, such as a lineage. It is how a State with no known Component is recognized when its record moves."@en ;
-    skos:scopeNote "Not part of the State's key."@en ;
+    skos:definition "The address of a State's record, one string written the way its tool identifies that record, which is part of the State's key."@en ;
+    skos:scopeNote "Not the place within the holder, which is the Record's recordLocation. A record that moves to another address is a new State there."@en ;
     estate:maturity "draft" .
 
 estate:definitionPath
