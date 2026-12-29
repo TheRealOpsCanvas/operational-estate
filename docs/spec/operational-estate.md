@@ -972,8 +972,24 @@ change to a module reaches what `requires` it.
 **Identity and Cloud Account are keyed by their provider identifier**, because it is fixed before
 anything is applied: an account id is issued when the account exists, and a role ARN is derivable
 from its account and name. A declaration is cited when one exists. A value that still names a
-variable, a secret, or a command whose value no cited file sets is not an identifier: the fact
-waits until the value is read or confirmed, and is not in the graph until then.
+variable, a secret, or a command whose value no cited file sets is not an identifier: the fact waits
+until the value is read or confirmed, and is not in the graph until then.
+
+The identifier is the full one: unique across the provider, so that two readers key one thing the
+same way. A short name that is unique only within an account, a tenant, or a cluster is not an
+identifier by itself. It becomes one where cited evidence says which account, tenant, or cluster it
+is in, and is then written in the provider's full form or, where the provider has none, as a user
+known only inside one cluster has none, together with the identifier of what it is unique within.
+Until then the fact waits like any value not yet read. A display name or an account alias is never
+the identifier. A Cloud Account's is the permanent id its provider gives it.
+
+**Where a provider gives a principal more than one full identifier, an Identity is keyed by the one
+the provider's access policies take when they are written.** Where they take more than one, it is
+the one built from the principal's name and the account it is in. What a policy's syntax puts around
+the identifier, such as a prefix for the principal's type, is not part of it, and an identifier the
+provider substitutes when it stores the policy is not the key. A source that gives another form
+establishes the Identity only once a source gives both, such as the provider's own answer to a
+lookup of one by the other, cited with its as-of. Until then the fact waits.
 
 **An External System with an address is keyed by its kind and that address.** The address is the
 host, or the host and the part of the path that names the system itself, in the one form every
@@ -1021,21 +1037,30 @@ name as an alternate name, including through import. Existing provenance is pres
 former name does not invent a past asserting agent or timestamp. Core Infrastructure and Repository
 use `name` without adding alternate-name support in this amendment.
 
+An Identity's or Cloud Account's name is descriptive and may be unknown. Its key holds the
+provider's identifier, so naming it, changing its display name, or learning its name later leaves
+its key and every relationship to it unchanged. Neither carries `alternateName`. A Cloud Account
+that moves to another payer or organization is the same Cloud Account with a different `within`.
+
 Continuity applies to established identities carried through edits and imports. It does not imply
 equivalence of entities independently discovered under different identifying names, nor automatic
 merging by a matching name or alternate name. Installation-local identifiers and storage mechanisms
 are outside the contract.
 
-Changing a Repository's actual canonical location, a Core Infrastructure's target, or a Deployed
-Instance's Scope is an identifying-input change, not a descriptive rename. Such changes require
-separately specified identity-transition treatment or an explicit refusal. They must not silently
-rekey or merge entities under the rename rule. Changing a Repository's access spelling or transport
-while preserving its canonical remote is not a location change. This specification adds no automatic
-migration for identifying-input changes.
+Changing a Repository's actual canonical location, a Core Infrastructure's target, a Deployed
+Instance's Scope, or an Identity's or Cloud Account's provider identifier is an identifying-input
+change, not a descriptive rename. Where the provider's identifier is built from a name, as a role's
+is, changing that name changes the identifier: what the provider then reports is another Identity,
+and neither is an alias of the other. One deleted and created again under the same identifier has
+the same key, and whether the policies that named it still apply is a read of the provider. Such
+changes require separately specified identity-transition treatment or an explicit refusal. They must
+not silently rekey or merge entities under the rename rule. Changing a Repository's access spelling
+or transport while preserving its canonical remote is not a location change. This specification adds
+no automatic migration for identifying-input changes.
 
 [Portable rename conformance scenarios](../conformance/rename-continuity.md) specify before/after
-and import/export checks for Application, Component, Environment, Deployed Instance, Repository, and
-Core Infrastructure.
+and import/export checks for Application, Component, Environment, Deployed Instance, Repository,
+Core Infrastructure, Identity, and Cloud Account.
 
 ### Relation details and serialization
 
@@ -1295,8 +1320,15 @@ day it landed, and it could not hold identities that live in no cloud account. H
 declaration as the Identity itself was rejected too: an Identity needs its provider's identifier, so
 a declared role whose identifier is computed from a value no file sets, which is usual for the roles
 a pipeline assumes, would not be in the graph at all. So the declaration is a Declared Resource,
-like any other, and the principal is an Identity
-`resolvedFrom` it.
+like any other, and the principal is an Identity `resolvedFrom` it.
+
+**An Identity is keyed by the form policies are written in.** The estate reads trust and access from
+written policies and from the files that declare them, so that form is the one its sources most
+often carry, and one built from a name and an account is known before anything is applied. Rejected:
+leaving implementations to agree on a form, which gives them no way to; and the identifier a
+provider assigns internally where policies take a name too, which exists only after the principal
+does and appears in few files. What is given up is telling apart a principal and another created
+later under the same name.
 
 **An Identity's declaration is `resolvedFrom`, not `declaredIn`.** `declaredIn` is containment: the
 Repository is part of the child's key, so it has exactly one. An Identity is keyed by its provider's
