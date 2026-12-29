@@ -477,7 +477,7 @@ estate:parametersFrom
     rdfs:domain estate:State ;
     rdfs:range [ a owl:Class ; owl:unionOf ( estate:Repository estate:DeployedInstance estate:DeclaredResource estate:DeployedResource estate:ExternalSystem ) ] ;
     owl:inverseOf estate:parametersTo ;
-    skos:definition "Settings this State was applied with come from here: a file in this Repository, or a store outside any Repository, such as a CI system's variables or a parameter store."@en ;
+    skos:definition "This State was applied with settings that come from here: a file in this Repository, or a store outside any Repository, such as a CI system's variables or a parameter store."@en ;
     skos:scopeNote "Not the job that applies the State, whose own parameters are read from the job applies names. Never a parameter's name or value, which are read from these places when they are needed."@en ;
     estate:maturity "draft" .
 
@@ -633,7 +633,7 @@ estate:ownedBy
     rdfs:domain [ a owl:Class ; owl:unionOf ( estate:Application estate:Component estate:Repository estate:CoreInfrastructure estate:CloudAccount ) ] ;
     rdfs:range estate:Team ;
     owl:inverseOf estate:owns ;
-    skos:definition "This Team owns this thing, because a source that names owners, such as a catalog, or a practitioner says so."@en ;
+    skos:definition "This thing is owned by this Team, because a source that names owners, such as a catalog, or a practitioner says so."@en ;
     skos:scopeNote "Only a stated owner: what a code owners file says of a path is read from the Repository when asked and is not stored. Evidence that names only individuals establishes none. A Declared Resource has none; its Component's owner maintains it. A Deployed Resource has none; the owner of what its State is provisioned for is accountable for it."@en ;
     estate:maturity "draft" .
 
@@ -880,7 +880,7 @@ estate:observedBy
     rdfs:domain [ a owl:Class ; owl:unionOf ( estate:DeployedInstance estate:Environment estate:Pipeline estate:DeployedResource ) ] ;
     rdfs:range [ a owl:Class ; owl:unionOf ( estate:DeployedInstance estate:DeployedResource estate:ExternalSystem ) ] ;
     owl:inverseOf estate:observes ;
-    skos:definition "This tool observes this thing. The relation carries the names the tool knows it by."@en ;
+    skos:definition "This thing is observed by this tool. The relation carries the names the tool knows it by."@en ;
     skos:scopeNote "Never from or to a Declared Resource: a tool observes what a block made, not the block, and one known only from its declaration observes nothing until it is reported."@en ;
     estate:maturity "draft" .
 
