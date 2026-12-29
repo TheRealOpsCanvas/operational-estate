@@ -245,7 +245,7 @@ are, what it made is reported as not read, never as nothing. Where no location i
 exists, and the Component is reported as having no State found, never as not applied; what it is
 applied into is answered from the Pipeline job that applies it.
 
-It holds where the parameters it was applied with come from, in three sets (see *States and their
+It holds where the parameters it was applied with come from (see *States and their
 records*), so the settings of two States of one Component can be compared. It holds no parameter's
 name and no value.
 
@@ -381,7 +381,7 @@ asserted too; the annotation syntax does this, and section 7 requires it of ever
 | `requires` | Component | Component | |
 | `appliedFrom` | State | Component | |
 | `recordedIn` | State | Cloud Account, Declared Resource, Deployed Resource, External System | record location |
-| `parametersFrom` | State | Repository, Pipeline, Deployed Instance, Declared Resource, Deployed Resource, External System | file path, job, or place in the store |
+| `parametersFrom` | State | Repository, Deployed Instance, Declared Resource, Deployed Resource, External System | file path or place in the store |
 | `madeBy` | Deployed Resource | State | |
 | `resolvedFrom` | Identity | Declared Resource | |
 | `declaredAs` | Deployed Resource | Declared Resource | |
@@ -456,10 +456,11 @@ as whatever reported the Deployed Resource says. It is not `declaredIn`, the Rep
 hold a declaration. A Deployed Resource has at most one current `declaredAs`.
 
 `connectsTo`, `runsOn`, and `recordedIn` end at the most specific resource known: the Deployed
-Resource where a State or the provider has reported it, and the Declared Resource until then. Any
-other relation that may end at either ends at the one its evidence names. A walk treats a Declared
-Resource and the Deployed Resources `declaredAs` it as one thing, following `declaredAs` both ways,
-so an answer does not depend on which kind of evidence an estate holds.
+Resource where a State or the provider has reported it, and the Declared Resource until then.
+`trusts` keeps the same rule at both ends (see *Access*). Any other relation that may end at either
+ends at the one its evidence names. A walk treats a Declared Resource and the Deployed Resources
+`declaredAs` it as one thing, following `declaredAs` both ways, so an answer does not depend on
+which kind of evidence an estate holds.
 
 ### States and their records
 
@@ -495,13 +496,13 @@ disagree. Nothing about it is recorded, and the Component is one with no State f
 it made is in the estate only where the provider reports it or a practitioner confirms it, with no
 `madeBy`, and its cost is unattributed. Once the record is kept in a shared place, the State exists.
 
-`parametersFrom` runs from a State to each place its parameters come from; its inverse is
-`parametersTo`. There are three sets, and the target says which: a Repository, for a file the State
-was applied with, such as a variable file or a values file; a Pipeline, whose job passes parameters
-as it applies; and any store outside a Repository, such as a CI system's variables or a parameter
-store. Its Parameter Source carries the `job`, for a Pipeline, and otherwise the
-`parameterLocation`: the file's path, or the place in the store. No parameter's name or value is
-held: they are read from these places when they are needed.
+`parametersFrom` runs from a State to each place outside the job that applies it that its parameters
+come from; its inverse is `parametersTo`. The target says which: a Repository, for a file the State
+was applied with, such as a variable file or a values file; and otherwise a store outside a
+Repository, such as a CI system's variables or a parameter store. Its Parameter Source carries the
+`parameterLocation`: the file's path, or the place in the store. Parameters the applying job passes
+itself are read from that job, which `applies` names. No parameter's name or value is held here:
+they are read from these places when they are needed.
 
 A record's holder is in the estate as any resource is. A record often holds secret values, so
 whatever can read its holder can read every State `recordedIn` it.
@@ -641,28 +642,29 @@ as it, one detail per job, because the jobs of one definition file commonly assu
 such as one per Environment, and a question about what a deploy reaches has to follow the job that
 deploys.
 
-`trusts` runs from a principal to the Pipeline, Repository, Identity, or resource its trust policy
-allows to assume it, read from the declaration; the resource is a federation provider, a Declared
-Resource or, where a module creates it, a Deployed Resource, such as a cluster's OIDC provider that
-workloads assume roles through. Its subject is the Declared Resource that declares the principal the
-policy governs, so that a declared role nothing acts as yet still states what it trusts. That holds
-wherever the policy is written: a policy declared apart from its principal, as a separate binding,
-is cited as the evidence, and is not the subject. The subject is the Identity instead where the
-principal's declaration has not been read, or where one Declared Resource stands for several
-principals, as a call to a module the repository does not contain may: each principal's trust is
-then stated on its own Identity, and waits for it, so that no two principals share one subject. The
-same holds of the target: a policy that names one principal of a Declared Resource standing for
-several, as a reference to one output of such a module call does, `trusts` that principal's
-Identity, and waits for it, never the shared declaration. A walk from an Identity follows
-`resolvedFrom` to reach trust stated on its declaration. A question that starts from a role needs no
-relation, because the policy is in the file the declaration cites; a question that starts from a
+`trusts` runs from a principal to what its trust policy allows to assume it: a Pipeline or a
+Repository, as the policy names it, another Identity, or a federation provider, such as a cluster's
+OIDC provider that workloads assume roles through. A policy that names a Repository trusts every
+Pipeline in it, now or later, so it ends at the Repository and never at the Pipelines recorded there
+today. It is not where the principal is declared, which is `declaredIn`: most roles trust no
+Repository.
+
+It starts at the Identity once the Identity is known. Until then it starts at the Declared Resource
+that declares the principal, so that a declared role nothing is known to act as still states what it
+trusts, and an answer says it is declared and not confirmed. Only a Declared Resource that declares
+a role, a service account, or another principal has one. The target follows the same rule: an
+Identity or a Deployed Resource where one is known, and the Declared Resource until then. Once each
+target the block is applied for has its Identity, the block's `trusts` is invalidated and each
+Identity states its own, so a dev role and a prod role one block declares are told apart. A part of
+the policy set by a parameter no cited file sets waits for the Identity.
+
+The policy is cited wherever it is written: one declared apart from its principal, as a separate
+binding, is the evidence and not where the relation starts. A question that starts from a role needs
+no relation, because the policy is in the file the declaration cites; a question that starts from a
 repository, what it can reach if compromised, would otherwise be a search across every repository
-that declares roles. Chained assumption is a multi-hop walk, and at a role whose declaration stands
-for one principal it continues from both the declaration and the Identity `resolvedFrom` it, because
-one policy may name the declaration and another the Identity for the same principal. Where one
-Declared Resource stands for several principals, the walk continues only from the Identity it
-reached, so that one principal's reach is never another's. The walk ends at roles and the accounts
-they are within: what a role permits is a read of its cited policy, never an effective permission.
+that declares roles. Chained assumption is a multi-hop walk from principal to principal. The walk
+ends at roles and the accounts they are within: what a role permits is a read of its cited policy,
+never an effective permission.
 
 `assumes` runs from a Workstation Identity to the Identity it lets a local process act as. It is
 established where the credential's own configuration gives that Identity's provider identifier, such
@@ -1085,9 +1087,9 @@ Core Infrastructure, Identity, and Cloud Account.
 **A detail is keyed by the relation it reifies**, meaning its source's key, the relation, and its
 target's key, and, where one relation can have several details, by what tells them apart: the job
 for a `triggers`, `deploys`, `applies`, `builds`, `deliversTo`, `runsAs`, or `restoresFrom`, the
-secret path for a `readsSecretsFrom`, the path and field for a `deployedFrom`, the job or location
-for a `parametersFrom`, and the copy kind and what configures it, with its job, where it has one,
-for a `copiedTo`. An `observedBy` or `pullsFrom` has at most one detail. A detail is named by an
+secret path for a `readsSecretsFrom`, the path and field for a `deployedFrom`, the location for a
+`parametersFrom`, and the copy kind and what configures it, with its job, where it has one, for a
+`copiedTo`. An `observedBy` or `pullsFrom` has at most one detail. A detail is named by an
 identifier derived from its key, never a blank node, so two graphs that say the same thing about one
 relation merge into one detail.
 
@@ -1151,7 +1153,9 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
   Deployed Instance.
 - A State has at most one `recordedIn` with no `prov:invalidatedAtTime`.
 - A `recordedIn` has a Record, and the Record carries exactly one `recordLocation`.
-- A `parametersFrom` carries no parameter name and no value.
+- A `parametersFrom` carries no parameter name and no value, and never ends at a Pipeline.
+- A Declared Resource that `trusts` anything declares a principal. No check states this yet, because
+  what a block declares is its `resourceType`, as its source spells it.
 - Only an Identity is `resolvedFrom`, its target is a Declared Resource, and it has at most one
   `resolvedFrom` with no `prov:invalidatedAtTime`.
 - A Workstation Identity, an `assumes`, and an `actsOn` are in no graph that leaves the workstation
@@ -1364,6 +1368,12 @@ resource, and an Identity needs no `provisionedFor` of its own.
 state what holds of every subject they apply to, and a Deployed Resource with no `declaredAs` is a
 gap. An Identity's join holds only where a declaration has been read and its identifier resolved,
 and its absence is normal. A name beside those two would read as the same kind of fact.
+
+**Trust is the Identity's, and its declaration's until the Identity is known.** What trusts is the
+principal, not the block that declares it, and one block may declare a principal for each target
+with a different policy. Rejected: only an Identity, which leaves a declared role nobody has been
+seen to use out of what a compromised repository reaches; and the declaration always, which leaves a
+walk to look in two places for one principal's trust.
 
 **A Workstation Identity is in the vocabulary, and in no exchanged graph.** Which credential to
 activate to operate a thing ends at a credential only that workstation holds. Left outside the

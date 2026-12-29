@@ -194,11 +194,11 @@ Terms: State, `recordedIn`, `recordLocation`, `provisionedFor`, `ownedBy`, `appl
 ### How do the settings of two States of one Component differ?
 
 Terms: Component, `appliedAs`, State, `provisionedFor`, `parametersFrom`, Parameter Source,
-`parameterLocation`, `job`; file and store reads (tool).
+`parameterLocation`, `applies`, `job`; file and store reads (tool).
 
 - **Estate returns.** The Component's States with what each is `provisionedFor`; for each, the
-  places its parameters come from, in three sets: files it was applied with, the Pipeline and job
-  that apply it, and stores outside a Repository.
+  places its parameters come from: the files it was applied with and the stores outside a
+  Repository, by `parametersFrom`, and the Pipeline and job that `applies` it.
 - **Last mile.** Read each cited place for the two States and compare them.
 - **Same for everyone.** The places to compare are the estate's, so nobody misses one, and no
   parameter's name or value is held, so none is stale.
@@ -578,12 +578,11 @@ read; policy reads (tool).
 
 - **Estate returns.** Three groups. First, every declared role or Identity that `trusts` the
   repository, one of its Pipelines, or anything already reached, with the Cloud Account or cluster
-  each is `within`, each cited to its trust policy; at a role whose declaration stands for one
-  principal the walk continues from both the declaration and the Identity `resolvedFrom` it, and
-  where one declaration stands for several it continues only from the Identity reached. Second, the
-  roles that might trust it, because their policy covers a pattern of repositories or no `trusts` is
-  recorded for them, each with its cited policy. Third, what cannot be said: the repositories and
-  accounts that hold roles and have not been read.
+  each is `within`, each cited to its trust policy; a role known only from its declaration is
+  reported as declared and not confirmed. Second, the roles that might trust it, because their
+  policy covers a pattern of repositories or no `trusts` is recorded for them, each with its cited
+  policy. Third, what cannot be said: the repositories and accounts that hold roles and have not
+  been read.
 - **Last mile.** Read each cited policy in the second group for whether it covers the repository,
   and in the first for what the role permits.
 - **Same for everyone.** The first group is a walk over declared trust, never a search across the

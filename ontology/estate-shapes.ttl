@@ -165,6 +165,12 @@ shape:EnvironmentTierShape
 # Deployment
 #################################################################
 
+shape:ParametersShape
+    a sh:NodeShape ;
+    rdfs:comment "A parametersFrom never ends at a Pipeline."@en ;
+    sh:targetObjectsOf estate:parametersFrom ;
+    sh:not [ sh:class estate:Pipeline ] .
+
 shape:ObservedShape
     a sh:NodeShape ;
     rdfs:comment "No Declared Resource is observedBy anything, and nothing is observedBy one."@en ;
