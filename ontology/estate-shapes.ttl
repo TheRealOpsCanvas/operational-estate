@@ -105,7 +105,7 @@ shape:AccountZoneShape
 
 shape:RestoreSourceShape
     a sh:NodeShape ;
-    rdfs:comment "What a restoresFrom ends at holds a copy: it is the target of a copiedTo, directly or through declaredAs. One that is not is a warning, because the copy it restores is not recorded."@en ;
+    rdfs:comment "What a restoresFrom ends at holds a copy: it is the target of a copiedTo or carries managedBackup true, directly or through declaredAs. One that does neither is a warning, because the copy it restores is not recorded."@en ;
     sh:targetObjectsOf estate:restoresFrom ;
     sh:severity sh:Warning ;
     sh:sparql [
@@ -115,7 +115,22 @@ shape:RestoreSourceShape
         sh:select """
             SELECT $this WHERE {
                 FILTER NOT EXISTS { $this (estate:declaredAs|^estate:declaredAs)*/^estate:copiedTo ?source }
+                FILTER NOT EXISTS { $this (estate:declaredAs|^estate:declaredAs)*/estate:managedBackup true }
             }""" ;
+    ] .
+
+shape:ManagedBackupShape
+    a sh:NodeShape ;
+    rdfs:comment "Only a Declared or Deployed Resource carries managedBackup, at most one boolean value."@en ;
+    sh:targetSubjectsOf estate:managedBackup ;
+    sh:or (
+        [ sh:class estate:DeclaredResource ]
+        [ sh:class estate:DeployedResource ]
+    ) ;
+    sh:property [
+        sh:path estate:managedBackup ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:boolean ;
     ] .
 
 shape:CopyElsewhereShape

@@ -762,9 +762,17 @@ whether a replication is synchronous are reads of the cited declaration.
 
 **A resource is never `copiedTo` itself.** Backups a provider keeps for a resource, such as a
 managed database's automated backups or a disk's snapshot schedule, are a setting of that resource,
-read from its declaration or the provider. An answer about copies says that this read remains. A
-copy within one resource that its declaration places in several regions is not a `copiedTo` either:
-it is that resource's several `region` values.
+and the resource carries it as `managedBackup`: `true` where its declaration or the provider says
+the provider keeps backups of it, `false` where one says it keeps none, and absent where neither has
+been read. Absent means not known, never none. A block whose setting is computed from a parameter
+carries no value, and each Deployed Resource `declaredAs` it carries its own. Where the two
+disagree, the Deployed Resource's is what the provider keeps. The value is cited and has an as-of,
+and an answer gives both. How long the backups are kept, where, and whether they outlive the
+deletion of the resource are not recorded: each is a read of the declaration or the provider. They
+are never counted as held outside the account the resource is `within`. A backup that names a
+holder, such as a backup service's vault, is a `copiedTo` that holder, whether or not the resource
+also carries `managedBackup`. A copy within one resource that its declaration places in several
+regions is not a `copiedTo` either: it is that resource's several `region` values.
 
 **A missing copy is "not recorded" or "looked and not found", never assumed.** A scan records what
 it read (section 8). A copy may be configured outside the source's own declaration, by a backup
@@ -777,15 +785,16 @@ no copy recorded. An answer about copies says which, and names the repositories 
 job, with the job on the relation, or a scheduled job declared as a resource or deployed as a
 Deployed Instance. It is how the restore tests and the recovery path of a copy are found: one job is
 commonly both, and which it is reads from the file. `restoresFrom` ends at the holder, because the
-holder is what the job reads. The Restore carries `restoresCopyOf` for each source whose copy the
-job's definition says it restores. That tells sources apart where the holder keeps copies of
-several, such as one bucket holding several databases' exports, and keeps the restore known where
-the copy at the holder is not recorded. Without it, the job is a candidate restore for every source
-the holder keeps a copy of, and an answer says so rather than crediting it to all of them. The
-schedule, the scratch target restored into, and whether the last run passed are not recorded: the
-schedule is in the cited file, and runs are the CI system's or the provider's, queried by the
-pipeline and job. A restore someone ran by hand, or a drill run from a runbook nothing declares, is
-not in the estate.
+holder is what the job reads. A job that restores from the backups a provider keeps for a resource
+`restoresFrom` that resource, which has no other holder. The Restore carries `restoresCopyOf` for
+each source whose copy the job's definition says it restores. That tells sources apart where the
+holder keeps copies of several, such as one bucket holding several databases' exports, and keeps the
+restore known where the copy at the holder is not recorded. Without it, the job is a candidate
+restore for every source the holder keeps a copy of, and an answer says so rather than crediting it
+to all of them. The schedule, the scratch target restored into, and whether the last run passed are
+not recorded: the schedule is in the cited file, and runs are the CI system's or the provider's,
+queried by the pipeline and job. A restore someone ran by hand, or a drill run from a runbook
+nothing declares, is not in the estate.
 
 ```turtle
 
@@ -1065,9 +1074,10 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
   never on a `readsSecretsFrom`.
 - Every `copiedTo` has a Copy, and every Copy carries its `copyKind`.
 - A Copy carries a `job` exactly when a Pipeline is what it is `configuredBy`.
-- A source a Restore `restoresCopyOf` is `copiedTo` the holder its `restoresFrom` ends at; one that
-  is not is a warning, because the job's definition is evidence of its own and the copy may be
-  configured in a repository not read. No check states this warning yet.
+- A source a Restore `restoresCopyOf` is `copiedTo` the holder its `restoresFrom` ends at, or is
+  that holder and carries `managedBackup` `true`; one that is neither is a warning, because the
+  job's definition is evidence of its own and the copy may be configured in a repository not read.
+  No check states this warning yet.
 - A Deployed Instance is `instantiatedFrom` at most one Component of each kind, and only of kind
   `code`, `kubernetes`, or `helm`.
 - Every Component has exactly one `sourceKind` and is `implementedIn` exactly one Repository.
@@ -1090,6 +1100,7 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
 - `runsOn` ends at an External System only where its provider is `on-premises`. A `deployTarget` is
   a string carried as written.
 - Nothing is `copiedTo` itself.
+- Only a Declared or Deployed Resource carries `managedBackup`, at most one boolean value.
 - A State is `provisionedFor` exactly one Environment, Core Infrastructure, Application, or
   Deployed Instance.
 - A State has at most one `recordedIn` with no `prov:invalidatedAtTime`.
@@ -1107,8 +1118,9 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
 - A resource whose role is `subnet` is `within` at most one resource whose role is `network`.
 - A resource that carries an `accountZone` is `within` a Cloud Account, directly or through
   `declaredAs`; one that is not is a warning, because its zone cannot be compared.
-- What a `restoresFrom` ends at holds a copy: it is the target of a `copiedTo`, directly or through
-  `declaredAs`. One that is not is a warning, because the copy it restores is not recorded.
+- What a `restoresFrom` ends at holds a copy: it is the target of a `copiedTo` or carries
+  `managedBackup` `true`, directly or through `declaredAs`. One that does neither is a warning,
+  because the copy it restores is not recorded.
 - Only an Environment carries `environmentTier`, at most one, from its listed values.
 - Only Application, Component, Environment, Deployed Instance, or Team carries `alternateName`.
   Alternate names are strings; on Application, Component, Environment, and Deployed Instance they
@@ -1534,8 +1546,14 @@ them apart from the cited declarations along every path is a search.
 else data is held, and such copies are nowhere else: they are commonly lost with the account the
 resource is `within`. Rejected: the resource `copiedTo` itself, which reads as a second place the
 data exists; and an External System for the provider's backup storage, which has no address and no
-name a reader could agree on. What is given up is finding these backups with no read: an answer
-names each resource whose declaration remains to be read.
+name a reader could agree on. Rejected too: a value that copies the provider's own backup setting,
+which every provider spells differently.
+
+**That a provider keeps backups is stored, though one file shows it.** For the reason the copy kind
+is: finding which resources have no backup has to tell them apart before it reads anything, and
+opening every resource's settings is a search. Only the yes or no is stored, because no walk turns
+on a schedule or a retention, and a value nobody has read is absent, so an unread setting is never
+reported as an unprotected resource.
 
 **Restore tests are a relation, not a repository property.** A flag on a repository that it holds
 restore tests says where to search, and a last mile that is a search fails; it also cannot say

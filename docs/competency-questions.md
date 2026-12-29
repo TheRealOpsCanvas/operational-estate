@@ -913,38 +913,43 @@ Terms: Deployed Resource, `networkRole`, `declaredAs`, `within`, Cloud Account; 
 ## Backup and recovery
 
 Copy questions walk `copiedTo`, following `declaredAs` both ways, and filter by the Copy's
-`copyKind`. Which of the resources they reach hold data is a read of each one's cited declaration:
-the estate records copies, not which resources are data stores. A resource with no copy recorded
-is reported apart, as keeping none in the repositories the estate read, or not read
+`copyKind`. Backups a provider keeps for a resource have no other holder, so they are the resource's
+`managedBackup`. Which of the resources they reach hold data is a read of each one's cited
+declaration: the estate records copies, not which resources are data stores. A resource with no copy
+recorded is reported apart, as keeping none in the repositories the estate read, or not read
 (specification, section 8).
 
 ### If prod's data is deleted or corrupted, which copies survive it, and where are they?
 
-Terms: `copiedTo`, `copyKind`, `region`, `within`, `madeBy`, `provisionedFor`, `connectsTo`;
-declaration reads (tool).
+Terms: `copiedTo`, `copyKind`, `managedBackup`, `region`, `within`, `madeBy`, `provisionedFor`,
+`connectsTo`; declaration reads (tool).
 
 - **Estate returns.** Prod's Instances, such as a database deployed from a chart; the resources
   listed by States `provisionedFor` prod or one of its Instances, and those prod's Instances
   `connectsTo`; for each, every holder it is `copiedTo` with `copyKind` `backup`, with the holder's
-  Cloud Account and region and the Copy's `configuredBy`, each with its citation; the Instances and
-  resources with no backup recorded, each as read or not read.
-- **Last mile.** One read of each resource's cited declaration, or of the provider, for the backups
-  the provider keeps for it, how long they are kept, and whether they outlive the deletion of the
-  resource; for one with no backup recorded, the same read says whether it holds data.
-- **Same for everyone.** Backups a provider keeps for a resource are that resource's setting, so the
-  answer names every resource that read remains for, and never reports one as unprotected before it.
-  A replica is never counted as surviving a deletion, because the kind is read from the declaration
-  that makes the copy and is on the relation, not inferred from a name such as `-backup`.
+  Cloud Account and region and the Copy's `configuredBy`, each with its citation. For each resource,
+  its `managedBackup` with its citation and as-of, in three groups: its provider keeps backups of
+  it; its provider keeps none; and not known. The Instances and resources with no backup of either
+  sort recorded, each as read or not read.
+- **Last mile.** For a backup a provider keeps, how long it is kept and whether it outlives the
+  deletion of the resource: one read of the cited declaration or of the provider. For a resource
+  whose `managedBackup` is not known, the same read says whether there is one. For one with no
+  backup, one read says whether it holds data.
+- **Same for everyone.** A resource whose `managedBackup` is absent is reported as not known, never
+  as unprotected. A replica is never counted as surviving a deletion, because the kind is read from
+  the declaration that makes the copy and is on the relation, not inferred from a name such as
+  `-backup`.
 
 ### If this account or region is lost, where else does prod's data exist?
 
-Terms: `copiedTo`, `copyKind`, `region`, `within`; Cloud Account.
+Terms: `copiedTo`, `copyKind`, `managedBackup`, `region`, `within`; Cloud Account.
 
 - **Estate returns.** Prod's resources `within` the account or in the region, through `declaredAs`,
   and prod's Instances placed there, through the resource each `runsOn`; for each, every holder it
   is `copiedTo` of either kind, as inside the lost account or region or outside it, by the holder's
   account and `region`, an Instance holder's being those of the resource it `runsOn`; each
-  resource's other `region` values; the copies whose holder's region is not recorded.
+  resource's other `region` values; the resources whose only backup is a `managedBackup`, listed
+  apart as not known to be held outside; the copies whose holder's region is not recorded.
 - **Last mile.** None for which copies are held outside. Whether a resource placed in several
   regions keeps a complete copy in each, rather than dividing its data between them, and where the
   backups a provider keeps for it are, is one read of its cited declaration or of the provider. A
@@ -968,14 +973,16 @@ Terms: `copiedTo`, `copyKind`, `region`, `connectsTo`, `inScope`.
 
 ### How is `orders-db` restored, and when did its restore last succeed?
 
-Terms: `copiedTo`, `restoresFrom`, `restoresCopyOf`, Pipeline, `job`; CI runs (tool).
+Terms: `copiedTo`, `managedBackup`, `restoresFrom`, `restoresCopyOf`, Pipeline, `job`; CI runs
+(tool).
 
-- **Estate returns.** Every holder `orders-db` is `copiedTo`; every Pipeline, with its job, and
-  every resource or Instance that `restoresFrom` each holder, with its definition path or
-  declaration pinned to a commit: those whose Restore `restoresCopyOf` `orders-db`, those that
-  name only other sources left out, and those that name none listed as candidates, because the
-  holder keeps copies of more than `orders-db`; and every job whose Restore `restoresCopyOf`
-  `orders-db` at a holder with no recorded copy of it, with that copy marked not recorded.
+- **Estate returns.** Every holder `orders-db` is `copiedTo`, and `orders-db` itself where its
+  `managedBackup` is `true`; every Pipeline, with its job, and every resource or Instance that
+  `restoresFrom` each holder, with its definition path or declaration pinned to a commit: those
+  whose Restore `restoresCopyOf` `orders-db`, those that name only other sources left out, and those
+  that name none listed as candidates, because the holder keeps copies of more than `orders-db`; and
+  every job whose Restore `restoresCopyOf` `orders-db` at a holder with no recorded copy of it, with
+  that copy marked not recorded.
 - **Last mile.** One query to the CI system, or the provider for a scheduled job declared as a
   resource, for the latest run of that job and whether it passed.
 - **Same for everyone.** The job is the one whose cited definition restores from the holder, and
@@ -983,14 +990,15 @@ Terms: `copiedTo`, `restoresFrom`, `restoresCopyOf`, Pipeline, `job`; CI runs (t
 
 ### Which of prod's backups have no recorded restore job, and which jobs are tests?
 
-Terms: `copiedTo`, `copyKind`, `restoresFrom`, `restoredBy`, `restoresCopyOf`.
+Terms: `copiedTo`, `copyKind`, `managedBackup`, `restoresFrom`, `restoredBy`, `restoresCopyOf`.
 
 - **Estate returns.** Every backup of one of prod's Instances or resources, a holder it is
-  `copiedTo` with `copyKind` `backup`, with what `restoresFrom` that holder, each job with its
-  definition pinned to a commit and the sources its Restore `restoresCopyOf`, in three lists:
-  backups a job names as restoring, backups whose holder a job restores from without naming its
-  sources, which are candidates, and backups no job restores, counting a job that names only other
-  sources as not restoring this one; the repositories the estate read, each at its commit.
+  `copiedTo` with `copyKind` `backup`, or the resource itself where its `managedBackup` is `true`,
+  with what `restoresFrom` that holder, each job with its definition pinned to a commit and the
+  sources its Restore `restoresCopyOf`, in three lists: backups a job names as restoring, backups
+  whose holder a job restores from without naming its sources, which are candidates, and backups no
+  job restores, counting a job that names only other sources as not restoring this one; the
+  repositories the estate read, each at its commit.
 - **Last mile.** None for which backups have no restore job. A candidate is settled by one read of
   the job's cited definition, and whether each job is a scheduled test or a recovery run only on
   demand is the same read, because the estate does not tell them apart.

@@ -907,7 +907,7 @@ estate:copiedTo
     rdfs:range [ a owl:Class ; owl:unionOf ( estate:Runtime estate:ExternalSystem ) ] ;
     owl:inverseOf estate:holdsCopyOf ;
     skos:definition "What holds a copy of a runtime thing's data, as a declaration names it: a bucket a database is exported to, a vault or backup plan that holds a volume's or cluster's backups, a replica in another region, the Deployed Instance serving a self-hosted backup store, a hosted backup service. Every copiedTo has a Copy that says whether it is a backup or a replica."@en ;
-    skos:scopeNote "Never the source itself: backups a provider keeps for a resource are a setting of that resource, read from its declaration or the provider. Not connectsTo: copying data is not what a workload reaches at runtime, and an outage walk does not follow it. Not a schedule, a retention, or a lag, which are reads of the cited declaration. Not a copy within one resource that its declaration places in several regions, which is that resource's region. Not a one-off restore or copy someone ran, which is an event and the provider's."@en ;
+    skos:scopeNote "Never the source itself: backups a provider keeps for a resource, with no other holder, are its managedBackup. Not connectsTo: copying data is not what a workload reaches at runtime, and an outage walk does not follow it. Not a schedule, a retention, or a lag, which are reads of the cited declaration. Not a copy within one resource that its declaration places in several regions, which is that resource's region. Not a one-off restore or copy someone ran, which is an event and the provider's."@en ;
     estate:maturity "draft" .
 
 estate:holdsCopyOf
@@ -933,7 +933,7 @@ estate:restoresFrom
     rdfs:domain [ a owl:Class ; owl:unionOf ( estate:Pipeline estate:Runtime ) ] ;
     rdfs:range [ a owl:Class ; owl:unionOf ( estate:Runtime estate:ExternalSystem ) ] ;
     owl:inverseOf estate:restoredBy ;
-    skos:definition "What a declared job restores data from: a holder of copies, the target of a copiedTo. A Pipeline's restore job, with the job on the relation, or a scheduled job declared as a resource or deployed as a Deployed Instance. It is how the restore tests and the recovery path for a copy are found."@en ;
+    skos:definition "What a declared job restores data from: a holder of copies, the target of a copiedTo, or the resource itself where its provider keeps the backups. A Pipeline's restore job, with the job on the relation, or a scheduled job declared as a resource or deployed as a Deployed Instance. It is how the restore tests and the recovery path for a copy are found."@en ;
     skos:scopeNote "Not a restore someone ran by hand, and not a drill run from a runbook that nothing declares. Not the schedule, the scratch target restored into, or whether the last run passed: the schedule is a read of the cited file, and runs are the CI system's or the provider's, queried by the pipeline and job. Not a distinction between a test and a recovery: one job is commonly both, and which it is reads from the file."@en ;
     estate:maturity "draft" .
 
@@ -1067,6 +1067,15 @@ estate:resourceType
     skos:scopeNote "Not a category of the estate's own: the estate has none for resources."@en ;
     estate:maturity "draft" .
 
+estate:managedBackup
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "managed backup"@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:DeclaredResource estate:DeployedResource ) ] ;
+    rdfs:range xsd:boolean ;
+    skos:definition "Whether a resource's provider keeps backups of it, such as a managed database's automated backups, with no holder the estate can name: true or false as its declaration or the provider says."@en ;
+    skos:scopeNote "Absent means not known, never none. Not how long the backups are kept, where, or whether they outlive the deletion of the resource, which are reads of the declaration or the provider. Never counted as a copy held outside the resource's account. Not a backup with a holder of its own, such as a backup service's vault, which is a copiedTo that holder."@en ;
+    estate:maturity "draft" .
+
 estate:declaredAddress
     a owl:DatatypeProperty, owl:FunctionalProperty ;
     rdfs:label "declared address"@en ;
@@ -1196,7 +1205,7 @@ estate:restoresCopyOf
     rdfs:label "restores copy of"@en ;
     rdfs:domain estate:Restore ;
     rdfs:range estate:Runtime ;
-    skos:definition "A source whose copy a restore job restores, wherever the job's definition names it: the database whose export it restores from a bucket. It tells sources apart where the holder keeps copies of several, and keeps the restore known where the copy at the holder is not recorded. The source is copiedTo the holder."@en ;
+    skos:definition "A source whose copy a restore job restores, wherever the job's definition names it: the database whose export it restores from a bucket. It tells sources apart where the holder keeps copies of several, and keeps the restore known where the copy at the holder is not recorded. The source is copiedTo the holder, or is the holder where its provider keeps the backups."@en ;
     skos:scopeNote "Absent where the job's definition does not name what it restores, so the job is a candidate restore for every source the holder keeps a copy of, and an answer says so. Not the scratch target the job restores into."@en ;
     estate:maturity "draft" .
 
