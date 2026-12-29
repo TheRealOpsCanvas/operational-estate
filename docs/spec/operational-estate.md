@@ -401,7 +401,7 @@ asserted too; the annotation syntax does this, and section 7 requires it of ever
 | `within` | Declared Resource, Deployed Resource, Identity, Cloud Account | Cloud Account, Declared Resource, Deployed Resource | |
 | `connectsTo` | Runtime | Runtime, External System | |
 | `readsSecretsFrom` | Deployed Instance, Pipeline | Deployed Instance, Declared Resource, Deployed Resource, External System | path or name |
-| `observedBy` | Deployed Instance, Environment, Pipeline, Declared Resource, Deployed Resource | Deployed Instance, Declared Resource, Deployed Resource, External System | the tool's identifiers |
+| `observedBy` | Deployed Instance, Environment, Pipeline, Deployed Resource | Deployed Instance, Declared Resource, Deployed Resource, External System | the tool's identifiers |
 | `copiedTo` | Runtime | Runtime, External System | copy kind, configuring resource or job, copy regions |
 | `restoresFrom` | Pipeline, Runtime | Runtime, External System | job, sources restored |
 | `accessedAs` | Cloud Account | Identity | declared credential name |
@@ -904,10 +904,12 @@ agent's environment tag, sits on the Environment's relation and is not copied on
 Instance a tool knows by an identifier no file declares is a gap. A Pipeline has the relation only
 where its CI system knows it by something other than its key: a pipeline in GitHub Actions or GitLab
 is known by its repository and path, which its key holds, while a Jenkins job, a CircleCI project,
-or a Buildkite pipeline has a name of its own. A Declared or Deployed Resource has the relation
-where a tool measures it, such as the traffic a network link or gateway carries, even when the
-tool knows it by its provider id, because which tool measures it is not in its key; the
-measurement is live and the tool's.
+or a Buildkite pipeline has a name of its own. A Deployed Resource has the relation where a tool
+measures it, such as the traffic a network link or gateway carries, even when the tool knows it by
+its provider id, because which tool measures it is not in its key; the measurement is live and the
+tool's. A Declared Resource has none, because a tool measures what a block made and never the block:
+identifiers a block states, such as in its tags, are on the relation of each Deployed Resource
+`declaredAs` it, citing the block.
 
 ## 6. Identity and keys
 
@@ -1141,6 +1143,7 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
 - `runsOn` ends at an External System only where its provider is `on-premises`. A `deployTarget` is
   a string carried as written.
 - Nothing is `copiedTo` itself.
+- No Declared Resource is `observedBy` anything.
 - Only a Declared or Deployed Resource carries `managedBackup`, at most one boolean value.
 - A State is `provisionedFor` exactly one Environment, Core Infrastructure, Application, or
   Deployed Instance.

@@ -165,6 +165,12 @@ shape:EnvironmentTierShape
 # Deployment
 #################################################################
 
+shape:ObservedShape
+    a sh:NodeShape ;
+    rdfs:comment "No Declared Resource is observedBy anything."@en ;
+    sh:targetSubjectsOf estate:observedBy ;
+    sh:not [ sh:class estate:DeclaredResource ] .
+
 shape:DeploysShape
     a sh:NodeShape ;
     rdfs:comment "deploys ends only at a Deployed Instance, and applies only at a State or a Component."@en ;
