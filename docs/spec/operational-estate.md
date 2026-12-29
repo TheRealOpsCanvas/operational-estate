@@ -171,10 +171,12 @@ virtual machine, which is a Deployed Resource.
 One Repository's shared infrastructure for one target: everything the Repository applies for that
 target and for no single Environment, Application, or Deployed Instance. The network, the cluster,
 and the DNS that `infra-live` applies for `prod` are all for one Core Infrastructure. What is
-applied once for everyone is for the Repository's Core Infrastructure with no target name. The test
-for what is shared is where the code lives, not how many Environments use it today, so a cluster a
-shared infrastructure repository declares is Core Infrastructure's while only dev uses it. States
-are provisioned for it, and the Deployed Instances of the software it installs are in it.
+applied once for everyone is for the Repository's Core Infrastructure with no target name.
+Infrastructure code is shared where it is kept for no single Application, not where many
+Environments use it today, so a cluster a platform team's code declares is Core Infrastructure's
+while only dev uses it. That is decided for each Component and not for a whole Repository: in one
+Repository, `platform/network` may be shared and `apps/shop/infra` be `shop`'s. States are
+provisioned for it, and the Deployed Instances of the software it installs are in it.
 
 Not a place, and not the cluster or network provisioned for it, which are Deployed Resources. Not
 labeled as production: its `targetName` proves nothing about what it serves. Shared infrastructure
@@ -491,8 +493,8 @@ the same evidence name the same one:
 
 1. A **Deployed Instance**, where the State is applied as part of deploying that Instance alone,
    such as one holding its queue.
-2. A **Core Infrastructure**, where the State's Component is in a Repository of shared
-   infrastructure, however few Environments use what it makes.
+2. A **Core Infrastructure**, where the State's Component is shared infrastructure code, kept for no
+   single Application, however few Environments use what it makes (see *Core Infrastructure*).
 3. An **Environment**, where the State is applied for one Environment of one Application.
 4. An **Application**, where the State is applied once for the whole Application, such as one
    holding its DNS zone.
@@ -1489,10 +1491,10 @@ are written.
 
 **What a State is for is defined, and how it is found is not.** The four meanings and their order
 are what two implementations must share to put one State's cost in one place. Which files show it,
-and when to ask, are an implementation's own. A shared Repository comes before an Environment
-because where the code lives is one fact for the whole Repository, while who uses what it makes
-changes. Rejected: requiring a purpose, which keeps a state file nobody can explain out of the
-estate, where it most needs to be seen.
+and when to ask, are an implementation's own. Shared code comes before an Environment because whom
+the code is kept for is one fact about the Component, while who uses what it makes changes.
+Rejected: requiring a purpose, which keeps a state file nobody can explain out of the estate, where
+it most needs to be seen.
 
 **A State is a class, not a role of Core Infrastructure.** Anything resources are provisioned for
 may have records of its own: an Environment, an Application, a Core Infrastructure. Core

@@ -117,7 +117,7 @@ estate:CoreInfrastructure
     rdfs:subClassOf estate:Scope ;
     rdfs:label "Core Infrastructure"@en ;
     skos:altLabel "landing zone"@en ;
-    skos:definition "One Repository's shared infrastructure for one target: everything that Repository applies for the target and for no single Environment, Application, or Deployed Instance. States are provisioned for it, and the Deployed Instances of the software it installs are in it. What is applied once for everyone has no target name. The test is where the code lives, not how many Environments use it today."@en ;
+    skos:definition "One Repository's shared infrastructure for one target: everything that Repository applies for the target and for no single Environment, Application, or Deployed Instance. States are provisioned for it, and the Deployed Instances of the software it installs are in it. What is applied once for everyone has no target name. Code is shared where it is kept for no single Application, decided for each Component and not for a whole Repository, and not by how many Environments use it today."@en ;
     skos:scopeNote "Not a place and not the cluster or network provisioned for it, which are Deployed Resources. Not an Application. It carries no environment tier: its target name is never proof that it serves production. Shared infrastructure split across Repositories is one Core Infrastructure in each."@en ;
     estate:keyRule "The Repository that holds its code and the name of its target; no target name for what is applied once for everyone."@en ;
     estate:maturity "draft" .
@@ -321,7 +321,7 @@ estate:provisionedFor
     rdfs:domain estate:State ;
     rdfs:range [ a owl:Class ; owl:unionOf ( estate:Environment estate:CoreInfrastructure estate:Application estate:DeployedInstance ) ] ;
     owl:inverseOf estate:hasProvisioned ;
-    skos:definition "This State was applied for this Environment, Core Infrastructure, Application, or Deployed Instance. It has at most one, and everything the State lists is for that one. It is the first that fits: the Deployed Instance it is applied as part of deploying, the Core Infrastructure whose shared Repository holds its code, the Environment it is applied for, or the Application it is applied once for."@en ;
+    skos:definition "This State was applied for this Environment, Core Infrastructure, Application, or Deployed Instance. It has at most one, and everything the State lists is for that one. It is the first that fits: the Deployed Instance it is applied as part of deploying, the Core Infrastructure whose shared code it was applied from, the Environment it is applied for, or the Application it is applied once for."@en ;
     skos:scopeNote "Absent where it is not known, which is a gap and not an error. Only a State carries it: nothing is provisioned for a Component, and nothing a State lists is for anything narrower. Not an owner: a thing's owner is the Team what it is provisioned for is ownedBy. Not which workloads use what the State lists. Not who or what applied it."@en ;
     estate:maturity "draft" .
 
