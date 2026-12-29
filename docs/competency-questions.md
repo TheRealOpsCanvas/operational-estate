@@ -59,11 +59,11 @@ Terms: `deployedFrom`, `deployedInto`, `provisionedFor`; Pipeline, `deploys`, `a
 
 ### What deploys `user-svc` into prod?
 
-Terms: Pipeline, Deployed Instance, `deploys`.
+Terms: Environment, `deployedInto`, Pipeline, Deployed Instance, `deploys`.
 
-- **Estate returns.** The Instance; each `deploys` edge into it, from the Pipeline and job that
-  deploy it or from the deployment controller, itself a Deployed Instance, that rolls it out; the
-  job's rule, cited.
+- **Estate returns.** The Instance of `user-svc` that is `deployedInto` prod; each `deploys` edge
+  into it, from the Pipeline and job that deploy it or from the deployment controller, itself a
+  Deployed Instance, that rolls it out; the job's rule, cited.
 - **Last mile.** Nothing more to learn what deploys it. Whether the deploy waits for an approval or
   a branch is one read of the cited rule.
 - **Same for everyone.** The job and its citation are pinned; nobody interprets the rule on the
@@ -71,11 +71,11 @@ Terms: Pipeline, Deployed Instance, `deploys`.
 
 ### What happens when I merge to `main` in this repository?
 
-Terms: Pipeline, `triggers`, `deploys`, `applies`; one file read (tool).
+Terms: Repository, `declaredIn`, Pipeline, `triggers`, `deploys`, `applies`; one file read (tool).
 
-- **Estate returns.** From the Repository: its Pipeline, each `triggers` edge with the variables it
-  sends and the target Pipeline's key. From the target Pipeline: its `deploys` and `applies` edges
-  per job and their targets.
+- **Estate returns.** From the Repository: each Pipeline `declaredIn` it, with each `triggers` edge
+  with the variables it sends and the target Pipeline's key. From the target Pipeline: its `deploys`
+  and `applies` edges per job and their targets.
 - **Last mile.** Two steps on stable keys, then one read of the cited rule where the question
   turns on a gate.
 - **Same for everyone.** A chain of connections on keys the model can re-resolve, rather than a
@@ -217,12 +217,13 @@ Terms: Component, `appliedAs`, State, `provisionedFor`, `parametersFrom`, Parame
 ### What software makes up this Application?
 
 Terms: Application, Environment, `placedUnder`, `deployedInto`, `instantiatedFrom`, State,
-`provisionedFor`, `appliedFrom`, Component, `requires`.
+`provisionedFor`, `appliedFrom`, Component, `requires`, `implementedIn`.
 
 - **Estate returns.** The Components the Instances in its Environments are `instantiatedFrom`; the
   Components of the States `provisionedFor` it, one of its Environments, or one of its Instances;
-  and every Component those `requires`, directly or through others, each with its Repository and
-  kind. Repositories whose requirements have not been read are reported as not read.
+  and every Component those `requires`, directly or through others, each with the Repository it is
+  `implementedIn` and its kind. Repositories whose requirements have not been read are reported as
+  not read.
 - **Last mile.** None. Following `requires` may take more than one step.
 - **Same for everyone.** Membership is walked, never stored. Shared infrastructure code, whose
   States are for a Core Infrastructure, is not returned, and public software an Instance runs is
@@ -232,17 +233,21 @@ Terms: Application, Environment, `placedUnder`, `deployedInto`, `instantiatedFro
 
 ### What commit of the service is in prod, and does it include my fix?
 
-Terms: `deployedFrom`, Declared Version, `writesPath`, `writesField`, `atCommit`, `declaredValue`;
-`builds`, `tagScheme`; git history (tool).
+Terms: Environment, `deployedInto`, `deployedFrom`, Declared Version, `writesPath`, `writesField`,
+`atCommit`, `declaredValue`; `instantiatedFrom`, Component, `builds`, `tagScheme`, `implementedIn`;
+State, `provisionedFor`, `parametersFrom`; git history (tool).
 
-- **Estate returns.** For the Instance, each Declared Version on its `deployedFrom`:
-  `services/user-svc/values-prod.yaml` at commit `abc123`, field `userServiceImageTag`, and the
-  value there, `main-851dfd9c`; the build edge's tag scheme, `$CI_COMMIT_SHA`. An Instance in
-  several places has one for each file that states a version, and the State of each place with the
-  files it was applied with.
+- **Estate returns.** The Instance `deployedInto` prod, and each Declared Version on its
+  `deployedFrom`: `services/user-svc/values-prod.yaml` at commit `abc123`, field
+  `userServiceImageTag`, and the value there, `main-851dfd9c`; the `code` Component it is
+  `instantiatedFrom`; the Pipeline that `builds` that Component, with its tag scheme,
+  `$CI_COMMIT_SHA`; and the Repository the Component is `implementedIn`, whose commit the tag names.
+  An Instance in several places has one for each file that states a version, and the State
+  `provisionedFor` it in each place, with the files it was applied with (`parametersFrom`), says
+  which place has which.
 - **Last mile.** Apply the scheme to the value to get the commit; ask the git host whether that
-  commit contains the fix, starting from the merge commit of the fix's pull request, since a squash
-  merge leaves the fix's own commits out of the default branch.
+  commit of the Repository contains the fix, starting from the merge commit of the fix's pull
+  request, since a squash merge leaves the fix's own commits out of the default branch.
 - **Same for everyone.** Path, field, commit, value, and scheme are pinned, so the answer is the
   same whatever a checkout is at. The honest answer is "declared as of", never "running": what is
   running is a query to the tool that observes it.
@@ -269,11 +274,14 @@ logs (tool).
 
 ### Show me every app that changed in the last 24 hours, with links to the pipelines.
 
-Terms: `deployedInto`, `instantiatedFrom`, Component, `componentPath`, `implementedIn`; Pipeline;
-`observedBy` a CI system; git and CI system (tool).
+Terms: Application, Environment, `placedUnder`, `deployedInto`, `instantiatedFrom`, Component,
+`componentPath`, `implementedIn`; Pipeline, `declaredIn`; `observedBy` a CI system; git and CI
+system (tool).
 
-- **Estate returns.** Each Application's Components with the path and Repository of each; each
-  Repository's Pipelines with their CI identifiers. The answer is per Repository.
+- **Estate returns.** For each Application, the Environments `placedUnder` it, the Instances
+  `deployedInto` those, and the Components they are `instantiatedFrom`, each with its path and the
+  Repository it is `implementedIn`; and the Pipelines `declaredIn` each Repository, with the
+  identifiers their CI system knows them by. The answer is per Repository.
 - **Last mile.** `git log` per repository since yesterday; where a Repository holds several
   Components, one read of the change for which it touched; run links from the CI system by
   identifier.
@@ -309,11 +317,11 @@ system and git (tool).
 
 ### What was the last error in prod?
 
-Terms: `observedBy` and its identifiers; monitoring tool
+Terms: Environment, `deployedInto`, `observedBy` and its identifiers; monitoring tool
 (tool).
 
-- **Estate returns.** Each Instance in prod, the tool it is `observedBy`, and the identifiers
-  the tool knows it by, `service.name` and `deployment.environment` in the tool's terms.
+- **Estate returns.** Each Instance `deployedInto` prod, the tool it is `observedBy`, and the
+  identifiers the tool knows it by, `service.name` and `deployment.environment` in the tool's terms.
 - **Last mile.** One query to the tool with those identifiers.
 - **Same for everyone.** The identifiers are the same strings for everyone, as the tool spells
   them; the estate never holds an error. Without them, the join to the tool is a guess.
@@ -368,12 +376,12 @@ its Declared Version, `connectsTo`, `runsOn`, `within`, `appliedAs`, State, `pro
 
 ### Were there config changes in critical components of an app that explain pod thrashing in a cluster?
 
-Terms: `connectsTo`, `readsSecretsFrom`, `runsOn`; git diff and cluster events
-(tool).
+Terms: Application, `placedUnder`, Environment, `deployedInto`, `deployedFrom`, `connectsTo`,
+`readsSecretsFrom`, `runsOn`; git diff and cluster events (tool).
 
-- **Estate returns.** The Application's Instances that `runsOn` that cluster or a resource `within`
-  it; what each `connectsTo` and `readsSecretsFrom`, with paths; the paths that declare their
-  versions.
+- **Estate returns.** The Instances `deployedInto` the Environments `placedUnder` the Application
+  that `runsOn` that cluster or a resource `within` it; what each `connectsTo` and
+  `readsSecretsFrom`, with paths; the paths on each one's `deployedFrom` that declare its version.
 - **Last mile.** Diff those paths; read cluster events from the tool.
 - **Same for everyone.** "Critical" is the practitioner's word: the estate lists, it does not
   rank. Dependencies, what a workload reaches, are what blast radius is made of.
@@ -382,13 +390,13 @@ Terms: `connectsTo`, `readsSecretsFrom`, `runsOn`; git diff and cluster events
 
 ### How much does prod cost per month, and what are the most expensive resources?
 
-Terms: Deployed Resource, `madeBy`, State, `provisionedFor`, `runsOn`, Cloud Account; cost store
-(tool).
+Terms: Deployed Resource, `madeBy`, State, `provisionedFor`, `deployedInto`, `runsOn`, `within`,
+Cloud Account; cost store (tool).
 
 - **Estate returns.** The Deployed Resources `madeBy` States provisioned for prod or one of its
   Instances, by provider id, with what each State is for; those made by States provisioned for the
-  Core Infrastructure prod's Instances run on, as shared; the Cloud Accounts billed, for charges
-  that belong to no resource.
+  Core Infrastructure prod's Instances run on, as shared; the Cloud Accounts all of these are
+  `within`, for charges that belong to no resource.
 - **Last mile.** Sum the rows those provider ids match and sort; report shared Core Infrastructure
   cost as shared.
 - **Same for everyone.** Provider ids and what each State is provisioned for are pinned. How shared
@@ -459,12 +467,13 @@ Terms: Declared Resource, `partOf`, Component, `requires`, `appliedAs`, State, `
 
 ### Can I upgrade my EKS clusters from 1.28 to 1.32 without issues? Which pods need upgrading?
 
-Terms: Core Infrastructure, `resourceType`, Declared Resource address, `declaredAs`, `runsOn`; file
-reads (tool).
+Terms: Core Infrastructure, `resourceType`, Declared Resource address, `declaredAs`, `madeBy`,
+State, `provisionedFor`, `runsOn`, `within`, `deployedFrom`; file reads (tool).
 
-- **Estate returns.** Each cluster, a Deployed Resource with the declared address it is `declaredAs`
-  its `resourceType`, and the Core Infrastructure its State is provisioned for; every Instance that
-  `runsOn` it or a resource `within` it; each Instance's deploy evidence pointing at its manifests.
+- **Estate returns.** Each cluster, a Deployed Resource with the declared address it is
+  `declaredAs`, its `resourceType`, and the Core Infrastructure the State it is `madeBy` is
+  `provisionedFor`; every Instance that `runsOn` it or a resource `within` it; the Repository each
+  Instance is `deployedFrom`, with the path of its manifests.
 - **Last mile.** Read the declared version at the commit; read each manifest for APIs removed
   by 1.32 against the model's own knowledge.
 - **Same for everyone.** The set of manifests is the estate's. The version is a pinned read at
@@ -483,10 +492,11 @@ Terms: `connectsTo`; `deploys`; manifest reads (tool).
 
 ### Which workloads depend on the Redis cluster, and what happens if it is restarted?
 
-Terms: `connectsTo`, Declared Resource, Deployed Resource, `declaredAs`; manifest reads (tool).
+Terms: `connectsTo`, `deployedInto`, Declared Resource, Deployed Resource, `declaredAs`; manifest
+reads (tool).
 
-- **Estate returns.** Asked of one deployed cluster: everything that `connectsTo` it, with each
-  Instance's Environment; and, listed apart, what `connectsTo` the Declared Resource it is
+- **Estate returns.** Asked of one deployed cluster: everything that `connectsTo` it, with what each
+  Instance is `deployedInto`; and, listed apart, what `connectsTo` the Declared Resource it is
   `declaredAs`, where which deployed cluster is meant is not known. Asked of the declaration: the
   same for every cluster `declaredAs` it.
 - **Last mile.** Nothing more to learn which workloads depend on it. What a restart does to each is
@@ -654,12 +664,12 @@ code from there, so dev and prod networks made by one block are never mixed.
 
 ### Which networks does `checkout` in prod run in?
 
-Terms: `runsOn`, `connectsTo`, `within`, `networkRole`, `declaredAs`.
+Terms: Environment, `deployedInto`, `runsOn`, `connectsTo`, `within`, `networkRole`, `declaredAs`.
 
-- **Estate returns.** The Instance; the resource it `runsOn`; the subnets that resource `connectsTo`
-  and the network each is `within`, or the network it `connectsTo` directly; each step with its
-  citation. Where a step is known only from the code, the network as declared, with which target's
-  it is reported as not known.
+- **Estate returns.** The Instance of `checkout` that is `deployedInto` prod; the resource it
+  `runsOn`; the subnets that resource `connectsTo` and the network each is `within`, or the network
+  it `connectsTo` directly; each step with its citation. Where a step is known only from the code,
+  the network as declared, with which target's it is reported as not known.
 - **Last mile.** None.
 - **Same for everyone.** Placement is a walk over cited references that ends at resources whose
   role is `network`, never a guess from a name or an address range.
@@ -979,15 +989,17 @@ Terms: `copiedTo`, `copyKind`, `managedBackup`, `region`, `within`, `madeBy`, `p
 
 ### If this account or region is lost, where else does prod's data exist?
 
-Terms: `copiedTo`, `copyKind`, `managedBackup`, `region`, `within`; Cloud Account.
+Terms: `copiedTo`, `copyKind`, `managedBackup`, `region`, `within`; Cloud Account; Environment,
+`deployedInto`, `runsOn`, State, `madeBy`, `provisionedFor`.
 
-- **Estate returns.** Prod's resources `within` the account or in the region, by their own values
-  or, where they have none, their declaration's, and prod's Instances placed there, through the
-  resource each `runsOn`; for each, every holder it is `copiedTo` of either kind, as inside the lost
-  account or region or outside it, by the holder's account and `region`, an Instance holder's being
-  those of the resource it `runsOn`; each resource's other `region` values; the resources whose only
-  backup is a `managedBackup`, listed apart as not known to be held outside; the copies whose
-  holder's region is not recorded.
+- **Estate returns.** Prod's resources, `madeBy` a State `provisionedFor` prod or one of its
+  Instances, that are `within` the account or in the region, by their own values or, where they have
+  none, their declaration's, and the Instances `deployedInto` prod that are placed there, through
+  the resource each `runsOn`; for each, every holder it is `copiedTo` of either kind, as inside the
+  lost account or region or outside it, by the holder's account and `region`, an Instance holder's
+  being those of the resource it `runsOn`; each resource's other `region` values; the resources
+  whose only backup is a `managedBackup`, listed apart as not known to be held outside; the copies
+  whose holder's region is not recorded.
 - **Last mile.** Nothing more to learn which copies are held outside. Whether a resource placed in
   several regions keeps a complete copy in each, rather than dividing its data between them, and
   where the backups a provider keeps for it are, is one read of its cited declaration or of the
@@ -998,12 +1010,13 @@ Terms: `copiedTo`, `copyKind`, `managedBackup`, `region`, `within`; Cloud Accoun
 
 ### If `orders-db`'s region fails, where is its replica, and what connects to the primary today?
 
-Terms: `copiedTo`, `copyKind`, `region`, `connectsTo`, `deployedInto`.
+Terms: `copiedTo`, `copyKind`, `region`, `within`, Cloud Account, `connectsTo`, `deployedInto`,
+`runsOn`.
 
 - **Estate returns.** `orders-db` as deployed for the Environment asked about; every holder it is
-  `copiedTo` with `copyKind` `replica`, with its region and Cloud Account, an Instance holder's
-  through the resource it `runsOn`; every Instance and resource that `connectsTo` `orders-db`, with
-  its Scope and its own region, an Instance's through the resource it `runsOn`.
+  `copiedTo` with `copyKind` `replica`, with its region and the Cloud Account it is `within`, an
+  Instance holder's through the resource it `runsOn`; every Instance and resource that `connectsTo`
+  `orders-db`, with its Scope and its own region, an Instance's through the resource it `runsOn`.
 - **Last mile.** How failover promotes the replica and repoints its clients: one read of the cited
   declarations and of the connection configuration each `connectsTo` cites.
 - **Same for everyone.** The replica is the one the declaration names, and the clients are the
@@ -1028,15 +1041,17 @@ Terms: `copiedTo`, `managedBackup`, `restoresFrom`, `restoresCopyOf`, Pipeline, 
 
 ### Which of prod's backups have no recorded restore job, and which jobs are tests?
 
-Terms: `copiedTo`, `copyKind`, `managedBackup`, `restoresFrom`, `restoredBy`, `restoresCopyOf`.
+Terms: `copiedTo`, `copyKind`, `managedBackup`, `restoresFrom`, `restoredBy`, `restoresCopyOf`;
+Environment, `deployedInto`, State, `madeBy`, `provisionedFor`.
 
-- **Estate returns.** Every backup of one of prod's Instances or resources, a holder it is
-  `copiedTo` with `copyKind` `backup`, or the resource itself where its `managedBackup` is `true`,
-  with what `restoresFrom` that holder, each job with its definition pinned to a commit and the
-  sources its Restore `restoresCopyOf`, in three lists: backups a job names as restoring, backups
-  whose holder a job restores from without naming its sources, which are candidates, and backups no
-  job restores, counting a job that names only other sources as not restoring this one; the
-  repositories the estate read, each at its commit.
+- **Estate returns.** Every backup of an Instance `deployedInto` prod, or of a resource `madeBy` a
+  State `provisionedFor` prod or one of its Instances: a holder it is `copiedTo` with `copyKind`
+  `backup`, or the resource itself where its `managedBackup` is `true`, with what `restoresFrom`
+  that holder, each job with its definition pinned to a commit and the sources its Restore
+  `restoresCopyOf`, in three lists: backups a job names as restoring, backups whose holder a job
+  restores from without naming its sources, which are candidates, and backups no job restores,
+  counting a job that names only other sources as not restoring this one; the repositories the
+  estate read, each at its commit.
 - **Last mile.** Nothing more to learn which backups have no restore job. A candidate is settled by
   one read of the job's cited definition, and whether each job is a scheduled test or a recovery run
   only on demand is the same read, because the estate does not tell them apart.
@@ -1062,12 +1077,14 @@ Terms: `deliversTo`, `pullsFrom`, `connectsTo`; `within`.
 
 ### What runs on this cluster, including what the platform installs?
 
-Terms: `runsOn`, `deployedInto`, Core Infrastructure; `instantiatedFrom`.
+Terms: `runsOn`, `deployedInto`, Core Infrastructure, Environment, `placedUnder`, Application;
+`instantiatedFrom`, Component.
 
 - **Estate returns.** Every Deployed Instance that `runsOn` the cluster or a resource `within` it,
-  each with its Scope: an Application's Environment, or the Core Infrastructure whose declaration
-  installs it, such as an ingress controller or a CI runner; the Components each Instance is
-  `instantiatedFrom`, or its image reference for public software.
+  each with what it is `deployedInto`: an Environment, with the Application it is `placedUnder`, or
+  the Core Infrastructure whose declaration installs it, such as an ingress controller or a CI
+  runner; the Components each Instance is `instantiatedFrom`, or its image reference for public
+  software.
 - **Last mile.** Nothing more for what is deployed there. What is running now is a query to the
   cluster.
 - **Same for everyone.** Platform software has a Scope like any other, so it is never left out
