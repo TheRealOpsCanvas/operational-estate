@@ -878,10 +878,10 @@ estate:observedBy
     a owl:ObjectProperty ;
     rdfs:label "observed by"@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( estate:DeployedInstance estate:Environment estate:Pipeline estate:DeployedResource ) ] ;
-    rdfs:range [ a owl:Class ; owl:unionOf ( estate:DeployedInstance estate:DeclaredResource estate:DeployedResource estate:ExternalSystem ) ] ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( estate:DeployedInstance estate:DeployedResource estate:ExternalSystem ) ] ;
     owl:inverseOf estate:observes ;
     skos:definition "A tool that observes a thing."@en ;
-    skos:scopeNote "Never from a Declared Resource: a tool observes what a block made, not the block."@en ;
+    skos:scopeNote "Never from or to a Declared Resource: a tool observes what a block made, not the block, and one known only from its declaration observes nothing until it is reported."@en ;
     estate:maturity "draft" .
 
 estate:observes

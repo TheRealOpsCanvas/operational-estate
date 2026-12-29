@@ -167,8 +167,9 @@ shape:EnvironmentTierShape
 
 shape:ObservedShape
     a sh:NodeShape ;
-    rdfs:comment "No Declared Resource is observedBy anything."@en ;
+    rdfs:comment "No Declared Resource is observedBy anything, and nothing is observedBy one."@en ;
     sh:targetSubjectsOf estate:observedBy ;
+    sh:targetObjectsOf estate:observedBy ;
     sh:not [ sh:class estate:DeclaredResource ] .
 
 shape:DeploysShape
