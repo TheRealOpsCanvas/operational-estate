@@ -60,7 +60,8 @@ Terms: Pipeline, Deployed Instance, `deploys`.
 - **Estate returns.** The Instance; each `deploys` edge into it, from the Pipeline and job that
   deploy it or from the deployment controller, itself a Deployed Instance, that rolls it out; the
   job's rule, cited.
-- **Last mile.** None for "what". One read of the cited rule for "is it gated".
+- **Last mile.** Nothing more to learn what deploys it. Whether the deploy waits for an approval or
+  a branch is one read of the cited rule.
 - **Same for everyone.** The job and its citation are pinned; nobody interprets the rule on the
   estate's behalf.
 
@@ -160,36 +161,42 @@ Terms: `key`, `name`, `alternateName`, `componentPath`, `placedUnder`, `deployed
 - **Same for everyone.** Renames and imports retain established keys and former names. A reader
   follows the same references before and after the rename, regardless of local identifiers.
 
-### Where is the record of what applying this Component made, and has it been read?
+### Where is the state of this Component kept, and has it been read?
 
-Asked of a root, a chart, or a Declared Resource, through the Component it is `partOf`.
+Asked of code, to find its state: a root, a chart, or a Declared Resource, through the Component it
+is `partOf`. The next question asks the reverse, of the place that keeps it.
 
 Terms: Component, `appliedAs`, State, `recordAddress`, `recordedIn`, Record, `recordLocation`,
 Deployed Resource, `madeBy`, `declaredAs`.
 
-- **Estate returns.** Each State the Component was applied as, with what it is `provisionedFor`; its
-  `recordAddress`, the holder it is `recordedIn`, and the location there as written, each cited to
-  the lines that set it; whether a scan read the record, and as of when; and the Deployed Resources
-  it lists. For a State with no `recordedIn`, that its holder is not in the estate. For a Component
-  with no State, that no State was found, and the Pipeline jobs that `applies` the Component.
-- **Last mile.** Read the record at the location, with a credential that reaches its holder.
+- **Estate returns.** Each State the Component was applied as, with what it is `provisionedFor`;
+  where its record is kept: its `recordAddress`, the bucket, service, or cluster it is `recordedIn`,
+  and the location in it as written, each cited to the lines that set it; whether a scan read the
+  record, and as of when; and the Deployed Resources it lists. A State with no `recordedIn` is
+  reported as kept somewhere the estate does not hold. For a Component with no State, the answer is
+  that no State was found, with each Pipeline job that `applies` the Component.
+- **Last mile.** Nothing more to learn where it is kept. To see what is in it, read the record at
+  that location, with a credential that can reach it.
 - **Same for everyone.** The location is read from cited files and never guessed. Until the record
   is read, what the State made is "not read", never nothing, and a Component with no State is "no
   State found", never "not applied".
 
-### Which States are kept in this resource?
+### Which States are kept in this bucket or service?
 
-Asked of a bucket, a hosted state service, a cluster, or any holder of a record.
+Asked of the place, to find what it keeps: a bucket of state files, a hosted state service, or a
+cluster that keeps chart releases.
 
 Terms: State, `recordedIn`, `recordLocation`, `provisionedFor`, `ownedBy`, `appliedFrom`.
 
-- **Estate returns.** Every State `recordedIn` the resource, with its location there, the Component
-  it was `appliedFrom` where one is known, what it is `provisionedFor`, and that one's owner. Beside
-  them, the States whose holder is not known, and the Components with no State found.
-- **Last mile.** None for which. Whether the holder keeps records of anything the estate does not
-  know is a listing of the holder.
-- **Same for everyone.** The set is a walk over cited `recordedIn`, never a listing of the holder,
-  and the answer says how many States have no `recordedIn`, so an empty answer is not read as none.
+- **Estate returns.** Every State `recordedIn` it, each with the location of its record there, such
+  as a state file's path; the Component it was `appliedFrom`, where one is known; what it is
+  `provisionedFor`, and that one's owner. Listed apart, because any of them could be kept there too:
+  the States whose place is not known, and the Components with no State found.
+- **Last mile.** Nothing more for the States the estate knows. To find state files it does not know,
+  list what is in the bucket or service and compare.
+- **Same for everyone.** The answer comes from the places cited files name, so everyone gets the
+  same list whether or not they can open the bucket. It says how many States have no known place, so
+  an empty list is not read as an empty bucket.
 
 ### How do the settings of two States of one Component differ?
 
@@ -476,8 +483,8 @@ Terms: `connectsTo`, Declared Resource, Deployed Resource, `declaredAs`; manifes
 
 - **Estate returns.** The Redis Declared Resource and the Deployed Resources `declaredAs` it;
   everything that `connectsTo` any of them; their Instances and Environments.
-- **Last mile.** One walk for "which". The model reasons about restart behavior from the
-  manifests.
+- **Last mile.** Nothing more to learn which workloads depend on it. What a restart does to each is
+  a read of its cited manifest.
 - **Same for everyone.** Dependencies are evidence-cited from configuration, never inferred
   from a name.
 
@@ -610,7 +617,8 @@ State, `provisionedFor`, `applies`.
   declares it, pinned to a commit; the Repository that resource is `declaredIn` and the Component it
   is `partOf`; what that Component's States are `provisionedFor`; and what `applies` each State,
   with its job. For an Identity with no `resolvedFrom`, no declaration, and the answer says so.
-- **Last mile.** None for where. One read of the cited declaration for how it is configured.
+- **Last mile.** Nothing more to learn where it is declared and what applies it. How it is
+  configured is one read of the cited declaration.
 - **Same for everyone.** The declaration is joined by the provider's identifier, never by a matching
   name.
 
@@ -626,7 +634,7 @@ Terms: Declared Resource, `resourceType`, `partOf`, Identity, `resolvedFrom`, `r
   be. Each comes with its declaring line and its Component. Components that are programs or
   templated charts declare no resources the estate holds, and are named as not covered.
 - **Last mile.** For the first list, one query to the provider for whether the principal was used,
-  by the Identity's identifier. None for the second, which has no identifier to query by.
+  by the Identity's identifier. The second list has no identifier to query by, so it ends there.
 - **Same for everyone.** Both lists are relative to the sources the estate has read, which the
   answer names, so no reader takes "nothing read acts as it" for "nothing uses it".
 
@@ -654,8 +662,8 @@ Terms: `within`, `connectsTo`, `runsOn`, `networkRole`, `deployedInto`.
 
 - **Estate returns.** The subnets `within` the network; the resources that `connectsTo` them or the
   network itself; the Instances that `runsOn` those resources, each with its Scope.
-- **Last mile.** None for what is declared. What is running in the network now is a query to the
-  provider.
+- **Last mile.** Nothing more for what is deployed there. What is running in the network now is a
+  query to the provider.
 - **Same for everyone.** It is the placement walk read backwards, so the two directions agree.
 
 ### Which networks are prod's own, and which hold Instances of more than one Environment?
@@ -703,8 +711,9 @@ Terms: `networkRole`, `connectsTo`, `within`, `declaredAs`; route reads and the 
 
 - **Estate returns.** Every chain of connectors that joins A and B without passing through a third
   network; apart from them, the paths that pass through a third network, as candidates.
-- **Last mile.** None for "connected". Whether traffic takes a chain, or passes on through a third
-  network, is a read of the cited routes, and routes the provider propagates are a query to it.
+- **Last mile.** Nothing more to learn whether they are connected. Whether traffic takes a chain, or
+  passes on through a third network, is a read of the cited routes, and routes the provider
+  propagates are a query to it.
 - **Same for everyone.** "Connected" means joined by cited references. Effective reachability is
   never stored, so the estate's answer is the same for everyone and never claims that traffic flows.
 
@@ -779,8 +788,9 @@ External System, `networkRole`.
   or cloud directly; and every External System that resources in more than one account or cloud
   `connectsTo`, each a place where those networks meet. A Declared Resource and the Deployed
   Resources `declaredAs` it are walked as one.
-- **Last mile.** None for which networks are connected and through what. Whether traffic between
-  two of them takes a given path is a separate question, answered from the routes each side cites.
+- **Last mile.** Nothing more to learn which networks are connected and through what. Whether
+  traffic between two of them takes a given path is a separate question, answered from the routes
+  each side cites.
 - **Same for everyone.** The paths are walks over declared and reported references. Two clouds are
   connected only where one side's references reach the other directly or both reach the same
   External System, never by a guess from names or regions.
@@ -887,8 +897,8 @@ Terms: `connectsTo`, `networkRole`, `within`; the placement walk.
 - **Estate returns.** What `checkout`'s Instance `connectsTo`, and the network each target is placed
   in; the chains of connectors between its current network and each target's network; the chains
   between the network it would move to and each target's network.
-- **Last mile.** None for which. Whether an existing chain would carry the traffic is a read of the
-  cited routes.
+- **Last mile.** Nothing more to learn what needs a connection and which connectors it leaves.
+  Whether an existing chain would carry the traffic is a read of the cited routes.
 - **Same for everyone.** A move is a question over the graph as it stands, and no future state is
   stored. The network it would move to is one the estate holds: for a move to a network not yet
   declared, every dependency outside it needs a connection, and the answer says so.
@@ -923,9 +933,9 @@ Terms: Deployed Resource, `networkRole`, `declaredAs`, `within`, Cloud Account; 
 - **Estate returns.** Every Deployed Resource whose role is `connector`, `exit`, or `entry` and that
   has no current `declaredAs`, by provider id, with the source that reported it, as of when, and the
   Cloud Account it is `within`.
-- **Last mile.** None for what a source reported. A cost row that matches no Deployed Resource is
-  from something no source the estate read reported; whether it is a connector is the row's own
-  type, read in the cost store.
+- **Last mile.** Nothing more for the connectors a source reported. A cost row that matches no
+  Deployed Resource is from something no source the estate read reported; whether it is a connector
+  is the row's own type, read in the cost store.
 - **Same for everyone.** The set is a query over the graph, never a search of the cloud.
 
 ## Backup and recovery
@@ -968,10 +978,10 @@ Terms: `copiedTo`, `copyKind`, `managedBackup`, `region`, `within`; Cloud Accoun
   account and `region`, an Instance holder's being those of the resource it `runsOn`; each
   resource's other `region` values; the resources whose only backup is a `managedBackup`, listed
   apart as not known to be held outside; the copies whose holder's region is not recorded.
-- **Last mile.** None for which copies are held outside. Whether a resource placed in several
-  regions keeps a complete copy in each, rather than dividing its data between them, and where the
-  backups a provider keeps for it are, is one read of its cited declaration or of the provider. A
-  holder whose region is not recorded is one read of its declaration.
+- **Last mile.** Nothing more to learn which copies are held outside. Whether a resource placed in
+  several regions keeps a complete copy in each, rather than dividing its data between them, and
+  where the backups a provider keeps for it are, is one read of its cited declaration or of the
+  provider. A holder whose region is not recorded is one read of its declaration.
 - **Same for everyone.** Inside and outside are `within` and the region overlap rule over values
   copied verbatim. Backups a provider keeps for a resource are never listed as a place outside
   without that read, because they are commonly lost with the account.
@@ -1017,9 +1027,9 @@ Terms: `copiedTo`, `copyKind`, `managedBackup`, `restoresFrom`, `restoredBy`, `r
   whose holder a job restores from without naming its sources, which are candidates, and backups no
   job restores, counting a job that names only other sources as not restoring this one; the
   repositories the estate read, each at its commit.
-- **Last mile.** None for which backups have no restore job. A candidate is settled by one read of
-  the job's cited definition, and whether each job is a scheduled test or a recovery run only on
-  demand is the same read, because the estate does not tell them apart.
+- **Last mile.** Nothing more to learn which backups have no restore job. A candidate is settled by
+  one read of the job's cited definition, and whether each job is a scheduled test or a recovery run
+  only on demand is the same read, because the estate does not tell them apart.
 - **Same for everyone.** "No restore job" means none in the repositories the estate read, each
   pinned to a commit, so two readers draw the same boundary; a job in a repository the estate has
   not read is outside it, and the answer says so.
@@ -1034,8 +1044,9 @@ Terms: `deliversTo`, `pullsFrom`, `connectsTo`; `within`.
   self-hosted one, and its image repositories `within` it; every Pipeline that `deliversTo` them
   with its job; every Deployed Instance that `pullsFrom` them with its image reference and pull
   secret name; everything that `connectsTo` the registry's hostname.
-- **Last mile.** None for what is declared. Whether anything pulled recently is a query to the
-  registry, and a workload whose image is cached on its node may not have pulled for weeks.
+- **Last mile.** Nothing more for what is declared to push and pull. Whether anything pulled
+  recently is a query to the registry, and a workload whose image is cached on its node may not have
+  pulled for weeks.
 - **Same for everyone.** The set is a walk over declared references, never a search for the
   hostname across repositories.
 
@@ -1047,7 +1058,8 @@ Terms: `runsOn`, `deployedInto`, Core Infrastructure; `instantiatedFrom`.
   each with its Scope: an Application's Environment, or the Core Infrastructure whose declaration
   installs it, such as an ingress controller or a CI runner; the Components each Instance is
   `instantiatedFrom`, or its image reference for public software.
-- **Last mile.** None for what is declared. What is running now is a query to the cluster.
+- **Last mile.** Nothing more for what is deployed there. What is running now is a query to the
+  cluster.
 - **Same for everyone.** Platform software has a Scope like any other, so it is never left out
   for lacking an Application.
 
