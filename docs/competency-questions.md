@@ -20,8 +20,9 @@ wrong". A question is written in three parts:
 - **Same for everyone.** Why two readers get one answer: what is pinned, what is never
   interpreted on the estate's behalf.
 
-A question whose last mile is a search fails, because a search is where two people get two
-answers.
+An empty answer says whether it means none or not known, and names what was not read (specification,
+section 8). A question whose last mile is a search fails, because a search is where two people get
+two answers.
 
 Five rules the questions are written against:
 
@@ -52,10 +53,11 @@ Terms: `deployedFrom`; Pipeline, `deploys`.
 
 ### What deploys `user-svc` into prod?
 
-Terms: Pipeline, `deploys` and its write location.
+Terms: Pipeline, Deployed Instance, `deploys`.
 
-- **Estate returns.** The Instance; its `deploys` edge naming the Pipeline and job; the job's
-  rule, cited.
+- **Estate returns.** The Instance; each `deploys` edge into it, from the Pipeline and job that
+  deploy it or from the Deployed Instance of the agent that pulls and applies it; the job's rule,
+  cited.
 - **Last mile.** None for "what". One read of the cited rule for "is it gated".
 - **Same for everyone.** The job and its citation are pinned; nobody interprets the rule on the
   estate's behalf.
@@ -75,76 +77,80 @@ Terms: Pipeline, `triggers`, `deploys`; one file read (tool).
 
 ### What is this cloud resource for?
 
-Terms: Deployed Resource, `madeBy`, Declared Resource, `appliedIn`, Stack, `provisionedFor`;
-`instantiatedFrom`.
+Terms: Deployed Resource, `madeBy`, State, `provisionedFor`, `appliedFrom`; Declared Resource,
+`declaredAs`, `partOf`; `instantiatedFrom`.
 
-- **Estate returns.** The resource by provider id and the Stack it is `madeBy`, or by declared
-  address and the Stack it is `appliedIn`; the Instance, Environment, Application, or Core
-  Infrastructure that Stack is `provisionedFor`; from an Instance, `instantiatedFrom` Service, and
-  from a Service, `memberOf` Application.
-- **Last mile.** None. At most four hops.
-- **Same for everyone.** What it is for is read from what applies its Stack, never a name match.
-  A Deployed Resource `madeBy` no Stack is for nothing the estate can name, and the answer says
-  so.
-
-### What team owns this service or application?
-
-Terms: Team, `ownedBy`.
-
-- **Estate returns.** `ownedBy` Team, from a catalog file's `owner:` or a `team=` tag, cited, or as
-  an agent confirmed it. Where it has none, the Teams that own the Repositories it is
-  `implementedIn`, from their `CODEOWNERS`, as proposals and never as the answer.
+- **Estate returns.** The resource by provider id and the State it is `madeBy`; the one Instance,
+  Environment, Application, or Core Infrastructure that State is `provisionedFor`; from an Instance,
+  the Components it is `instantiatedFrom` and its Scope. Asked of a Declared Resource, the Component
+  it is `partOf`, and each Deployed Resource `declaredAs` it with the same.
 - **Last mile.** None.
-- **Same for everyone.** A Team carries no personal data; who is on it is outside the estate.
-  A thing whose only owners are individuals has no Team owner, which is a gap.
+- **Same for everyone.** What it is for is held once, on its State, never matched by name. A
+  Deployed Resource `madeBy` no State is for nothing the estate can name, and the answer says so.
+
+### What team is accountable for this application, or for what it runs?
+
+Terms: Team, `ownedBy`, State, `madeBy`, `provisionedFor`, `inScope`, `placedUnder`.
+
+- **Estate returns.** For an Application, a Core Infrastructure, a Repository, or a Cloud Account,
+  the Team it is stated to be `ownedBy`, with the catalog that names it or the agent that confirmed
+  it. For a Deployed Instance, the owner of its Environment's Application, or of its Core
+  Infrastructure. For a Deployed Resource, the owner of what its State is `provisionedFor`.
+- **Last mile.** None.
+- **Same for everyone.** A Team carries no personal data; who is on it is outside the estate. Where
+  nothing states an owner, the answer is that no owner is recorded. Who owns the code is a separate
+  question, asked of the Component.
+
+### What team owns this Component?
+
+Terms: Component, `componentPath`, `implementedIn`, Repository, Team, `ownedBy`; the code owners
+file (tool).
+
+- **Estate returns.** The Component's path and its Repository, whose code owners file is in a known
+  place; the owner stated on the Component; the owner stated on the Repository. The answer is the
+  first of these that names a Team: the code owners rule matching the Component's path, the
+  Component's stated owner, the Repository's stated owner. Otherwise no owner is recorded.
+- **Last mile.** One read of the code owners file, for the rule that matches the path.
+- **Same for everyone.** The order is fixed. The answer says where the owner came from: a rule for
+  that Component's path, a default, or a practitioner's confirmation. The Repository's owner, and a
+  rule that matches every path, are defaults, reported as worth confirming and never as an owner
+  stated for that Component. A rule that names only individuals gives no owner, and a missing one is
+  never filled from commit history or a name. The Team accountable for what runs is a separate
+  answer.
 
 ### Which Environments are production, and what runs in them?
 
-Terms: Environment, `environmentTier`, `inScope`, Stack, `provisionedFor`, `runsOn`.
+Terms: Environment, `environmentTier`, `inScope`, State, `madeBy`, `provisionedFor`, `runsOn`, Core
+Infrastructure.
 
 - **Estate returns.** Every Environment whose confirmed `environmentTier` is `production`, with the
-  agent that confirmed it; each one's Deployed Instances, the Stacks provisioned for it and what
-  they declare and made, and the resources its Instances run on; and, apart from them, the
-  Environments with no confirmed tier.
+  agent that confirmed it; each one's Deployed Instances, the States provisioned for it and what
+  they list, and the resources its Instances run on; each Core Infrastructure whose resources those
+  Instances run on, reported as serving production; and, apart from them, the Environments with no
+  confirmed tier.
 - **Last mile.** None.
 - **Same for everyone.** The tier is confirmed once and attributed, never read from a name, so an
-  Environment called `live` and one called `prod` answer the same way for every reader. One with no
-  confirmed tier is reported as unconfirmed, never as not production.
+  Environment called `live` and one called `prod` answer the same way for every reader. A Core
+  Infrastructure has no tier, and its target name is never taken as proof. One with no confirmed
+  tier is reported as unconfirmed, never as not production.
 
-### Which repositories hold software, and which hold infrastructure as code?
+### What does each repository hold: software, infrastructure as code, or CI/CD definitions?
 
-Terms: Repository, `hasCode`, `hasIaC`, `hasPipelines`, `implements`.
+Terms: Repository, Component, `implementedIn`, `sourceKind`, Pipeline, `declaredIn`; the sources a
+scan read.
 
-- **Estate returns.** Confirmed `hasCode` and `hasIaC` values with their attribution, and the
-  Applications and Services each Repository implements, from which a reader counts how many it
-  holds. Missing values are listed as unknown. A Repository confirmed
-  to hold software with nothing recorded as `implementedIn` it, such as a library, is reported as
-  holding software that implements nothing recorded, never as holding none.
+- **Estate returns.** Each Repository with the Components `implementedIn` it, by kind, and the
+  Pipelines `declaredIn` it. Kind `code` is software, and every other kind is infrastructure as
+  code. A Repository that was read and holds none of one is reported as looked and not found; one
+  not read, or read in part, as not known.
 - **Last mile.** None.
-- **Same for everyone.** Each value is confirmed once against the repository's contents. Missing
-  `implements` edges mean software not recorded, so the recorded relationships are not a substitute
-  for the confirmation, and a Repository confirmed to hold no software, such as one holding only
-  infrastructure as code or shared CI/CD definitions, is told apart from one whose software nobody
-  recorded.
-
-### Which repositories hold CI/CD definitions, and which hold none?
-
-Terms: Repository, `hasPipelines`, `hasIaC`, Pipeline, `declaredIn`, `implements`.
-
-- **Estate returns.** Confirmed `hasPipelines` values with their attribution, and the Pipelines
-  `declaredIn` each Repository. Missing values are listed as unknown. A Repository confirmed to
-  hold Pipelines, with `hasIaC` `false` and no software recorded, is reported as holding CI/CD
-  definitions and no infrastructure as code, with its software not recorded, never as holding
-  nothing else.
-- **Last mile.** None.
-- **Same for everyone.** Each value is confirmed once against the repository's contents. A
-  Repository with no Pipelines recorded may hold definition files a scan did not read, so the
-  recorded Pipelines are not a substitute for the confirmation, and a Repository confirmed to hold
-  none is told apart from one nobody looked at.
+- **Same for everyone.** What a Repository holds is counted from what is recorded in it, and an
+  empty count is told apart from one nobody took by what the scan read.
 
 ### What does this software's former name refer to after a rename?
 
-Terms: `key`, `name`, `alternateName`, `memberOf`, `placedUnder`, `inScope`, `instantiatedFrom`.
+Terms: `key`, `name`, `alternateName`, `componentPath`, `placedUnder`, `inScope`,
+`instantiatedFrom`.
 
 - **Estate returns.** The established entity with its current and alternate names, its unchanged
   key, and its existing relationships and dependents.
@@ -152,36 +158,79 @@ Terms: `key`, `name`, `alternateName`, `memberOf`, `placedUnder`, `inScope`, `in
 - **Same for everyone.** Renames and imports retain established keys and former names. A reader
   follows the same references before and after the rename, regardless of local identifiers.
 
-### Where is the record of what this Stack made, and has it been read?
+### Where is the record of what applying this Component made, and has it been read?
 
-Asked of a root and the variable file it is applied with, a stack, or a Declared Resource, through
-the Stack it is `appliedIn`.
+Asked of a root, a chart, or a Declared Resource, through the Component it is `partOf`.
 
-Terms: Stack, `appliedIn`, `recordedIn`, Record, `recordLocation`, `localRecord`, Declared
-Resource, Deployed Resource, `declaredAs`.
+Terms: Component, `appliedAs`, State, `recordAddress`, `recordedIn`, Record, `recordLocation`,
+`localRecord`, Deployed Resource, `madeBy`, `declaredAs`.
 
-- **Estate returns.** The Stack; the holder it is `recordedIn` and the location in it as written,
-  each cited to the lines that set it; the sources a scan read, so whether that record was read,
-  and as of when; and the Deployed Resources it reported, each `declaredAs` a Declared Resource
-  `appliedIn` the Stack. For a Stack with no `recordedIn`, the parts of the location no cited file
-  sets, or that it carries `localRecord` `true`, which is a warning.
+- **Estate returns.** Each State the Component was applied as, with what it is `provisionedFor`; its
+  `recordAddress`, the holder it is `recordedIn`, and the location there as written, each cited to
+  the lines that set it; whether a scan read the record, and as of when; and the Deployed Resources
+  it lists. For a State with no `recordedIn`, that its holder is not in the estate, or that it
+  carries `localRecord` `true`, which is a warning. For a Component with no State, that no State was
+  found, and the Pipeline jobs that apply it.
 - **Last mile.** Read the record at the location, with a credential that reaches its holder.
-- **Same for everyone.** The location is read from cited files and never guessed, and a Declared
-  Resource with nothing `declaredAs` it is "record not read" until the record has been read, and
-  "declared but not made" only after.
+- **Same for everyone.** The location is read from cited files and never guessed. Until the record
+  is read, what the State made is "not read", never nothing, and a Component with no State is "no
+  State found", never "not applied".
+
+### Which States are kept in this resource?
+
+Asked of a bucket, a hosted state service, a cluster, or any holder of a record.
+
+Terms: State, `recordedIn`, `recordLocation`, `provisionedFor`, `ownedBy`, `appliedFrom`.
+
+- **Estate returns.** Every State `recordedIn` the resource, with its location there, the Component
+  it was `appliedFrom` where one is known, what it is `provisionedFor`, and that one's owner. Beside
+  them, the States whose holder is not known, and the Components with no State found.
+- **Last mile.** None for which. Whether the holder keeps records of anything the estate does not
+  know is a listing of the holder.
+- **Same for everyone.** The set is a walk over cited `recordedIn`, never a listing of the holder,
+  and the answer says how many States have no `recordedIn`, so an empty answer is not read as none.
+
+### How do the settings of two States of one Component differ?
+
+Terms: Component, `appliedAs`, State, `provisionedFor`, `parametersFrom`, Parameter Source,
+`parameterLocation`, `job`; file and store reads (tool).
+
+- **Estate returns.** The Component's States with what each is `provisionedFor`; for each, the
+  places its parameters come from, in three sets: files it was applied with, the Pipeline and job
+  that apply it, and stores outside a Repository.
+- **Last mile.** Read each cited place for the two States and compare them.
+- **Same for everyone.** The places to compare are the estate's, so nobody misses one, and no
+  parameter's name or value is held, so none is stale.
+
+### What software makes up this Application?
+
+Terms: Application, Environment, `placedUnder`, `inScope`, `instantiatedFrom`, State,
+`provisionedFor`, `appliedFrom`, Component, `requires`.
+
+- **Estate returns.** The Components the Instances in its Environments are `instantiatedFrom`; the
+  Components of the States `provisionedFor` it, one of its Environments, or one of its Instances;
+  and every Component those `requires`, directly or through others, each with its Repository and
+  kind. Repositories whose requirements have not been read are reported as not read.
+- **Last mile.** None. Following `requires` may take more than one step.
+- **Same for everyone.** Membership is walked, never stored. Shared infrastructure code, whose
+  States are for a Core Infrastructure, is not returned, and public software an Instance runs is
+  named by its image reference, not as a Component.
 
 ## Deployments and pipelines
 
 ### What commit of the service is in prod, and does it include my fix?
 
-Terms: the `deploys` write location and declared value, `builds`; git history (tool).
+Terms: `deployedFrom`, Declared Version, `writesPath`, `writesField`, `atCommit`, `declaredValue`;
+`builds`, `tagScheme`; git history (tool).
 
-- **Estate returns.** The deploy edge's write location, `services/user-svc/values-prod.yaml`
-  at commit `abc123`, field `userServiceImageTag`, and the value declared there,
-  `main-851dfd9c`; the build edge's tag scheme, `$CI_COMMIT_SHA`.
+- **Estate returns.** For the Instance, each Declared Version on its `deployedFrom`:
+  `services/user-svc/values-prod.yaml` at commit `abc123`, field `userServiceImageTag`, and the
+  value there, `main-851dfd9c`; the build edge's tag scheme, `$CI_COMMIT_SHA`. An Instance in
+  several places has one for each file that states a version, and the State of each place with the
+  files it was applied with.
 - **Last mile.** Apply the scheme to the value to get the commit; ask the git host whether that
-  commit contains the fix, starting from the merge commit of the fix's pull request, since a
-  squash merge leaves the fix's own commits out of the default branch.
+  commit contains the fix, starting from the merge commit of the fix's pull request, since a squash
+  merge leaves the fix's own commits out of the default branch.
 - **Same for everyone.** Path, field, commit, value, and scheme are pinned, so the answer is the
   same whatever a checkout is at. The honest answer is "declared as of", never "running": what is
   running is a query to the tool that observes it.
@@ -208,24 +257,25 @@ logs (tool).
 
 ### Show me every app that changed in the last 24 hours, with links to the pipelines.
 
-Terms: `implementedIn`; Pipeline; `observedBy` a CI system; git
-and CI system (tool).
+Terms: `inScope`, `instantiatedFrom`, Component, `componentPath`, `implementedIn`; Pipeline;
+`observedBy` a CI system; git and CI system (tool).
 
-- **Estate returns.** Application to Services to the Repositories that implement them; each
-  Repository's Pipelines with their CI identifiers.
-- **Last mile.** `git log` per repository since yesterday; run links from the CI system by
+- **Estate returns.** Each Application's Components with the path and Repository of each; each
+  Repository's Pipelines with their CI identifiers. The answer is per Repository.
+- **Last mile.** `git log` per repository since yesterday; where a Repository holds several
+  Components, one read of the change for which it touched; run links from the CI system by
   identifier.
-- **Same for everyone.** The set of repositories is the estate's; the links are the CI
+- **Same for everyone.** The set of repositories and paths is the estate's; the links are the CI
   system's URLs for pinned identifiers.
 
 ### Which recent deployments changed both infrastructure and application behavior?
 
-Terms: `deploys` with its variables and write location; Declared Resource address; git
-diff (tool).
+Terms: `deploys` with its variables; `deployedFrom` and its Declared Version; Declared Resource
+address; git diff (tool).
 
 - **Estate returns.** Recent `deploys` edges, the variables each job sets, such as one selecting
-  infrastructure or configuration, and the paths they write; every Declared Resource's
-  address in the same Repository.
+  infrastructure or configuration, and the paths that declare each version; every Declared
+  Resource's address in the same Repository.
 - **Last mile.** For each run's commit, diff it: did it touch a resource declaration and
   application code?
 - **Same for everyone.** Declared addresses are what classify a diff as infrastructure; without
@@ -233,11 +283,11 @@ diff (tool).
 
 ### Who triggered the last rollout of a service? What commit, pipeline, and resources changed?
 
-Terms: `deploys` and its write location, `builds`; `observedBy` a CI system; CI
+Terms: `deploys`, `deployedFrom` and its Declared Version, `builds`; `observedBy` a CI system; CI
 system and git (tool).
 
-- **Estate returns.** The Instance, its deploy edge and pinned write path, the Pipeline with CI
-  identifiers, the build's tag scheme.
+- **Estate returns.** The Instance, its deploy edge and the pinned path that declares its version,
+  the Pipeline with CI identifiers, the build's tag scheme.
 - **Last mile.** The CI system says who and when; git says the commit; the diff at the pinned
   paths says the resources.
 - **Same for everyone.** "Who" never enters the estate. The CI system answers it to someone
@@ -269,15 +319,40 @@ system (tool).
 
 ### What changed in production since yesterday that explains the latency spike?
 
-Terms: `deploys` and its write location; Declared Resource, `declaredAs`, `runsOn`, `connectsTo`,
-`provisionedFor`, `observedBy` identifiers; git diff and monitoring tool (tool).
+Terms: `deployedFrom` and its Declared Version; Declared Resource, `declaredAs`, `runsOn`,
+`connectsTo`, `provisionedFor`, `observedBy` identifiers; git diff and monitoring tool (tool).
 
-- **Estate returns.** Prod's Instances and their pinned write paths; the resources they `runsOn`
-  and `connectsTo`, with the declared address each is `declaredAs`, and the Core Infrastructure the
-  Stacks of the shared ones are provisioned for; the monitoring identifiers.
+- **Estate returns.** Prod's Instances and the pinned paths that declare their versions; the
+  resources they `runsOn` and `connectsTo`, with the declared address each is `declaredAs`, and the
+  Core Infrastructure the States of the shared ones are provisioned for; the monitoring identifiers.
 - **Last mile.** `git diff` at the pinned paths since yesterday; latency from the tool.
 - **Same for everyone.** The set of paths to diff is the estate's, so nobody diffs a different
   set.
+
+### What is impacted if this Component changes?
+
+Terms: Component, `componentPath`, `requires`, `instantiatedAs`, `inScope`, `deployedFrom` and its
+Declared Version, `connectsTo`, `runsOn`, `within`, `appliedAs`, State, `provisionedFor`, `madeBy`,
+Declared Resource, `partOf`, `declaredAs`, `ownedBy`; git diff and file reads (tool).
+
+- **Estate returns.** Every Component that `requires` it, directly or through others. For it and
+  each of those: its Instances, with their Scope and declared version; what `connectsTo` each of
+  those Instances; its States, with what they are `provisionedFor` and the Deployed Resources they
+  list; and the one Team that owns it. For each Declared Resource the Component holds and each
+  Deployed Resource its States list, every Instance that `connectsTo` it, or `runsOn` it or
+  something `within` it, with its Environment and owner. Beside those, labeled as sharing a
+  resource, every other Instance that `connectsTo` a resource one of the Component's Instances
+  `connectsTo`, such as the reader of a queue it writes to.
+- **Last mile.** Narrow it to the part that changed, such as one route and the callers of that
+  route, and check whether each has taken the changed version: reads of the change and of the cited
+  files.
+- **Same for everyone.** The answer is for a whole Component: it is what a change could affect,
+  never a claim that it does. It covers a library, a shared module, and a shared chart alike. It is
+  one step from the Component's own Instances and resources, and the estate does not say how many
+  steps to follow: whoever asks decides, and each result can be asked about in turn. Repositories
+  whose requirements have not been read are reported as not read, never as not impacted. A changed
+  file inside no Component's path, such as a lockfile at the root of a Repository, may affect every
+  Component at or below its directory, and is never reported as no impact.
 
 ### Were there config changes in critical components of an app that explain pod thrashing in a cluster?
 
@@ -285,7 +360,8 @@ Terms: `connectsTo`, `readsSecretsFrom`, `runsOn`; git diff and cluster events
 (tool).
 
 - **Estate returns.** The Application's Instances that `runsOn` that cluster or a resource `within`
-  it; what each `connectsTo` and `readsSecretsFrom`, with paths; their deploy write paths.
+  it; what each `connectsTo` and `readsSecretsFrom`, with paths; the paths that declare their
+  versions.
 - **Last mile.** Diff those paths; read cluster events from the tool.
 - **Same for everyone.** "Critical" is the practitioner's word: the estate lists, it does not
   rank. Dependencies, what a workload reaches, are what blast radius is made of.
@@ -294,81 +370,89 @@ Terms: `connectsTo`, `readsSecretsFrom`, `runsOn`; git diff and cluster events
 
 ### How much does prod cost per month, and what are the most expensive resources?
 
-Terms: Deployed Resource, `madeBy`, Stack, `provisionedFor`, Cloud Account; cost store (tool).
+Terms: Deployed Resource, `madeBy`, State, `provisionedFor`, `runsOn`, Cloud Account; cost store
+(tool).
 
-- **Estate returns.** The Deployed Resources `madeBy` Stacks provisioned for prod or one of its
-  Instances, by provider id, with what each Stack is for; those made by Stacks provisioned for the
+- **Estate returns.** The Deployed Resources `madeBy` States provisioned for prod or one of its
+  Instances, by provider id, with what each State is for; those made by States provisioned for the
   Core Infrastructure prod's Instances run on, as shared; the Cloud Accounts billed, for charges
   that belong to no resource.
-- **Last mile.** Sum the rows those provider ids match and sort; report shared Core
-  Infrastructure cost as shared.
-- **Same for everyone.** Provider ids and what each Stack is provisioned for are pinned. How
-  shared cost is split is decided downstream of the estate, so the estate's answer is the exact
-  cost of what is provisioned for prod plus the shared cost beside it, never a silent split.
+- **Last mile.** Sum the rows those provider ids match and sort; report shared Core Infrastructure
+  cost as shared.
+- **Same for everyone.** Provider ids and what each State is provisioned for are pinned. How shared
+  cost is split is decided downstream of the estate, so the estate's answer is the exact cost of
+  what is provisioned for prod plus the shared cost beside it, never a silent split.
 
 ### What does a service cost across every environment?
 
-Terms: Deployed Resource, `madeBy`, Stack, `provisionedFor`; `instantiatedFrom`; cost store
-(tool).
+Terms: Component, `instantiatedAs`, State, `provisionedFor`, Deployed Resource, `madeBy`, `runsOn`,
+`resourceType`; cost store (tool).
 
-- **Estate returns.** The climb by software: Deployed Resource, `madeBy` its Stack,
-  `provisionedFor` Instance, `instantiatedFrom` Service, `memberOf` Application; a resource made by
-  a Stack provisioned for the Application joins the climb at the Application.
-- **Last mile.** Sum along that climb.
-- **Same for everyone.** The question names which climb it takes, by place or by software.
-  They agree for a service in one Application and disagree, correctly, for a shared one.
+- **Estate returns.** The Component's Instances; the Deployed Resources listed by the States
+  `provisionedFor` those Instances; and each resource one of them `runsOn` whose type only ever
+  hosts one Instance, such as a function or a container service, never a cluster or a machine. Each
+  resource is there once. Beside them, labeled as shared, everything else that a State listing such
+  a resource lists.
+- **Last mile.** Sum the rows of the first set, by provider id.
+- **Same for everyone.** Whether a type hosts one Instance is a property of the type, copied exactly
+  from its source. Shared cost is reported beside the sum and never split.
 
 ### Show me the resources whose cost went up the most in the last 30 days.
 
 Terms: Deployed Resource, `madeBy`, `declaredAs`; cost store (tool).
 
-- **Estate returns.** Every Deployed Resource by provider id, with the Stack it is `madeBy` and
-  what that Stack is provisioned for, and the Declared Resource it is `declaredAs`.
+- **Estate returns.** Every Deployed Resource by provider id, with the State it is `madeBy` and what
+  that State is provisioned for, and the Declared Resource it is `declaredAs`.
 - **Last mile.** Two periods from the cost store, diff, rank, climb through what each is
   provisioned for.
 - **Same for everyone.** Rows land by provider id, the same string the cost store carries. A
-  Deployed Resource `madeBy` no Stack is spend no Stack the estate knows made, never "other".
+  Deployed Resource `madeBy` no State is unattributed spend, never "other".
 
 ### What is deployed that no declaration accounts for, and what does it cost?
 
-Terms: Deployed Resource, `declaredAs`, `madeBy`, `within`, Cloud Account; cost store (tool).
+Terms: Deployed Resource, `declaredAs`, `madeBy`, State, `appliedFrom`, `within`, Cloud Account,
+`ownedBy`; cost store (tool).
 
-- **Estate returns.** Every Deployed Resource with no current `declaredAs`, by provider id, with
-  the source that reported it and as of when, and the Cloud Account it is `within`, in two lists:
-  those `madeBy` a Stack, whose declaration the scan has not read, with that Stack; and those
-  `madeBy` no Stack, reported only by the provider, such as in its billing export. Also the sources
-  the scan read, so a resource whose declaration sits somewhere the scan never read is told apart
-  from one nothing the scan read declares.
+- **Estate returns.** Every Deployed Resource with no current `declaredAs`, by provider id, with the
+  source that reported it and as of when, and the Cloud Account it is `within` with the Team that
+  account is `ownedBy`, in three lists: those a State lists whose Component's code the scan has not
+  read; those a State lists where having no declaration is normal, because the Component is a
+  program or a templated chart or no Repository in the estate holds it; and those `madeBy` no State,
+  reported only by the provider or confirmed by a practitioner. Also the sources the scan read, so
+  one whose declaration sits somewhere unread is told apart from one nothing the scan read declares.
 - **Last mile.** Sum each one's rows from the cost store by provider id.
 - **Same for everyone.** The set is a query over the graph, never a search of the cloud, and each
   member cites what reported it. Whether it was built by hand, imported, or declared somewhere
-  unread is said by what the scan read, not guessed. A resource in the first list still climbs
-  through its Stack; one in the second has its cost on its Cloud Account.
+  unread is said by what the scan read, not guessed. One a State lists still climbs through that
+  State; one no State lists has its cost on its Cloud Account, reported as unattributed, and that
+  account's Team is who to ask.
 
 ### What spend could a change to this declaration affect?
 
-Terms: Declared Resource, `appliedIn`, Stack, `declaredAs`, Deployed Resource; git diff and cost
-store (tool).
+Terms: Declared Resource, `partOf`, Component, `requires`, `appliedAs`, State, `declaredAs`,
+`madeBy`, Deployed Resource; git diff and cost store (tool).
 
-- **Estate returns.** For each Declared Resource whose cited lines a change touches, and each
-  module call whose cited source is a directory the change touches: its Stack, and the Deployed
-  Resources `declaredAs` it by provider id, as of the Stack's last read record. For a Stack whose
-  record has not been read, the Stack alone, and that it is unread.
+- **Estate returns.** For each Declared Resource whose cited lines a change touches, the Deployed
+  Resources `declaredAs` it by provider id, each with its State and as of that State's last read
+  record. For a change to a module, the same for each Component that `requires` it. For a Component
+  that is a program or a templated chart, which has no Declared Resources, everything its States
+  list. A State whose record has not been read is named as unread.
 - **Last mile.** Diff the change for the files it touches; sum each touched Deployed Resource's
   recent rows from the cost store. A block the change adds is new spend of unknown size.
-- **Same for everyone.** The declarations a change touches are found by citation and by a module
-  call's source, never by evaluating the code, and what they made is what their Stack's record
-  reports. Whether the change updates or replaces each one is a plan's answer, not the estate's.
+- **Same for everyone.** The declarations a change touches are found by citation, never by
+  evaluating the code, and what they made is what the States list. Whether the change updates or
+  replaces each one is a plan's answer, not the estate's.
 
 ## Capacity and dependencies
 
 ### Can I upgrade my EKS clusters from 1.28 to 1.32 without issues? Which pods need upgrading?
 
-Terms: Core Infrastructure, Declared Resource address, `declaredAs`, `runsOn`; file reads (tool).
+Terms: Core Infrastructure, `resourceType`, Declared Resource address, `declaredAs`, `runsOn`; file
+reads (tool).
 
 - **Estate returns.** Each cluster, a Deployed Resource with the declared address it is `declaredAs`
-  and the Core Infrastructure its Stack is provisioned for; every Instance that `runsOn` it or a
-  resource `within` it; each Instance's deploy evidence pointing at its manifests.
+  its `resourceType`, and the Core Infrastructure its State is provisioned for; every Instance that
+  `runsOn` it or a resource `within` it; each Instance's deploy evidence pointing at its manifests.
 - **Last mile.** Read the declared version at the commit; read each manifest for APIs removed
   by 1.32 against the model's own knowledge.
 - **Same for everyone.** The set of manifests is the estate's. The version is a pinned read at
@@ -417,21 +501,21 @@ Terms: Deployed Resource, `declaredAs`, `connectsTo`, `runsOn`; route reads (too
 Asked of prod's state bucket, a function, prod's cluster, or a workload in that cluster.
 
 Terms: Declared Resource, Deployed Resource, Deployed Instance, `runsOn`, `within`,
-Cloud Account, Workstation Identity, `actsOn`, `assumes`, Identity, `accessedAs`, `usedIn`.
+Cloud Account, Workstation Identity, `actsOn`, `assumes`, Identity, `accessedAs`, `credentialName`.
 
 - **Estate returns.** The thing to operate, or for a Deployed Instance the resource it `runsOn`, and
   the chain of what it is `within` up to its Cloud Account; each Workstation Identity on this
   workstation that `actsOn` one of them, nearest first, with what activates it, and the Identity it
-  `assumes` where it assumes one; and the Identities the thing's Environment is `accessedAs`, with
-  each credential name and the Cloud Account it is `usedIn`. Asked of an Environment, the same for
-  each resource of a Stack `provisionedFor` it and each Deployed Instance `inScope` of it, so that
-  an Environment spanning accounts, clouds, and tools gets a credential per thing, not one for all.
+  `assumes` where it assumes one; and the Identities that Cloud Account is `accessedAs`, with each
+  credential name. Asked of an Environment, the same for each resource a State `provisionedFor` it
+  lists and each Deployed Instance `inScope` of it, so that an Environment spanning accounts,
+  clouds, and tools gets a credential per thing, not one for all.
 - **Last mile.** None: activate the first credential and, where it acts on several accounts or
   clusters, point it at the one the walk matched, never at its stored default. Where several act on
-  the same thing, one that `assumes` an Identity the Environment is `accessedAs` is the team's
-  agreed one. Whether what it acts as holds a right there is the provider's answer, given when it is
-  used. Where none acts on the thing, the local profile or context named as the Access's credential
-  name is a candidate: one read of its own configuration says what it acts on and assumes.
+  the same thing, one that `assumes` an Identity the account is `accessedAs` is the team's agreed
+  one. Whether what it acts as holds a right there is the provider's answer, given when it is used.
+  Where none acts on the thing, the local profile or context named as the Access's credential name
+  is a candidate: one read of its own configuration says what it acts on and assumes.
 - **Same for everyone.** The thing, its `within` chain, the Identities, and the accounts are read
   from the repositories at a commit and are the same for every reader. Which credentials act on them
   differs by workstation and is held only there: no graph that leaves a workstation carries a
@@ -440,47 +524,52 @@ Cloud Account, Workstation Identity, `actsOn`, `assumes`, Identity, `accessedAs`
 
 ### Which account does each of prod's credentials sign in to, and what can it do there?
 
-Terms: Environment, Identity, `accessedAs`, `usedIn`, `within`, Cloud Account; a local credential
-and the provider's reads (tool).
+Terms: Environment, State, `provisionedFor`, `madeBy`, `runsOn`, `within`, Cloud Account,
+`accessedAs`, `credentialName`, Identity; a local credential and the provider's reads (tool).
 
-- **Estate returns.** Each Identity prod is `accessedAs`, with the credential name and the Cloud
-  Account each Access is `usedIn`, and the Cloud Account each Identity is `within`, each cited to
-  the line it is read from, pinned to a commit.
+- **Estate returns.** The Cloud Accounts that prod's resources and what its Instances `runsOn` are
+  `within`; the Identities each is `accessedAs`, with the credential name and the Cloud Account each
+  Identity is itself `within`, each cited to the line it is read from, pinned to a commit.
 - **Last mile.** Sign in with the local credential that maps to one, and ask the provider what it
   can do in that account now.
-- **Same for everyone.** The accounts are read from the repositories at a commit, and an Identity
-  used in two accounts is two Accesses, so no reader guesses which account a credential is for.
-  What a credential grants is the provider's, read live, never a value the estate holds.
+- **Same for everyone.** The accounts are read from what prod's things are within, and an Identity
+  used in two accounts is on both, so no reader guesses which account a credential is for. An
+  account with no `accessedAs` is reported as having none recorded. What a credential grants is the
+  provider's, read live, never a value the estate holds.
 
-### If this state bucket is exposed, which Stacks' records does it expose?
+### If this state bucket is exposed, which States' records does it expose?
 
 Asked of a bucket, a hosted state service, or any holder of a record.
 
-Terms: Stack, `recordedIn`, `provisionedFor`, Declared Resource, `appliedIn`, `readsSecretsFrom`.
+Terms: State, `recordedIn`, `provisionedFor`, `madeBy`, Declared Resource, `declaredAs`,
+`readsSecretsFrom`.
 
-- **Estate returns.** Every Stack `recordedIn` the holder, with its location there and what it is
-  `provisionedFor`; and, for each, its Declared Resources, including those a secret is read from
+- **Estate returns.** Every State `recordedIn` the holder, with its location there and what it is
+  `provisionedFor`; and, for each, the resources it lists, including those a secret is read from
   (`readsSecretsFrom`), whose values its record may hold.
 - **Last mile.** Read the holder's access policy for who can read it.
 - **Same for everyone.** The set is a walk over cited `recordedIn`, never a listing of the holder.
-  A Stack whose record location is unread is not in the set, and the answer says how many Stacks
-  have no `recordedIn`, so an empty answer is not read as "nothing exposed".
+  The answer says how many States have no `recordedIn`, so an empty answer is not read as "nothing
+  exposed".
 
 ### If this repository is compromised, what can it reach?
 
-Terms: Pipeline; Identity, Declared Resource, `trusts`, `resolvedFrom`, `within`; policy reads
-(tool).
+Terms: Pipeline; Identity, Declared Resource, `trusts`, `resolvedFrom`, `within`; the sources a scan
+read; policy reads (tool).
 
-- **Estate returns.** The repository's Pipelines, and every declared role or Identity that `trusts`
-  one of them or anything already reached, where at a role whose declaration stands for one
-  principal the walk continues from both the declaration and the Identity `resolvedFrom` it, so that
-  a role whose policy names the Identity rather than the declaration is still reached, and where one
-  declaration stands for several principals it continues only from the Identity reached, which is
-  what a policy naming one of those principals `trusts`; and the Cloud Account or cluster each is
-  `within`, each cited to its trust policy.
-- **Last mile.** Read each role's cited policy for what it permits.
-- **Same for everyone.** The set of roles is a walk over declared trust, never a search across
-  the repositories that declare roles.
+- **Estate returns.** Three groups. First, every declared role or Identity that `trusts` the
+  repository, one of its Pipelines, or anything already reached, with the Cloud Account or cluster
+  each is `within`, each cited to its trust policy; at a role whose declaration stands for one
+  principal the walk continues from both the declaration and the Identity `resolvedFrom` it, and
+  where one declaration stands for several it continues only from the Identity reached. Second, the
+  roles that might trust it, because their policy covers a pattern of repositories or no `trusts` is
+  recorded for them, each with its cited policy. Third, what cannot be said: the repositories and
+  accounts that hold roles and have not been read.
+- **Last mile.** Read each cited policy in the second group for whether it covers the repository,
+  and in the first for what the role permits.
+- **Same for everyone.** The first group is a walk over declared trust, never a search across the
+  repositories that declare roles. A role is never reported as not reached because no `trusts` is
+  recorded.
 
 ### Which pipelines act in this account, and as what?
 
@@ -496,30 +585,28 @@ Terms: Pipeline, Identity, `runsAs`, `within`, Cloud Account; policy reads (tool
 
 ### Where is this identity declared, and what applies its declaration?
 
-Terms: Identity, `resolvedFrom`, Declared Resource, `declaredIn`, `appliedIn`, `provisionedFor`,
-Pipeline, `deploys`.
+Terms: Identity, `resolvedFrom`, Declared Resource, `declaredIn`, `partOf`, Component, `appliedAs`,
+State, `provisionedFor`, `deploys`.
 
 - **Estate returns.** The Declared Resource the Identity is `resolvedFrom`, with the line that
-  declares it, pinned to a commit; the Repository that resource is `declaredIn`; what the Stack it
-  is `appliedIn` is `provisionedFor`; and the Pipeline and job that `deploys` that. For an Identity
-  with no `resolvedFrom`, no declaration, and the answer says so.
+  declares it, pinned to a commit; the Repository that resource is `declaredIn` and the Component it
+  is `partOf`; what that Component's States are `provisionedFor`; and what `deploys` each of those,
+  with its job. For an Identity with no `resolvedFrom`, no declaration, and the answer says so.
 - **Last mile.** None for where. One read of the cited declaration for how it is configured.
-- **Same for everyone.** The declaration is joined by the provider's identifier, never by a
-  matching name, and the Repository and what it is provisioned for are the Declared Resource's and
-  its Stack's.
+- **Same for everyone.** The declaration is joined by the provider's identifier, never by a matching
+  name.
 
 ### Which declared roles are unused in this estate?
 
-Terms: Declared Resource, Identity, `resolvedFrom`, `runsAs`, `accessedAs`, `assumes`.
+Terms: Declared Resource, `resourceType`, `partOf`, Identity, `resolvedFrom`, `runsAs`,
+`accessedAs`, `assumes`.
 
-- **Estate returns.** For each source kind whose declared address names the resource's type, the
-  Declared Resources whose address is a role's or a service account's, in two lists. First, those
-  an Identity is `resolvedFrom` that no workload or pipeline `runsAs` and no Environment is
-  `accessedAs`. Second, those no Identity is `resolvedFrom`, reported as unresolved, not as unused:
-  the identifier may be unread, or what acts as the role may be. Each comes with its declaring line
-  and what it is provisioned for. Declarations of a source kind whose address does not name the
-  type are named as
-  not classified.
+- **Estate returns.** The Declared Resources whose `resourceType` is a role's or a service
+  account's, in two lists. First, those an Identity is `resolvedFrom` that no workload or pipeline
+  `runsAs` and no Cloud Account is `accessedAs`. Second, those no Identity is `resolvedFrom`,
+  reported as unresolved, not as unused: the identifier may be unread, or what acts as the role may
+  be. Each comes with its declaring line and its Component. Components that are programs or
+  templated charts declare no resources the estate holds, and are named as not covered.
 - **Last mile.** For the first list, one query to the provider for whether the principal was used,
   by the Identity's identifier. None for the second, which has no identifier to query by.
 - **Same for everyone.** Both lists are relative to the sources the estate has read, which the
@@ -555,16 +642,16 @@ Terms: `within`, `connectsTo`, `runsOn`, `networkRole`, `inScope`.
 
 ### Which networks are prod's own, and which hold Instances of more than one Environment?
 
-Terms: `networkRole`, `appliedIn`, `madeBy`, `provisionedFor`, `inScope`; the placement walk.
+Terms: `networkRole`, `madeBy`, `provisionedFor`, `inScope`; the placement walk.
 
-- **Estate returns.** The networks of Stacks `provisionedFor` prod, through `appliedIn` for those
-  declared and `madeBy` for those a record reports; for each network prod's Instances are placed
-  in, what its Stack is provisioned for, and the Scopes of every Instance placed in it.
+- **Estate returns.** The networks listed by States `provisionedFor` prod; for each network prod's
+  Instances are placed in, what its State is provisioned for, and the Scopes of every Instance
+  placed in it.
 - **Last mile.** None.
-- **Same for everyone.** What it is provisioned for is read from what applies its Stack and use
-  from placement, and the two are reported apart. A Core Infrastructure network only prod uses is
-  not shared; an Environment's network that another Environment's Instances are placed in is use
-  across Environments, a gap worth surfacing.
+- **Same for everyone.** What it is provisioned for is read from its State and use from placement,
+  and the two are reported apart. A Core Infrastructure network only prod uses is not shared; an
+  Environment's network that another Environment's Instances are placed in is use across
+  Environments, a gap worth surfacing.
 
 ### Which account and region is this network in?
 
@@ -728,7 +815,8 @@ Terms: `connectsTo`, External System, `provider`, `instantiatedFrom`; the placem
 reads (tool).
 
 - **Estate returns.** The Instances that `connectsTo` an External System whose provider is
-  `on-premises`, each with its Service; the hybrid connectors attached to each Instance's networks.
+  `on-premises`, each with the Components it is `instantiatedFrom`; the hybrid connectors attached
+  to each Instance's networks.
 - **Last mile.** Which of those connectors carries a dependency: one read of the cited routes for
   the system's address.
 - **Same for everyone.** The dependency is read from the Instance's configuration, and the system
@@ -739,13 +827,13 @@ reads (tool).
 
 ### Which declaration declares this network or connector, and which pipeline deploys it?
 
-Terms: `declaredAs`, `declaredIn`, `appliedIn`, `provisionedFor`, `deploys`.
+Terms: `declaredAs`, `declaredIn`, `partOf`, `madeBy`, `provisionedFor`, `deploys`.
 
 - **Estate returns.** The Declared Resource it is, or is `declaredAs`, with its Repository, address,
-  and applied configuration; what its Stack is `provisionedFor`; the Pipeline and job that `deploys`
-  that.
+  and Component; the State it is `madeBy`, and what that is `provisionedFor`; the Pipeline and job,
+  or the agent, that `deploys` that.
 - **Last mile.** None.
-- **Same for everyone.** The Pipeline is reached through what its Stack is provisioned for, never a
+- **Same for everyone.** The deployer is reached through what the State is provisioned for, never a
   search for which job applies a directory.
 
 ### Which agent recorded this network fact, and is it older than its declaration's last change?
@@ -762,15 +850,15 @@ Terms: `prov:wasDerivedFrom`, `prov:wasGeneratedBy`, `prov:wasAttributedTo`,
 
 ### Which networks and connectors are Core Infrastructure's rather than one Environment's?
 
-Terms: `networkRole`, `appliedIn`, `madeBy`, `provisionedFor`.
+Terms: `networkRole`, `madeBy`, `provisionedFor`.
 
-- **Estate returns.** Each resource whose role is `network` or `connector`, with what its Stack is
-  `provisionedFor`, through `appliedIn` for one declared and `madeBy` for one a record reports: an
-  Environment, a Core Infrastructure, an Application, or a Deployed Instance; and those `madeBy` no
-  Stack, which are for nothing.
+- **Estate returns.** Each Deployed Resource whose role is `network` or `connector`, with what its
+  State is `provisionedFor`: an Environment, a Core Infrastructure, an Application, or a Deployed
+  Instance; and those `madeBy` no State, which are for nothing the estate can name. Apart from them,
+  each declared one that no State is known to have made.
 - **Last mile.** None.
-- **Same for everyone.** What it is for is read from what applies its Stack. One no Stack made is
-  listed as a gap, never counted as shared.
+- **Same for everyone.** What it is for is held once, on its State. One no State lists is reported
+  as a gap, never counted as shared.
 
 ## Network migration
 
@@ -832,43 +920,38 @@ is reported apart, as keeping none in the repositories the estate read, or not r
 
 ### If prod's data is deleted or corrupted, which copies survive it, and where are they?
 
-Terms: `copiedTo`, `copyKind`, `copyRegion`, `region`, `within`, `provisionedFor`, `connectsTo`;
+Terms: `copiedTo`, `copyKind`, `region`, `within`, `madeBy`, `provisionedFor`, `connectsTo`;
 declaration reads (tool).
 
-- **Estate returns.** Prod's Instances, such as a database deployed from a chart; the resources of
-  Stacks `provisionedFor` prod or one of its Instances, and those prod's Instances `connectsTo`;
-  for each, every holder it is `copiedTo` with `copyKind` `backup`, with the holder's Cloud Account
-  and region, the Copy's `copyRegion` and `configuredBy`, each with its citation; the Instances and
+- **Estate returns.** Prod's Instances, such as a database deployed from a chart; the resources
+  listed by States `provisionedFor` prod or one of its Instances, and those prod's Instances
+  `connectsTo`; for each, every holder it is `copiedTo` with `copyKind` `backup`, with the holder's
+  Cloud Account and region and the Copy's `configuredBy`, each with its citation; the Instances and
   resources with no backup recorded, each as read or not read.
-- **Last mile.** Which of the Instances and resources with no backup hold data: one read of each
-  one's cited declaration. How long a backup is kept, and whether it outlives the deletion of the
-  resource itself, as copies a provider keeps for a resource may not, is one read of the declaration
-  that configures it.
-- **Same for everyone.** A replica is never counted as surviving a deletion, because the kind is
-  read from the declaration that makes the copy and is on the relation, not inferred from a name
-  such as `-backup`.
+- **Last mile.** One read of each resource's cited declaration, or of the provider, for the backups
+  the provider keeps for it, how long they are kept, and whether they outlive the deletion of the
+  resource; for one with no backup recorded, the same read says whether it holds data.
+- **Same for everyone.** Backups a provider keeps for a resource are that resource's setting, so the
+  answer names every resource that read remains for, and never reports one as unprotected before it.
+  A replica is never counted as surviving a deletion, because the kind is read from the declaration
+  that makes the copy and is on the relation, not inferred from a name such as `-backup`.
 
 ### If this account or region is lost, where else does prod's data exist?
 
-Terms: `copiedTo`, `copyKind`, `copyRegion`, `region`, `within`; Cloud Account.
+Terms: `copiedTo`, `copyKind`, `region`, `within`; Cloud Account.
 
 - **Estate returns.** Prod's resources `within` the account or in the region, through `declaredAs`,
   and prod's Instances placed there, through the resource each `runsOn`; for each, every holder it
-  is `copiedTo` of either kind, with each of the copy's recorded locations, classed one by one as
-  inside the lost account or region or outside it: its holder's account, and its Copy's `copyRegion`
-  values, or the holder's own `region` where the holder is not the source, because a holder that
-  keeps its own copies is placed where the source is, not where its copies are; an Instance holder's
-  account and region are those of the resource it `runsOn`; so a copy with a location on each side
-  is listed on both; each resource's other `region` values; the copies whose location is not
-  recorded.
-- **Last mile.** None for which copies have a location outside. Whether a resource placed in
-  several regions keeps a complete copy in each, rather than dividing its data between them, is
-  one read of its cited declaration; its placements are never read as survival on their own. A
-  copy whose region is not recorded is one read of its configuring declaration, and where that
-  names none, the provider's default location is a question to the provider.
+  is `copiedTo` of either kind, as inside the lost account or region or outside it, by the holder's
+  account and `region`, an Instance holder's being those of the resource it `runsOn`; each
+  resource's other `region` values; the copies whose holder's region is not recorded.
+- **Last mile.** None for which copies are held outside. Whether a resource placed in several
+  regions keeps a complete copy in each, rather than dividing its data between them, and where the
+  backups a provider keeps for it are, is one read of its cited declaration or of the provider. A
+  holder whose region is not recorded is one read of its declaration.
 - **Same for everyone.** Inside and outside are `within` and the region overlap rule over values
-  copied verbatim; a copy the provider keeps for a resource is held by that resource, so it is never
-  read as outside an account it is lost with.
+  copied verbatim. Backups a provider keeps for a resource are never listed as a place outside
+  without that read, because they are commonly lost with the account.
 
 ### If `orders-db`'s region fails, where is its replica, and what connects to the primary today?
 
@@ -936,21 +1019,22 @@ Terms: `runsOn`, `inScope`, Core Infrastructure; `instantiatedFrom`.
 
 - **Estate returns.** Every Deployed Instance that `runsOn` the cluster or a resource `within` it,
   each with its Scope: an Application's Environment, or the Core Infrastructure whose declaration
-  installs it, such as an ingress controller or a CI runner; each Instance's Service.
+  installs it, such as an ingress controller or a CI runner; the Components each Instance is
+  `instantiatedFrom`, or its image reference for public software.
 - **Last mile.** None for what is declared. What is running now is a query to the cluster.
 - **Same for everyone.** Platform software has a Scope like any other, so it is never left out
   for lacking an Application.
 
 ### What breaks if this cluster is deleted?
 
-Terms: `connectsTo`, `provisionedFor`, `trusts`, `resolvedFrom`, `runsOn`; Deployed Resource,
-`declaredAs`.
+Terms: `connectsTo`, `madeBy`, `provisionedFor`, `trusts`, `resolvedFrom`, `runsOn`; Deployed
+Resource, `declaredAs`.
 
 - **Estate returns.** The Instances that `runsOn` it or a resource `within` it; what it
-  `connectsTo`, its subnets and security groups, and whatever else `connectsTo` those; the Declared
-  Resources applied in the same Stack, which share its declaration; every declared role or Identity
-  that `trusts` its OIDC provider, and each Identity `resolvedFrom` one of those roles; the Deployed
-  Resources `declaredAs` each, with their as-of; the Core Infrastructure its Stack is provisioned
+  `connectsTo`, its subnets and security groups, and whatever else `connectsTo` those; the other
+  resources its State lists, which are applied with it; every declared role or Identity that
+  `trusts` its OIDC provider, and each Identity `resolvedFrom` one of those roles; the Deployed
+  Resources `declaredAs` each, with their as-of; the Core Infrastructure its State is provisioned
   for, the Pipeline job that `deploys` it, and the commit its declaration was read at.
 - **Last mile.** Read the cited declarations for what a shared resource would lose; whether each
   still exists is a query to the cloud. Before any plan or destroy from the declaring job, compare
