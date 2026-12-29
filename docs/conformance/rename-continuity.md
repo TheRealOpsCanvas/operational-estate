@@ -18,9 +18,9 @@ name, each with a distinct provider identifier; `user-svc-prod` `runsAs` the Ide
 established class/key pair and every relationship endpoint before editing.
 
 These labels describe fixture entities, not a prescribed key encoding. Include the forward edges
-`declaredIn`, `implementedIn`, `placedUnder`, `inScope`, `instantiatedFrom`, `within`, and `runsAs`
-just specified. Implementations may materialize inverses; comparison treats those as the same
-relations. Use a fresh baseline for each case, then repeat with successive renames to check
+`declaredIn`, `implementedIn`, `placedUnder`, `deployedInto`, `instantiatedFrom`, `within`, and
+`runsAs` just specified. Implementations may materialize inverses; comparison treats those as the
+same relations. Use a fresh baseline for each case, then repeat with successive renames to check
 accumulated aliases.
 
 Compare established identities, descriptive values, and relationship endpoints. Ignore ordering,

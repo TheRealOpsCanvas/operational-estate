@@ -68,7 +68,7 @@ A grouping is a class only where a relation needs exactly that set of classes.
 |---|---|---|
 | **Software** | Application, Component | domain of `implementedIn` |
 | **Runtime** | Deployed Instance, Declared Resource, Deployed Resource | domain of `connectsTo` and `copiedTo` |
-| **Scope** | Environment, Core Infrastructure | range of `inScope` |
+| **Scope** | Environment, Core Infrastructure | range of `deployedInto` |
 
 Scope is the named unit runtime things are placed in and provisioned for: an Application's
 Environment, or the Core Infrastructure a platform declares. Every other class sits directly under
@@ -352,7 +352,7 @@ the one that stays.
 
 Every relation joins two entities and declares its inverse. Provenance relations read from subject
 to context (`implementedIn`, `deployedFrom`, `provisionedFor`); causal relations read from cause to
-effect (`triggers`, `deploys`, `deliversTo`).
+effect (`triggers`, `deploys`, `applies`, `deliversTo`).
 
 A relation that carries data of its own, a deployment's job and variables, is stated as the
 relation, and the data is put on a **detail**: an RDF 1.2 reifier of that relation's triple. The
@@ -385,13 +385,14 @@ asserted too; the annotation syntax does this, and section 7 requires it of ever
 | `madeBy` | Deployed Resource | State | |
 | `resolvedFrom` | Identity | Declared Resource | |
 | `declaredAs` | Deployed Resource | Declared Resource | |
-| `inScope` | Deployed Instance | Scope | |
+| `deployedInto` | Deployed Instance | Scope | |
 | `implementedIn` | Software | Repository | |
 | `placedUnder` | Environment | Application | |
 | `instantiatedFrom` | Deployed Instance | Component | |
 | `deployedFrom` | Environment, Deployed Instance | Repository | path, field, commit, declared value |
 | `triggers` | Pipeline | Pipeline | job, variables sent |
-| `deploys` | Pipeline, Deployed Instance | Environment, Core Infrastructure, Application, Deployed Instance | job, variables set |
+| `deploys` | Pipeline, Deployed Instance | Deployed Instance | job, variables set |
+| `applies` | Pipeline, Deployed Instance | State, Component | job, variables set |
 | `builds` | Pipeline | Component | job, tag scheme |
 | `deliversTo` | Pipeline | Deployed Instance, Declared Resource, Deployed Resource, External System | job |
 | `pullsFrom` | Deployed Instance | Deployed Instance, Declared Resource, Deployed Resource, External System | image reference, pull secret name |
@@ -412,9 +413,9 @@ asserted too; the annotation syntax does this, and section 7 requires it of ever
 
 ### Containment
 
-`declaredIn` and `inScope` are containment: the parent is part of the child's key, so each has
+`declaredIn` and `deployedInto` are containment: the parent is part of the child's key, so each has
 exactly one. `declaredIn` is the Repository whose files declare a Pipeline, a Core Infrastructure,
-or a Declared Resource. `inScope` is the one Scope a Deployed Instance is deployed into: an
+or a Declared Resource. `deployedInto` is the one Scope a Deployed Instance is deployed into: an
 Environment, or the Core Infrastructure that installs it.
 
 `implementedIn` is the Repository whose code implements an Application, or that holds a Component's
@@ -515,12 +516,24 @@ confirmed it.
 
 ### Delivery
 
-`deploys` runs from a Pipeline to anything `provisionedFor` can name: an Environment or Deployed
-Instance it deploys into, or the Core Infrastructure or Application whose infrastructure it applies.
-It runs the same way from the Deployed Instance of an agent in a cluster that pulls and applies what
-a Repository declares. So what changes a Deployed Resource is reached from it through its State and
-what that is provisioned for. From a Pipeline, `deploys` carries the job and the variables the job
-sets, such as one that selects what it deploys.
+`deploys` runs from what rolls software out to the Deployed Instance it rolls out: a Pipeline, or a
+deployment controller, which is itself a Deployed Instance that picks up what a Repository declares
+and rolls it out. `applies` runs from the same two to the State they update when they apply a
+Component for a target. A job that installs a chart does both: it `deploys` the Instance and
+`applies` the State the chart's release leaves. So what changes a Deployed Resource is reached
+through the State it is `madeBy`, and two Pipelines that apply two roots for one Core Infrastructure
+are told apart. What deploys an Environment is what `deploys` the Instances `deployedInto` it and
+what `applies` the States `provisionedFor` it.
+
+Where no State is found for what a job applies, `applies` ends at the Component, and the target is a
+read of the cited job. Once the State is known, that relation is invalidated and one to the State is
+asserted. Both relations carry, from a Pipeline, the job and the variables the job sets, such as one
+that selects what it deploys.
+
+What only reacts to something already applied in a cluster neither `deploys` nor `applies`. A
+controller that makes a load balancer a chart asks for is not its maker, because the load balancer
+is `madeBy` the State the chart left; and an operator that starts a database a chart asks for does
+not deploy it, because whatever applied the chart does.
 
 `deployedFrom` carries the declared version. Where a file in the Repository states which version to
 deploy, its Declared Version holds the path, the field, the commit it was read at, and the value
@@ -531,8 +544,9 @@ person to review, provided it is the value at the commit the location was read a
 
 `builds` carries the job and the tag scheme, `$CI_COMMIT_SHA` or a version scheme, which links what
 is declared in an Environment to the commit it came from; the artifact itself is not modeled.
-`triggers` carries the variables one Pipeline sends another. Neither `triggers` nor `deploys` says
-whether it runs automatically or on which branch: that is the job's rule, read in the cited file.
+`triggers` carries the variables one Pipeline sends another. None of `triggers`, `deploys`, and
+`applies` says whether it runs automatically or on which branch: that is the job's rule, read in the
+cited file.
 
 A registry is where build meets runtime. A Pipeline `deliversTo` the image repository it pushes to,
 and a Deployed Instance `pullsFrom` the one its manifest's image reference names, with that
@@ -1066,10 +1080,10 @@ Core Infrastructure, Identity, and Cloud Account.
 
 **A detail is keyed by the relation it reifies**, meaning its source's key, the relation, and its
 target's key, and, where one relation can have several details, by what tells them apart: the job
-for a `triggers`, `deploys`, `builds`, `deliversTo`, `runsAs`, or `restoresFrom`, the secret path
-for a `readsSecretsFrom`, the path and field for a `deployedFrom`, the job or location for a
-`parametersFrom`, and the copy kind and what configures it, with its job, where it has one, for a
-`copiedTo`. An `observedBy` or `pullsFrom` has at most one detail. A detail is named by an
+for a `triggers`, `deploys`, `applies`, `builds`, `deliversTo`, `runsAs`, or `restoresFrom`, the
+secret path for a `readsSecretsFrom`, the path and field for a `deployedFrom`, the job or location
+for a `parametersFrom`, and the copy kind and what configures it, with its job, where it has one,
+for a `copiedTo`. An `observedBy` or `pullsFrom` has at most one detail. A detail is named by an
 identifier derived from its key, never a blank node, so two graphs that say the same thing about one
 relation merge into one detail.
 
@@ -1095,8 +1109,8 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
 - A detail is named by an identifier derived from its key, never a blank node.
 - A detail reifies exactly one relation, that relation carries data, and it is asserted.
 - A relation's data is on a detail of that relation: a `job` is on a `triggers`, `deploys`,
-  `builds`, `deliversTo`, `runsAs`, or `restoresFrom`, or on a `copiedTo` a Pipeline configures,
-  never on a `readsSecretsFrom`.
+  `applies`, `builds`, `deliversTo`, `runsAs`, or `restoresFrom`, or on a `copiedTo` a Pipeline
+  configures, never on a `readsSecretsFrom`.
 - Every `copiedTo` has a Copy, and every Copy carries its `copyKind`.
 - A Copy carries a `job` exactly when a Pipeline is what it is `configuredBy`.
 - A source a Restore `restoresCopyOf` is `copiedTo` the holder its `restoresFrom` ends at, or is
@@ -1115,8 +1129,10 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
   `prov:invalidatedAtTime`.
 - A State is `appliedFrom` at most one Component; one with none is not an error.
 - An Environment has exactly one asserted Application.
-- A Pipeline that `deploys` an Environment or Instance is in one of the Repositories it is
-  `deployedFrom`.
+- A Pipeline that `deploys` an Instance is in one of the Repositories the Instance is
+  `deployedFrom`, and one that `applies` a State `provisionedFor` an Environment is in one of the
+  Repositories the Environment is `deployedFrom`.
+- `applies` never ends at a Component of kind `code`.
 - `ownedBy` targets only a Team.
 - A `readsSecretsFrom` carries no secret value, and no key carries one.
 - A Deployed Resource has at most one `declaredAs` with no `prov:invalidatedAtTime`, and at most
@@ -1477,8 +1493,19 @@ change once the provider's full name is read.
 
 **The declared version is on `deployedFrom`, not `deploys`.** Which version is declared is a fact of
 the Repository an Instance is deployed from, whoever applies it. On `deploys` it was missing
-wherever an agent in the cluster pulls, and one Instance in several places could not state each
+wherever a deployment controller rolls out, and one Instance in several places could not state each
 version.
+
+**`deploys` and `applies` are two relations.** Rolling software out and applying infrastructure code
+are different acts on different things. An earlier draft had one relation that ended at what the
+infrastructure was for, which said a Pipeline deploys an Environment, and named every Pipeline of a
+Core Infrastructure for each of its resources. A deployment controller is no class of its own: it
+has a version, an owner, and a cluster it runs on like any Instance, and a `deploys` from it is what
+says it deploys.
+
+**`deployedInto` rather than `runsIn`.** Which Scope an Instance belongs to is what its deployment
+says, where "runs" is a live fact, and a name one letter from `runsOn` would be read as it. It pairs
+with `deployedFrom`.
 
 **One relation for where an Instance runs.** An earlier draft had a second, `providedAs`, for an
 Instance that is its resource, such as a serverless function. Every question that used either used

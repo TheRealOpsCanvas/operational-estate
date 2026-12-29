@@ -45,10 +45,11 @@ live half that belongs to a tool or git.
 
 ### Which code repositories deploy which application environments?
 
-Terms: `deployedFrom`; Pipeline, `deploys`.
+Terms: `deployedFrom`, `deployedInto`, `provisionedFor`; Pipeline, `deploys`, `applies`.
 
 - **Estate returns.** Every Environment's `deployedFrom` Repositories; with pipelines, the Pipelines
-  in those Repositories and their `deploys` edges per job.
+  in those Repositories that `deploys` an Instance `deployedInto` the Environment or `applies` a
+  State `provisionedFor` it, per job.
 - **Last mile.** None.
 - **Same for everyone.** Committed facts on stable keys with the citation that established each.
 
@@ -57,19 +58,19 @@ Terms: `deployedFrom`; Pipeline, `deploys`.
 Terms: Pipeline, Deployed Instance, `deploys`.
 
 - **Estate returns.** The Instance; each `deploys` edge into it, from the Pipeline and job that
-  deploy it or from the Deployed Instance of the agent that pulls and applies it; the job's rule,
-  cited.
+  deploy it or from the deployment controller, itself a Deployed Instance, that rolls it out; the
+  job's rule, cited.
 - **Last mile.** None for "what". One read of the cited rule for "is it gated".
 - **Same for everyone.** The job and its citation are pinned; nobody interprets the rule on the
   estate's behalf.
 
 ### What happens when I merge to `main` in this repository?
 
-Terms: Pipeline, `triggers`, `deploys`; one file read (tool).
+Terms: Pipeline, `triggers`, `deploys`, `applies`; one file read (tool).
 
 - **Estate returns.** From the Repository: its Pipeline, each `triggers` edge with the variables it
-  sends and the target Pipeline's key. From the target Pipeline: its `deploys` edges per job and
-  their targets.
+  sends and the target Pipeline's key. From the target Pipeline: its `deploys` and `applies` edges
+  per job and their targets.
 - **Last mile.** Two steps on stable keys, then one read of the cited rule where the question
   turns on a gate.
 - **Same for everyone.** A chain of connections on keys the model can re-resolve, rather than a
@@ -91,7 +92,7 @@ Terms: Deployed Resource, `madeBy`, State, `provisionedFor`, `appliedFrom`; Decl
 
 ### What team is accountable for this application, or for what it runs?
 
-Terms: Team, `ownedBy`, State, `madeBy`, `provisionedFor`, `inScope`, `placedUnder`.
+Terms: Team, `ownedBy`, State, `madeBy`, `provisionedFor`, `deployedInto`, `placedUnder`.
 
 - **Estate returns.** For an Application, a Core Infrastructure, a Repository, or a Cloud Account,
   the Team it is stated to be `ownedBy`, with the catalog that names it or the agent that confirmed
@@ -121,8 +122,8 @@ file (tool).
 
 ### Which Environments are production, and what runs in them?
 
-Terms: Environment, `environmentTier`, `inScope`, State, `madeBy`, `provisionedFor`, `runsOn`, Core
-Infrastructure.
+Terms: Environment, `environmentTier`, `deployedInto`, State, `madeBy`, `provisionedFor`, `runsOn`,
+Core Infrastructure.
 
 - **Estate returns.** Every Environment whose confirmed `environmentTier` is `production`, with the
   agent that confirmed it; each one's Deployed Instances, the States provisioned for it and what
@@ -150,7 +151,7 @@ scan read.
 
 ### What does this software's former name refer to after a rename?
 
-Terms: `key`, `name`, `alternateName`, `componentPath`, `placedUnder`, `inScope`,
+Terms: `key`, `name`, `alternateName`, `componentPath`, `placedUnder`, `deployedInto`,
 `instantiatedFrom`.
 
 - **Estate returns.** The established entity with its current and alternate names, its unchanged
@@ -170,7 +171,7 @@ Deployed Resource, `madeBy`, `declaredAs`.
   `recordAddress`, the holder it is `recordedIn`, and the location there as written, each cited to
   the lines that set it; whether a scan read the record, and as of when; and the Deployed Resources
   it lists. For a State with no `recordedIn`, that its holder is not in the estate. For a Component
-  with no State, that no State was found, and the Pipeline jobs that apply it.
+  with no State, that no State was found, and the Pipeline jobs that `applies` the Component.
 - **Last mile.** Read the record at the location, with a credential that reaches its holder.
 - **Same for everyone.** The location is read from cited files and never guessed. Until the record
   is read, what the State made is "not read", never nothing, and a Component with no State is "no
@@ -204,7 +205,7 @@ Terms: Component, `appliedAs`, State, `provisionedFor`, `parametersFrom`, Parame
 
 ### What software makes up this Application?
 
-Terms: Application, Environment, `placedUnder`, `inScope`, `instantiatedFrom`, State,
+Terms: Application, Environment, `placedUnder`, `deployedInto`, `instantiatedFrom`, State,
 `provisionedFor`, `appliedFrom`, Component, `requires`.
 
 - **Estate returns.** The Components the Instances in its Environments are `instantiatedFrom`; the
@@ -239,9 +240,9 @@ Terms: `deployedFrom`, Declared Version, `writesPath`, `writesField`, `atCommit`
 
 Terms: Pipeline; `observedBy` a CI system; CI system (tool).
 
-- **Estate returns.** Every Pipeline that deploys, and what its CI system knows it by: its
-  repository and path for GitHub Actions or GitLab, which its key already holds, or the job,
-  project, or pipeline name `observedBy` carries for Jenkins, CircleCI, or Buildkite.
+- **Estate returns.** Every Pipeline that `deploys` or `applies` anything, and what its CI system
+  knows it by: its repository and path for GitHub Actions or GitLab, which its key already holds, or
+  the job, project, or pipeline name `observedBy` carries for Jenkins, CircleCI, or Buildkite.
 - **Last mile.** One query per CI system for recent runs by those identifiers.
 - **Same for everyone.** The identifiers are the same strings for everyone; the CI system is
   the source of truth for runs. Without them, "ask Jenkins" has nothing to ask with.
@@ -257,7 +258,7 @@ logs (tool).
 
 ### Show me every app that changed in the last 24 hours, with links to the pipelines.
 
-Terms: `inScope`, `instantiatedFrom`, Component, `componentPath`, `implementedIn`; Pipeline;
+Terms: `deployedInto`, `instantiatedFrom`, Component, `componentPath`, `implementedIn`; Pipeline;
 `observedBy` a CI system; git and CI system (tool).
 
 - **Estate returns.** Each Application's Components with the path and Repository of each; each
@@ -270,11 +271,11 @@ Terms: `inScope`, `instantiatedFrom`, Component, `componentPath`, `implementedIn
 
 ### Which recent deployments changed both infrastructure and application behavior?
 
-Terms: `deploys` with its variables; `deployedFrom` and its Declared Version; Declared Resource
-address; git diff (tool).
+Terms: `deploys` and `applies` with their variables; `deployedFrom` and its Declared Version;
+Declared Resource address; git diff (tool).
 
-- **Estate returns.** Recent `deploys` edges, the variables each job sets, such as one selecting
-  infrastructure or configuration, and the paths that declare each version; every Declared
+- **Estate returns.** The `deploys` and `applies` edges, the variables each job sets, such as one
+  selecting infrastructure or configuration, and the paths that declare each version; every Declared
   Resource's address in the same Repository.
 - **Last mile.** For each run's commit, diff it: did it touch a resource declaration and
   application code?
@@ -331,9 +332,9 @@ Terms: `deployedFrom` and its Declared Version; Declared Resource, `declaredAs`,
 
 ### What is impacted if this Component changes?
 
-Terms: Component, `componentPath`, `requires`, `instantiatedAs`, `inScope`, `deployedFrom` and its
-Declared Version, `connectsTo`, `runsOn`, `within`, `appliedAs`, State, `provisionedFor`, `madeBy`,
-Declared Resource, `partOf`, `declaredAs`, `ownedBy`; git diff and file reads (tool).
+Terms: Component, `componentPath`, `requires`, `instantiatedAs`, `deployedInto`, `deployedFrom` and
+its Declared Version, `connectsTo`, `runsOn`, `within`, `appliedAs`, State, `provisionedFor`,
+`madeBy`, Declared Resource, `partOf`, `declaredAs`, `ownedBy`; git diff and file reads (tool).
 
 - **Estate returns.** Every Component that `requires` it, directly or through others. For it and
   each of those: its Instances, with their Scope and declared version; what `connectsTo` each of
@@ -508,7 +509,7 @@ Cloud Account, Workstation Identity, `actsOn`, `assumes`, Identity, `accessedAs`
   workstation that `actsOn` one of them, nearest first, with what activates it, and the Identity it
   `assumes` where it assumes one; and the Identities that Cloud Account is `accessedAs`, with each
   credential name. Asked of an Environment, the same for each resource a State `provisionedFor` it
-  lists and each Deployed Instance `inScope` of it, so that an Environment spanning accounts,
+  lists and each Deployed Instance `deployedInto` it, so that an Environment spanning accounts,
   clouds, and tools gets a credential per thing, not one for all.
 - **Last mile.** None: activate the first credential and, where it acts on several accounts or
   clusters, point it at the one the walk matched, never at its stored default. Where several act on
@@ -586,11 +587,11 @@ Terms: Pipeline, Identity, `runsAs`, `within`, Cloud Account; policy reads (tool
 ### Where is this identity declared, and what applies its declaration?
 
 Terms: Identity, `resolvedFrom`, Declared Resource, `declaredIn`, `partOf`, Component, `appliedAs`,
-State, `provisionedFor`, `deploys`.
+State, `provisionedFor`, `applies`.
 
 - **Estate returns.** The Declared Resource the Identity is `resolvedFrom`, with the line that
   declares it, pinned to a commit; the Repository that resource is `declaredIn` and the Component it
-  is `partOf`; what that Component's States are `provisionedFor`; and what `deploys` each of those,
+  is `partOf`; what that Component's States are `provisionedFor`; and what `applies` each State,
   with its job. For an Identity with no `resolvedFrom`, no declaration, and the answer says so.
 - **Last mile.** None for where. One read of the cited declaration for how it is configured.
 - **Same for everyone.** The declaration is joined by the provider's identifier, never by a matching
@@ -632,7 +633,7 @@ Terms: `runsOn`, `connectsTo`, `within`, `networkRole`, `declaredAs`.
 
 ### Which Deployed Instances run in this network?
 
-Terms: `within`, `connectsTo`, `runsOn`, `networkRole`, `inScope`.
+Terms: `within`, `connectsTo`, `runsOn`, `networkRole`, `deployedInto`.
 
 - **Estate returns.** The subnets `within` the network; the resources that `connectsTo` them or the
   network itself; the Instances that `runsOn` those resources, each with its Scope.
@@ -642,7 +643,7 @@ Terms: `within`, `connectsTo`, `runsOn`, `networkRole`, `inScope`.
 
 ### Which networks are prod's own, and which hold Instances of more than one Environment?
 
-Terms: `networkRole`, `madeBy`, `provisionedFor`, `inScope`; the placement walk.
+Terms: `networkRole`, `madeBy`, `provisionedFor`, `deployedInto`; the placement walk.
 
 - **Estate returns.** The networks listed by States `provisionedFor` prod; for each network prod's
   Instances are placed in, what its State is provisioned for, and the Scopes of every Instance
@@ -825,15 +826,15 @@ reads (tool).
 
 ## Network provenance and confirmation
 
-### Which declaration declares this network or connector, and which pipeline deploys it?
+### Which declaration declares this network or connector, and which pipeline applies it?
 
-Terms: `declaredAs`, `declaredIn`, `partOf`, `madeBy`, `provisionedFor`, `deploys`.
+Terms: `declaredAs`, `declaredIn`, `partOf`, `madeBy`, `provisionedFor`, `applies`.
 
 - **Estate returns.** The Declared Resource it is, or is `declaredAs`, with its Repository, address,
   and Component; the State it is `madeBy`, and what that is `provisionedFor`; the Pipeline and job,
-  or the agent, that `deploys` that.
+  or the deployment controller, that `applies` that State.
 - **Last mile.** None.
-- **Same for everyone.** The deployer is reached through what the State is provisioned for, never a
+- **Same for everyone.** What applies it is reached through its State, never a
   search for which job applies a directory.
 
 ### Which agent recorded this network fact, and is it older than its declaration's last change?
@@ -960,7 +961,7 @@ Terms: `copiedTo`, `copyKind`, `managedBackup`, `region`, `within`; Cloud Accoun
 
 ### If `orders-db`'s region fails, where is its replica, and what connects to the primary today?
 
-Terms: `copiedTo`, `copyKind`, `region`, `connectsTo`, `inScope`.
+Terms: `copiedTo`, `copyKind`, `region`, `connectsTo`, `deployedInto`.
 
 - **Estate returns.** `orders-db` and its Deployed Resources; every holder it is `copiedTo` with
   `copyKind` `replica`, with its region and Cloud Account, an Instance holder's through the resource
@@ -1023,7 +1024,7 @@ Terms: `deliversTo`, `pullsFrom`, `connectsTo`; `within`.
 
 ### What runs on this cluster, including what the platform installs?
 
-Terms: `runsOn`, `inScope`, Core Infrastructure; `instantiatedFrom`.
+Terms: `runsOn`, `deployedInto`, Core Infrastructure; `instantiatedFrom`.
 
 - **Estate returns.** Every Deployed Instance that `runsOn` the cluster or a resource `within` it,
   each with its Scope: an Application's Environment, or the Core Infrastructure whose declaration
@@ -1043,7 +1044,7 @@ Resource, `declaredAs`.
   resources its State lists, which are applied with it; every declared role or Identity that
   `trusts` its OIDC provider, and each Identity `resolvedFrom` one of those roles; the Deployed
   Resources `declaredAs` each, with their as-of; the Core Infrastructure its State is provisioned
-  for, the Pipeline job that `deploys` it, and the commit its declaration was read at.
+  for, the Pipeline job that `applies` that State, and the commit its declaration was read at.
 - **Last mile.** Read the cited declarations for what a shared resource would lose; whether each
   still exists is a query to the cloud. Before any plan or destroy from the declaring job, compare
   the declaration at its commit with the live resource: a resource changed from somewhere else,

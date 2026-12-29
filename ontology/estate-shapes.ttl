@@ -165,6 +165,18 @@ shape:EnvironmentTierShape
 # Deployment
 #################################################################
 
+shape:DeploysShape
+    a sh:NodeShape ;
+    rdfs:comment "deploys ends only at a Deployed Instance, and applies only at a State or a Component."@en ;
+    sh:targetSubjectsOf estate:deploys, estate:applies ;
+    sh:property [
+        sh:path estate:deploys ;
+        sh:class estate:DeployedInstance ;
+    ] , [
+        sh:path estate:applies ;
+        sh:or ( [ sh:class estate:State ] [ sh:class estate:Component ] ) ;
+    ] .
+
 shape:RunsOnExternalShape
     a sh:NodeShape ;
     rdfs:comment "runsOn ends at an External System only where its provider is on-premises."@en ;
@@ -313,8 +325,8 @@ shape:BuiltComponentShape
 
 shape:AppliedComponentShape
     a sh:NodeShape ;
-    rdfs:comment "Only a Component of a kind other than code is the target of an appliedFrom or a partOf."@en ;
-    sh:targetObjectsOf estate:appliedFrom, estate:partOf ;
+    rdfs:comment "Only a Component of a kind other than code is the target of an appliedFrom, a partOf, or an applies."@en ;
+    sh:targetObjectsOf estate:appliedFrom, estate:partOf, estate:applies ;
     sh:sparql [
         a sh:SPARQLConstraint ;
         sh:message "Is code, which is built and never applied." ;

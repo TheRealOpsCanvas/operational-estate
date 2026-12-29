@@ -27,7 +27,7 @@ estate:Scope
     rdfs:subClassOf estate:Entity ;
     rdfs:label "Scope"@en ;
     skos:definition "The named unit a Deployed Instance is placed in and runtime things are provisioned for: an Environment or a Core Infrastructure."@en ;
-    skos:scopeNote "A grouping, not something with individuals of its own. It exists because inScope ranges over exactly its members. Not a place: an Environment spans whatever clusters and accounts it uses."@en ;
+    skos:scopeNote "A grouping, not something with individuals of its own. It exists because deployedInto ranges over exactly its members. Not a place: an Environment spans whatever clusters and accounts it uses."@en ;
     estate:maturity "draft" .
 
 #################################################################
@@ -98,7 +98,7 @@ estate:Environment
     rdfs:subClassOf estate:Scope ;
     rdfs:label "Environment"@en ;
     skos:altLabel "app-env"@en, "the environment"@en, "stage"@en ;
-    skos:definition "A named set of runtime things belonging to one Application, as a practitioner means it, across whatever clouds, accounts, and clusters it spans. Each Application has its own. What a State provisionedFor it lists is for it; a Deployed Instance deployed into it is inScope it."@en ;
+    skos:definition "A named set of runtime things belonging to one Application, as a practitioner means it, across whatever clouds, accounts, and clusters it spans. Each Application has its own. What a State provisionedFor it lists is for it; a Deployed Instance deployed into it is deployedInto it."@en ;
     skos:scopeNote "Not the cluster or account it runs in, and not shared between Applications: what several Applications' Environments share is Core Infrastructure. It does not run; its Deployed Instances do."@en ;
     estate:keyRule "Its asserted Application name and its identifying name when its key is first established; descriptive renames of either entity preserve this key."@en ;
     estate:maturity "draft" .
@@ -233,7 +233,7 @@ estate:Identifier
     owl:members ( estate:Entity estate:Identifier estate:Detail ) .
 
 [] a owl:AllDisjointClasses ;
-    owl:members ( estate:Trigger estate:Deployment estate:Build estate:Delivery estate:SecretRead estate:Observation estate:Access estate:Pull
+    owl:members ( estate:Trigger estate:Deployment estate:Apply estate:Build estate:Delivery estate:SecretRead estate:Observation estate:Access estate:Pull
                   estate:Record estate:Assumption estate:Copy estate:Restore
                   estate:ParameterSource estate:DeclaredVersion ) .
 
@@ -273,9 +273,10 @@ estate:declares
     skos:definition "An entity a Repository's files declare."@en ;
     estate:maturity "draft" .
 
-estate:inScope
+estate:deployedInto
     a owl:ObjectProperty, owl:FunctionalProperty ;
-    rdfs:label "in scope"@en ;
+    rdfs:label "deployed into"@en ;
+    skos:altLabel "in scope"@en ;
     skos:altLabel "in environment"@en ;
     rdfs:domain estate:DeployedInstance ;
     rdfs:range estate:Scope ;
@@ -367,7 +368,7 @@ estate:deployTarget
     rdfs:label "deploy target"@en ;
     rdfs:domain estate:DeployedInstance ;
     rdfs:range xsd:string ;
-    skos:definition "What a Deployed Instance's deployment targets, such as a kube context, a cluster, or a service, exactly as the deploy job or the manifest a cluster's agent pulls writes it, cited: one value for each target."@en ;
+    skos:definition "What a Deployed Instance's deployment targets, such as a kube context, a cluster, or a service, exactly as the deploy job or the manifest a deployment controller picks up writes it, cited: one value for each target."@en ;
     skos:scopeNote "Never normalized. A target no cited file sets is asked, and the answer is a confirmation. What runsOn resolves from."@en ;
     estate:maturity "draft" .
 
@@ -727,10 +728,10 @@ estate:deploys
     a owl:ObjectProperty ;
     rdfs:label "deploys"@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( estate:Pipeline estate:DeployedInstance ) ] ;
-    rdfs:range [ a owl:Class ; owl:unionOf ( estate:Environment estate:CoreInfrastructure estate:Application estate:DeployedInstance ) ] ;
+    rdfs:range estate:DeployedInstance ;
     owl:inverseOf estate:deployedBy ;
-    skos:definition "What a Pipeline, or the Deployed Instance of an agent that pulls and applies what a Repository declares, deploys: an Environment or Deployed Instance it deploys into, or the Core Infrastructure or Application whose infrastructure it applies. Its targets are what provisionedFor names, so what changes a Deployed Resource is reached through its State."@en ;
-    skos:scopeNote "States that the deploy is declared, not whether it runs automatically or on which branch: that is a reading of the job's rule in the cited file."@en ;
+    skos:definition "A Deployed Instance that a Pipeline, or a deployment controller, rolls out. A deployment controller is itself a Deployed Instance, one that picks up what a Repository declares and rolls it out."@en ;
+    skos:scopeNote "Not applying infrastructure code, which is applies. Not what only reacts to something already applied in a cluster, such as an operator that starts a database a chart asks for: whatever applied the chart deploys it. States that the deploy is declared, not whether it runs automatically or on which branch: that is a reading of the job's rule in the cited file."@en ;
     estate:maturity "draft" .
 
 estate:deployedBy
@@ -744,7 +745,32 @@ estate:Deployment
     rdfs:subClassOf estate:Detail ;
     rdfs:label "Deployment"@en ;
     estate:detailOf estate:deploys ;
-    skos:definition "The details of a deploys: for a Pipeline, the job and the variables it sets. An agent's deploys has no job."@en ;
+    skos:definition "The details of a deploys: for a Pipeline, the job and the variables it sets. A deployment controller's deploys has no job."@en ;
+    estate:keyRule "The relation it reifies, and its job."@en ;
+    estate:maturity "draft" .
+
+estate:applies
+    a owl:ObjectProperty ;
+    rdfs:label "applies"@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:Pipeline estate:DeployedInstance ) ] ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( estate:State estate:Component ) ] ;
+    owl:inverseOf estate:appliedBy ;
+    skos:definition "The State a Pipeline, or a deployment controller, updates when it applies a Component for a target. Where no State is found for what it applies, the Component, until the State is known."@en ;
+    skos:scopeNote "Not deploys, which ends at the software rolled out; a job that installs a chart does both. Not appliedFrom, which says what code a State came from. Never ends at a code Component, which is built. Where it ends at a Component, the target is a read of the cited job. States that the job is declared, not whether it runs automatically or on which branch."@en ;
+    estate:maturity "draft" .
+
+estate:appliedBy
+    a owl:ObjectProperty ;
+    rdfs:label "applied by"@en ;
+    skos:definition "The inverse of applies."@en ;
+    estate:maturity "draft" .
+
+estate:Apply
+    a owl:Class ;
+    rdfs:subClassOf estate:Detail ;
+    rdfs:label "Apply"@en ;
+    estate:detailOf estate:applies ;
+    skos:definition "The details of an applies: for a Pipeline, the job and the variables it sets. A deployment controller's applies has no job."@en ;
     estate:keyRule "The relation it reifies, and its job."@en ;
     estate:maturity "draft" .
 
@@ -1112,7 +1138,7 @@ estate:systemKind
 estate:job
     a owl:DatatypeProperty, owl:FunctionalProperty ;
     rdfs:label "job"@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:Trigger estate:Deployment estate:Build estate:Delivery estate:Assumption estate:Restore estate:Copy estate:ParameterSource ) ] ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:Trigger estate:Deployment estate:Apply estate:Build estate:Delivery estate:Assumption estate:Restore estate:Copy estate:ParameterSource ) ] ;
     rdfs:range xsd:string ;
     skos:definition "The job in the source Pipeline a relation comes from."@en ;
     estate:maturity "draft" .
@@ -1120,7 +1146,7 @@ estate:job
 estate:variable
     a owl:DatatypeProperty ;
     rdfs:label "variable"@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:Trigger estate:Deployment ) ] ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:Trigger estate:Deployment estate:Apply ) ] ;
     rdfs:range xsd:string ;
     skos:definition "A variable a Trigger sends or a Deployment's job sets, as NAME=value."@en ;
     skos:scopeNote "Never a secret's value."@en ;

@@ -340,11 +340,11 @@ BROKEN = """
 :p1 estate:deploys :i1 {| estate:job "unnamed" |} .
 :unasserted rdf:reifies <<( :p1 estate:deploys :i2 )>> ; estate:job "deploy-dev" .
 :two rdf:reifies <<( :p1 estate:deploys :i1 )>>, <<( :p1 estate:builds :s1 )>> .
-:plain rdf:reifies <<( :i1 estate:inScope :e1 )>> .
+:plain rdf:reifies <<( :i1 estate:deployedInto :e1 )>> .
 :wrong rdf:reifies <<( :i1 estate:readsSecretsFrom :v1 )>> ; estate:job "deploy-prod" .
 :i1 estate:readsSecretsFrom :v1 .
 :p1 estate:builds :s1 .
-:i1 estate:inScope :e1 .
+:i1 estate:deployedInto :e1 .
 :db1 estate:copiedTo :b1 .
 :db2 estate:copiedTo :b2 ~ :db2.b2.backup {| estate:copyKind "backup" |} .
 :db2 estate:copiedTo :b2 ~ :db2.b2.kindless {| estate:configuredBy :plan1 |} .
