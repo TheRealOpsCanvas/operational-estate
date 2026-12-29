@@ -149,51 +149,16 @@ shape:IdentityDeclarationShape
     ] .
 
 #################################################################
-# Repository properties and names
+# Names
 #################################################################
-
-shape:RepositoryPropertiesShape
-    a sh:NodeShape ;
-    rdfs:comment "Only a Repository carries hasCode, hasIaC, or hasPipelines, at most one boolean value of each."@en ;
-    sh:targetSubjectsOf estate:hasCode, estate:hasIaC, estate:hasPipelines ;
-    sh:class estate:Repository ;
-    sh:property [
-        sh:path estate:hasCode ;
-        sh:maxCount 1 ;
-        sh:datatype xsd:boolean ;
-    ] , [
-        sh:path estate:hasIaC ;
-        sh:maxCount 1 ;
-        sh:datatype xsd:boolean ;
-    ] , [
-        sh:path estate:hasPipelines ;
-        sh:maxCount 1 ;
-        sh:datatype xsd:boolean ;
-    ] .
-
-shape:RepositorySoftwareShape
-    a sh:NodeShape ;
-    rdfs:comment "A Repository confirmed to hold no software implements nothing. One that implements an Application or Service is a warning, because the confirmation and the recorded software disagree."@en ;
-    sh:targetSubjectsOf estate:hasCode ;
-    sh:severity sh:Warning ;
-    sh:sparql [
-        a sh:SPARQLConstraint ;
-        sh:message "Is confirmed to hold no software but implements an Application or Service." ;
-        sh:prefixes <https://w3id.org/operational-estate/shapes> ;
-        sh:select """
-            SELECT $this WHERE {
-                $this estate:hasCode false ;
-                    estate:implements ?software .
-            }""" ;
-    ] .
 
 shape:AlternateNameShape
     a sh:NodeShape ;
-    rdfs:comment "Only Application, Service, Environment, Deployed Instance, or Team carries alternateName, a string."@en ;
+    rdfs:comment "Only Application, Component, Environment, Deployed Instance, or Team carries alternateName, a string."@en ;
     sh:targetSubjectsOf estate:alternateName ;
     sh:or (
         [ sh:class estate:Application ]
-        [ sh:class estate:Service ]
+        [ sh:class estate:Component ]
         [ sh:class estate:Environment ]
         [ sh:class estate:DeployedInstance ]
         [ sh:class estate:Team ]
@@ -205,8 +170,8 @@ shape:AlternateNameShape
 
 shape:SharedAlternateNameShape
     a sh:NodeShape ;
-    rdfs:comment "Alternate names on Application, Service, Environment, and Deployed Instance are nonblank."@en ;
-    sh:targetClass estate:Application, estate:Service, estate:Environment, estate:DeployedInstance ;
+    rdfs:comment "Alternate names on Application, Component, Environment, and Deployed Instance are nonblank."@en ;
+    sh:targetClass estate:Application, estate:Component, estate:Environment, estate:DeployedInstance ;
     sh:property [
         sh:path estate:alternateName ;
         sh:pattern "\\S" ;
@@ -224,14 +189,14 @@ shape:CoreInfrastructureNameShape
     ] .
 
 #################################################################
-# Stack records
+# Components and States
 #################################################################
 
 shape:LocalRecordShape
     a sh:NodeShape ;
-    rdfs:comment "Only a Stack carries localRecord, at most one boolean value."@en ;
+    rdfs:comment "Only a State carries localRecord, at most one boolean value."@en ;
     sh:targetSubjectsOf estate:localRecord ;
-    sh:class estate:Stack ;
+    sh:class estate:State ;
     sh:property [
         sh:path estate:localRecord ;
         sh:maxCount 1 ;
@@ -240,7 +205,7 @@ shape:LocalRecordShape
 
 shape:LocalRecordWarningShape
     a sh:NodeShape ;
-    rdfs:comment "A Stack whose record is kept on whatever machine applied it is a warning, because no other reader can read what it made. It has no recordedIn."@en ;
+    rdfs:comment "A State whose record is kept on whatever machine applied it is a warning, because no other reader can read what it made. It has no recordedIn."@en ;
     sh:targetSubjectsOf estate:localRecord ;
     sh:severity sh:Warning ;
     sh:sparql [
@@ -255,7 +220,7 @@ shape:LocalRecordWarningShape
 
 shape:LocalRecordNotRecordedShape
     a sh:NodeShape ;
-    rdfs:comment "A Stack that carries localRecord true has no recordedIn."@en ;
+    rdfs:comment "A State that carries localRecord true has no recordedIn."@en ;
     sh:targetSubjectsOf estate:localRecord ;
     sh:sparql [
         a sh:SPARQLConstraint ;
@@ -265,5 +230,123 @@ shape:LocalRecordNotRecordedShape
             SELECT $this WHERE {
                 $this estate:localRecord true ;
                     estate:recordedIn ?holder .
+            }""" ;
+    ] .
+
+shape:ComponentShape
+    a sh:NodeShape ;
+    rdfs:comment "Every Component has exactly one sourceKind and is implementedIn exactly one Repository."@en ;
+    sh:targetClass estate:Component ;
+    sh:property [
+        sh:path estate:sourceKind ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:in ( "code" "terraform" "cloudformation" "cdk" "pulumi" "kubernetes" "helm" ) ;
+    ] , [
+        sh:path estate:implementedIn ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class estate:Repository ;
+    ] .
+
+shape:StateShape
+    a sh:NodeShape ;
+    rdfs:comment "A State is provisionedFor exactly one Environment, Core Infrastructure, Application, or Deployed Instance, and is appliedFrom at most one Component."@en ;
+    sh:targetClass estate:State ;
+    sh:property [
+        sh:path estate:provisionedFor ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:or (
+            [ sh:class estate:Environment ]
+            [ sh:class estate:CoreInfrastructure ]
+            [ sh:class estate:Application ]
+            [ sh:class estate:DeployedInstance ]
+        ) ;
+    ] , [
+        sh:path estate:appliedFrom ;
+        sh:maxCount 1 ;
+        sh:class estate:Component ;
+    ] .
+
+shape:DeclaredResourceComponentShape
+    a sh:NodeShape ;
+    rdfs:comment "A Declared Resource is partOf exactly one Component, whose sourceKind it carries and whose Repository it is declaredIn."@en ;
+    sh:targetClass estate:DeclaredResource ;
+    sh:property [
+        sh:path estate:partOf ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class estate:Component ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Has a source kind or a Repository its Component does not." ;
+        sh:prefixes <https://w3id.org/operational-estate/shapes> ;
+        sh:select """
+            SELECT $this WHERE {
+                $this estate:partOf ?component .
+                { $this estate:sourceKind ?kind . ?component estate:sourceKind ?other . FILTER (?kind != ?other) }
+                UNION
+                { $this estate:declaredIn ?repository . ?component estate:implementedIn ?holder . FILTER (?repository != ?holder) }
+            }""" ;
+    ] .
+
+shape:BuiltComponentShape
+    a sh:NodeShape ;
+    rdfs:comment "Only a Component of kind code is the target of a builds."@en ;
+    sh:targetObjectsOf estate:builds ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Is built but is not a code Component." ;
+        sh:prefixes <https://w3id.org/operational-estate/shapes> ;
+        sh:select """
+            SELECT $this WHERE {
+                FILTER NOT EXISTS { $this estate:sourceKind "code" }
+            }""" ;
+    ] .
+
+shape:AppliedComponentShape
+    a sh:NodeShape ;
+    rdfs:comment "Only a Component of a kind other than code is the target of an appliedFrom or a partOf."@en ;
+    sh:targetObjectsOf estate:appliedFrom, estate:partOf ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Is code, which is built and never applied." ;
+        sh:prefixes <https://w3id.org/operational-estate/shapes> ;
+        sh:select """
+            SELECT $this WHERE {
+                $this estate:sourceKind "code" .
+            }""" ;
+    ] .
+
+shape:AppliedKindShape
+    a sh:NodeShape ;
+    rdfs:comment "No State or Declared Resource has the kind code."@en ;
+    sh:targetClass estate:State, estate:DeclaredResource ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Has the kind code, which only a Component has." ;
+        sh:prefixes <https://w3id.org/operational-estate/shapes> ;
+        sh:select """
+            SELECT $this WHERE {
+                $this estate:sourceKind "code" .
+            }""" ;
+    ] .
+
+shape:InstantiatedKindShape
+    a sh:NodeShape ;
+    rdfs:comment "A Deployed Instance is instantiatedFrom at most one Component of each kind, and only of kind code, kubernetes, or helm."@en ;
+    sh:targetSubjectsOf estate:instantiatedFrom ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Is instantiated from two Components of one kind, or from one of a kind nothing is deployed from." ;
+        sh:prefixes <https://w3id.org/operational-estate/shapes> ;
+        sh:select """
+            SELECT $this WHERE {
+                $this estate:instantiatedFrom ?one . ?one estate:sourceKind ?kind .
+                { $this estate:instantiatedFrom ?two . ?two estate:sourceKind ?kind . FILTER (?one != ?two) }
+                UNION
+                { FILTER (?kind NOT IN ("code", "kubernetes", "helm")) }
             }""" ;
     ] .
