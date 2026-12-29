@@ -24,7 +24,7 @@ An empty answer says whether it means none or not known, and names what was not 
 section 8). A question whose last mile is a search fails, because a search is where two people get
 two answers.
 
-Five rules the questions are written against:
+Six rules the questions are written against:
 
 - **Connections, not interpretations.** The estate holds what a model cannot rebuild per
   prompt, with evidence citing where it was read, and never a reading of a file the model can
@@ -35,6 +35,10 @@ Five rules the questions are written against:
 - **Identity is what evidence asserts.** Keys carry what the manifest or repository asserts;
   Application is attached by edges resolved by name; nothing infrastructural is in the key
   of anything practitioners name.
+- **Up to the code, or down from it, never both.** A question about a deployed thing uses its own
+  facts, then its declaration's, reported as read from the code. It never reaches what else the same
+  declaration made, such as dev's copy of prod's database. A question about code covers everything
+  made from it (specification, section 5, Declaration and deployment).
 - **Nothing about a person.** Facts are attributed to the agent that asserted them, ownership
   is by Team, and "who" lives in the CI system or the identity provider, outside the estate.
 
@@ -481,8 +485,10 @@ Terms: `connectsTo`; `deploys`; manifest reads (tool).
 
 Terms: `connectsTo`, Declared Resource, Deployed Resource, `declaredAs`; manifest reads (tool).
 
-- **Estate returns.** The Redis Declared Resource and the Deployed Resources `declaredAs` it;
-  everything that `connectsTo` any of them; their Instances and Environments.
+- **Estate returns.** Asked of one deployed cluster: everything that `connectsTo` it, with each
+  Instance's Environment; and, listed apart, what `connectsTo` the Declared Resource it is
+  `declaredAs`, where which deployed cluster is meant is not known. Asked of the declaration: the
+  same for every cluster `declaredAs` it.
 - **Last mile.** Nothing more to learn which workloads depend on it. What a restart does to each is
   a read of its cited manifest.
 - **Same for everyone.** Dependencies are evidence-cited from configuration, never inferred
@@ -513,8 +519,8 @@ Terms: Deployed Resource, `declaredAs`, `connectsTo`, `runsOn`; route reads (too
 - **Estate returns.** The NAT gateway, a Deployed Resource `declaredAs` the network module call that
   declares it; the Deployed Resources joined to it by `connectsTo` in either direction, its route
   tables, routes, and subnets, and those joined to them in turn, as candidates; the clusters and
-  machines among them, the Declared Resources they are `declaredAs`, and the Instances that `runsOn`
-  them.
+  machines among them and the Instances that `runsOn` them; and, listed apart, the Instances that
+  `runsOn` the Declared Resource one of them is `declaredAs`, which may run on another made from it.
 - **Last mile.** One read of the cited routes, for which of those candidates route through this
   gateway rather than merely sharing a network with it; routes the provider propagates from
   elsewhere are a query to the provider.
@@ -642,8 +648,9 @@ Terms: Declared Resource, `resourceType`, `partOf`, Identity, `resolvedFrom`, `r
 
 Network questions use the walks the specification defines under Networks: placement, from an
 Instance through the resource it `runsOn` to a subnet and the network it is `within`; and
-attachment, from a network to the connectors, exits, and entries joined to it. Every walk follows
-`declaredAs` both ways.
+attachment, from a network to the connectors, exits, and entries joined to it. A walk that starts at
+something deployed goes up `declaredAs` only where a step has no fact of its own, and stays in the
+code from there, so dev and prod networks made by one block are never mixed.
 
 ### Which networks does `checkout` in prod run in?
 
@@ -651,7 +658,8 @@ Terms: `runsOn`, `connectsTo`, `within`, `networkRole`, `declaredAs`.
 
 - **Estate returns.** The Instance; the resource it `runsOn`; the subnets that resource `connectsTo`
   and the network each is `within`, or the network it `connectsTo` directly; each step with its
-  citation.
+  citation. Where a step is known only from the code, the network as declared, with which target's
+  it is reported as not known.
 - **Last mile.** None.
 - **Same for everyone.** Placement is a walk over cited references that ends at resources whose
   role is `network`, never a guess from a name or an address range.
@@ -683,9 +691,9 @@ Terms: `networkRole`, `madeBy`, `provisionedFor`, `deployedInto`; the placement 
 
 Terms: `within`, Cloud Account, `provider`, `region`, `declaredAs`.
 
-- **Estate returns.** The network; the Cloud Account it is `within`, directly or through
-  `declaredAs`, with that account's `provider`, which is the cloud; its `region` as the provider
-  writes it.
+- **Estate returns.** The network; the Cloud Account it is `within`, its own or, where none is
+  reported for it, the one its declaration names, with that account's `provider`, which is the
+  cloud; its `region` as the provider writes it.
 - **Last mile.** None. Where no region is recorded, the answer says so, and it is one read of the
   cited declaration or one query to the provider by provider id.
 - **Same for everyone.** The region is copied verbatim from a source, never read from a name or a
@@ -770,8 +778,8 @@ System, `provider`, `networkRole`, `runsOn`; route reads and the provider (tool)
 - **Estate returns.** The link, a Deployed Resource `within` its Cloud Account; the External System
   it `connectsTo` on its far side, and who runs it; the gateways and networks joined to the link by
   `connectsTo` in either direction, and those joined to them in turn, as candidates; the clusters
-  and machines among them, the Declared Resources they are `declaredAs`, and the Instances that
-  `runsOn` them.
+  and machines among them and the Instances that `runsOn` them; and, listed apart, the Instances
+  that `runsOn` the Declared Resource one of them is `declaredAs`.
 - **Last mile.** One read of the cited routes, for which candidates route over the link; routes
   learned over the link from its far side are a query to the provider.
 - **Same for everyone.** Every link that lands on the same far side reaches the same External
@@ -786,8 +794,8 @@ External System, `networkRole`.
 - **Estate returns.** The resources whose role is `network`, each `within` its Cloud Account; the
   connectors attached to them, including those whose references reach a network in another account
   or cloud directly; and every External System that resources in more than one account or cloud
-  `connectsTo`, each a place where those networks meet. A Declared Resource and the Deployed
-  Resources `declaredAs` it are walked as one.
+  `connectsTo`, each a place where those networks meet. Networks known only from their declarations
+  are listed apart, once for each declaration and not for each target.
 - **Last mile.** Nothing more to learn which networks are connected and through what. Whether
   traffic between two of them takes a given path is a separate question, answered from the routes
   each side cites.
@@ -940,12 +948,13 @@ Terms: Deployed Resource, `networkRole`, `declaredAs`, `within`, Cloud Account; 
 
 ## Backup and recovery
 
-Copy questions walk `copiedTo`, following `declaredAs` both ways, and filter by the Copy's
-`copyKind`. Backups a provider keeps for a resource have no other holder, so they are the resource's
-`managedBackup`. Which of the resources they reach hold data is a read of each one's cited
-declaration: the estate records copies, not which resources are data stores. A resource with no copy
-recorded is reported apart, as keeping none in the repositories the estate read, or not read
-(specification, section 8).
+Copy questions walk `copiedTo` from each resource, and from the Declared Resource it is `declaredAs`
+where it has no copy of its own, and filter by the Copy's `copyKind`. A copy of dev's database is
+never counted as a copy of prod's. Backups a provider keeps for a resource have no other holder, so
+they are the resource's `managedBackup`. Which of the resources they reach hold data is a read of
+each one's cited declaration: the estate records copies, not which resources are data stores. A
+resource with no copy recorded is reported apart, as keeping none in the repositories the estate
+read, or not read (specification, section 8).
 
 ### If prod's data is deleted or corrupted, which copies survive it, and where are they?
 
@@ -972,12 +981,13 @@ Terms: `copiedTo`, `copyKind`, `managedBackup`, `region`, `within`, `madeBy`, `p
 
 Terms: `copiedTo`, `copyKind`, `managedBackup`, `region`, `within`; Cloud Account.
 
-- **Estate returns.** Prod's resources `within` the account or in the region, through `declaredAs`,
-  and prod's Instances placed there, through the resource each `runsOn`; for each, every holder it
-  is `copiedTo` of either kind, as inside the lost account or region or outside it, by the holder's
-  account and `region`, an Instance holder's being those of the resource it `runsOn`; each
-  resource's other `region` values; the resources whose only backup is a `managedBackup`, listed
-  apart as not known to be held outside; the copies whose holder's region is not recorded.
+- **Estate returns.** Prod's resources `within` the account or in the region, by their own values
+  or, where they have none, their declaration's, and prod's Instances placed there, through the
+  resource each `runsOn`; for each, every holder it is `copiedTo` of either kind, as inside the lost
+  account or region or outside it, by the holder's account and `region`, an Instance holder's being
+  those of the resource it `runsOn`; each resource's other `region` values; the resources whose only
+  backup is a `managedBackup`, listed apart as not known to be held outside; the copies whose
+  holder's region is not recorded.
 - **Last mile.** Nothing more to learn which copies are held outside. Whether a resource placed in
   several regions keeps a complete copy in each, rather than dividing its data between them, and
   where the backups a provider keeps for it are, is one read of its cited declaration or of the
@@ -990,10 +1000,10 @@ Terms: `copiedTo`, `copyKind`, `managedBackup`, `region`, `within`; Cloud Accoun
 
 Terms: `copiedTo`, `copyKind`, `region`, `connectsTo`, `deployedInto`.
 
-- **Estate returns.** `orders-db` and its Deployed Resources; every holder it is `copiedTo` with
-  `copyKind` `replica`, with its region and Cloud Account, an Instance holder's through the resource
-  it `runsOn`; every Instance and resource that `connectsTo` `orders-db`, with its Scope and its own
-  region, an Instance's through the resource it `runsOn`.
+- **Estate returns.** `orders-db` as deployed for the Environment asked about; every holder it is
+  `copiedTo` with `copyKind` `replica`, with its region and Cloud Account, an Instance holder's
+  through the resource it `runsOn`; every Instance and resource that `connectsTo` `orders-db`, with
+  its Scope and its own region, an Instance's through the resource it `runsOn`.
 - **Last mile.** How failover promotes the replica and repoints its clients: one read of the cited
   declarations and of the connection configuration each `connectsTo` cites.
 - **Same for everyone.** The replica is the one the declaration names, and the clients are the
@@ -1071,9 +1081,10 @@ Resource, `declaredAs`.
 - **Estate returns.** The Instances that `runsOn` it or a resource `within` it; what it
   `connectsTo`, its subnets and security groups, and whatever else `connectsTo` those; the other
   resources its State lists, which are applied with it; every declared role or Identity that
-  `trusts` its OIDC provider, and each Identity `resolvedFrom` one of those roles; the Deployed
-  Resources `declaredAs` each, with their as-of; the Core Infrastructure its State is provisioned
-  for, the Pipeline job that `applies` that State, and the commit its declaration was read at.
+  `trusts` its OIDC provider, and each Identity `resolvedFrom` one of those roles; each one's as-of,
+  with those known only from a declaration listed apart; the Core Infrastructure its State is
+  provisioned for, the Pipeline job that `applies` that State, and the commit its declaration was
+  read at.
 - **Last mile.** Read the cited declarations for what a shared resource would lose; whether each
   still exists is a query to the cloud. Before any plan or destroy from the declaring job, compare
   the declaration at its commit with the live resource: a resource changed from somewhere else,

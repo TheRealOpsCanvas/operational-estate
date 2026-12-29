@@ -512,7 +512,7 @@ estate:declaredAs
     rdfs:range estate:DeclaredResource ;
     owl:inverseOf estate:deployedAs ;
     skos:definition "This Deployed Resource was made from this Declared Resource, the block of code that declares it, as whatever reported the resource says."@en ;
-    skos:scopeNote "Not declaredIn, the Repository whose files hold a declaration. Not a claim that the resource is running now. A Deployed Resource has at most one current declaredAs. A relation that may end at a Declared or a Deployed Resource ends at the one its evidence names, and a walk follows declaredAs both ways."@en ;
+    skos:scopeNote "Not declaredIn, the Repository whose files hold a declaration. Not a claim that the resource is running now. A Deployed Resource has at most one current declaredAs. A relation that may end at a Declared or a Deployed Resource ends at the one its evidence names. A walk crosses declaredAs up from a deployed thing or down from its declaration, never both, because one declaration makes things for several targets."@en ;
     estate:maturity "draft" .
 
 estate:deployedAs
