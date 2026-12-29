@@ -189,13 +189,13 @@ shape:RepositorySoftwareShape
 
 shape:AlternateNameShape
     a sh:NodeShape ;
-    rdfs:comment "Only Application, Service, Environment, Service Instance, or Team carries alternateName, a string."@en ;
+    rdfs:comment "Only Application, Service, Environment, Deployed Instance, or Team carries alternateName, a string."@en ;
     sh:targetSubjectsOf estate:alternateName ;
     sh:or (
         [ sh:class estate:Application ]
         [ sh:class estate:Service ]
         [ sh:class estate:Environment ]
-        [ sh:class estate:ServiceInstance ]
+        [ sh:class estate:DeployedInstance ]
         [ sh:class estate:Team ]
     ) ;
     sh:property [
@@ -205,8 +205,8 @@ shape:AlternateNameShape
 
 shape:SharedAlternateNameShape
     a sh:NodeShape ;
-    rdfs:comment "Alternate names on Application, Service, Environment, and Service Instance are nonblank."@en ;
-    sh:targetClass estate:Application, estate:Service, estate:Environment, estate:ServiceInstance ;
+    rdfs:comment "Alternate names on Application, Service, Environment, and Deployed Instance are nonblank."@en ;
+    sh:targetClass estate:Application, estate:Service, estate:Environment, estate:DeployedInstance ;
     sh:property [
         sh:path estate:alternateName ;
         sh:pattern "\\S" ;

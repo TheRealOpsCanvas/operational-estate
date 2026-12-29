@@ -5,9 +5,10 @@ Instructions for AI agents working in this repository. Humans: see
 
 ## What this repository is
 
-Operational Estate is an open, vendor-neutral specification: an ontology of a software estate. It
-is a standard, not a product. Read [docs/spec/operational-estate.md](docs/spec/operational-estate.md) before
-changing anything, and [docs/competency-questions.md](docs/competency-questions.md) before proposing a term.
+Operational Estate is an open, vendor-neutral specification: an ontology of a software estate. It is
+a standard, not a product. Read [docs/spec/operational-estate.md](docs/spec/operational-estate.md)
+before changing anything, and [docs/competency-questions.md](docs/competency-questions.md) before
+proposing a term.
 
 ## How changes land
 
@@ -48,5 +49,5 @@ changing anything, and [docs/competency-questions.md](docs/competency-questions.
 - Plain declarative prose that states what is true. No narrative of how a decision was reached;
   alternatives considered go in the rationale appendix.
 - Wrap Markdown at 100 columns.
-- Class names are Title Case in prose (Service Instance) and PascalCase in the vocabulary
-  (`estate:ServiceInstance`); relations are camelCase (`runsOn`).
+- Class names are Title Case in prose (Deployed Instance) and PascalCase in the vocabulary
+  (`estate:DeployedInstance`); relations are camelCase (`runsOn`).

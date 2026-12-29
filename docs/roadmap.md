@@ -19,11 +19,11 @@ tests it against estates other than the one it was first drawn from.
   environment tier, at most one network role and one tier, from its listed values; a Deployed
   Resource carrying only the values its Declared Resource carries; a subnet within at most one
   network; a warning for an account zone with no Cloud Account; and a warning for a restore from
-  something that holds no recorded copy. `check.py` checks that the shapes name only declared terms and the values the
-  vocabulary lists.
+  something that holds no recorded copy. `check.py` checks that the shapes name only declared terms
+  and the values the vocabulary lists.
 - To come in `estate-shapes.ttl`: SHACL for the rest of what OWL cannot state. Key derivation;
-  exactly one owner per Service Instance and Declared Resource; at most one `instantiatedFrom` per
-  Service Instance, targeting a Service; relation endpoint classes; the rules every detail keeps,
+  exactly one owner per Deployed Instance and Declared Resource; at most one `instantiatedFrom` per
+  Deployed Instance, targeting a Service; relation endpoint classes; the rules every detail keeps,
   moved from SPARQL once SHACL 1.2 is published and a validator reads RDF 1.2; no individual
   `prov:Person` and no relation touching one; no value on a `readsSecretsFrom`; at most one current
   `declaredAs` per Deployed Resource; a Deployed Resource's owner taken only through `declaredAs`;

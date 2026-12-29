@@ -18,7 +18,8 @@ Record every established class/key pair and every relationship endpoint before e
 These labels describe fixture entities, not a prescribed key encoding. Include the forward edges
 `declaredIn`, `implementedIn`, `memberOf`, `placedUnder`, `inScope`, and `instantiatedFrom` just
 specified. Implementations may materialize inverses; comparison treats those as the same relations.
-Use a fresh baseline for each case, then repeat with successive renames to check accumulated aliases.
+Use a fresh baseline for each case, then repeat with successive renames to check accumulated
+aliases.
 
 Compare established identities, descriptive values, and relationship endpoints. Ignore ordering,
 installation-local IDs and base URI prefixes. Do not ignore changes to keys embedded in dependent
@@ -48,7 +49,7 @@ For each case below:
   implementation, membership, and the Instance's Service reference.
 - **Environment:** rename `prod` to `live`. Preserve placement under the Application and the scope
   key embedded in `user-svc-prod`'s established key.
-- **Service Instance:** rename `user-svc-prod` to `account-live`. Preserve Scope and Service
+- **Deployed Instance:** rename `user-svc-prod` to `account-live`. Preserve Scope and Service
   references. Repeat independently for `gateway-shared` in the Core Infrastructure scope.
 - **Core Infrastructure:** add the name `foundation` to the unnamed entity, then rename it to
   `shared-platform`. Preserve Repository/root/applied-configuration identity and scoped Instance

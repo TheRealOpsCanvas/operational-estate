@@ -67,7 +67,7 @@ A grouping is a class only where a relation needs exactly that set of classes.
 | Grouping | Members | Needed by |
 |---|---|---|
 | **Software** | Application, Service | domain of `implementedIn` |
-| **Runtime** | Service Instance, Declared Resource, Deployed Resource | domain of `connectsTo` and `copiedTo` |
+| **Runtime** | Deployed Instance, Declared Resource, Deployed Resource | domain of `connectsTo` and `copiedTo` |
 | **Scope** | Environment, Core Infrastructure | range of `inScope` |
 
 Scope is the named unit runtime things are placed in and provisioned for: an Application's
@@ -75,23 +75,23 @@ Environment, or the Core Infrastructure a platform declares. Every other class s
 `estate:Entity`.
 
 **A role is not a class.** Where what a relation points at crosses classes, the relation carries the
-role. What a workload reads secrets from may be a Service Instance (a self-hosted Vault), a Declared
-Resource (a cloud secrets manager), or an External System (a hosted secrets service), so there is no
-Secret Store class: the secret stores in an estate are the targets of `readsSecretsFrom`. An
-observability tool is the same, through `observedBy`, and so is a backup store: the holders of
-copies in an estate are the targets of `copiedTo`. The part a resource plays in a network is not a
-class either: it is the resource's `networkRole` (section 5, Networks).
+role. What a workload reads secrets from may be a Deployed Instance (a self-hosted Vault), a
+Declared Resource (a cloud secrets manager), or an External System (a hosted secrets service), so
+there is no Secret Store class: the secret stores in an estate are the targets of
+`readsSecretsFrom`. An observability tool is the same, through `observedBy`, and so is a backup
+store: the holders of copies in an estate are the targets of `copiedTo`. The part a resource plays
+in a network is not a class either: it is the resource's `networkRole` (section 5, Networks).
 
 ## 4. Classes
 
 ### Application
 
 A product or capability that delivers value to its users: a set of Services and the Environments
-they are deployed into. Not a single deployable (a Service), and not what it runs on: its Service
+they are deployed into. Not a single deployable (a Service), and not what it runs on: its Deployed
 Instances run on Deployed Resources made by Stacks provisioned for its own Environments, for Core
 Infrastructure, for the Application itself across every Environment, such as a Stack holding the
-Application's DNS zone, or for one Service Instance, where that Instance's deploy applies a Stack of
-its own, such as one declaring its queue. An Application needs no repository of its own: in an
+Application's DNS zone, or for one Deployed Instance, where that Instance's deploy applies a Stack
+of its own, such as one declaring its queue. An Application needs no repository of its own: in an
 estate of services, it is named where it is composed and deployed.
 
 ### Service
@@ -106,18 +106,18 @@ Superset from `apache/superset`. An upstream Service has no `implementedIn` and 
 not incomplete for lacking them. The version of it in an Environment is the chart or image version
 read at a pinned commit.
 
-*Aliases:* "the service" (with the contrast that a running copy is a Service Instance).
+*Aliases:* "the service" (with the contrast that a running copy is a Deployed Instance).
 
 ### Environment
 
 A named set of runtime things belonging to one Application, as a practitioner means it: "shop prod"
 across whatever clouds, accounts, and clusters it spans. Nothing structural defines it, and each
 Application has its own, so shop dev and checkout dev are two Environments. An Environment does not
-run; its Service Instances do.
+run; its Deployed Instances do.
 
 A runtime thing is in an Environment in one of two ways. A resource made by a Stack applied for the
 Environment, such as a database in a root applied with `envs/dev/`, is for it through that Stack,
-which is `provisionedFor` it. A Service
+which is `provisionedFor` it. A Deployed
 Instance deployed into it has the Environment in its key; a file name, a pipeline stage, a tag, or
 an account name is the evidence for which Environment that is, confirmed where that evidence is only
 a naming convention.
@@ -131,17 +131,12 @@ Environments that use it.
 
 *Aliases:* "app-env", "the environment", "stage".
 
-### Service Instance
+### Deployed Instance
 
 One deployment of one Service into one Scope: an Environment, or a Core Infrastructure for software
 the platform installs, such as an ingress controller or a CI runner its cluster declaration deploys.
 It is `instantiatedFrom` exactly one Service, never an Application, so every question about software
 takes one path, from an Instance through its Service to its Application.
-
-*Draft rename:* **Deployed Instance**. "Service Instance" reads wrong for a monolith, and
-"Instance" alone collides with a virtual machine instance and with OpenTelemetry's
-`service.instance.id`, which is one replica. "Deployed" is what the evidence shows, where "running"
-is a live fact the estate never holds.
 
 ### Core Infrastructure
 
@@ -149,7 +144,7 @@ Infrastructure declared outside the declarations of any single Environment, Appl
 a platform team's repository, stack, or module. The test is where the declaration lives, not how
 many Environments use it today, so a cluster a shared infrastructure repository declares is Core
 Infrastructure while only dev uses it. It is what shared things are for, not a place: Stacks are
-provisioned for it, the Service Instances of the software it installs are in it, and
+provisioned for it, the Deployed Instances of the software it installs are in it, and
 it is not the cluster provisioned for it.
 
 Its descriptive `name` may be unknown. Adding or changing it does not change its key, which is
@@ -188,8 +183,8 @@ read of the code, and is still for what its Stack is for. One `madeBy` no Stack,
 the provider, is for nothing: something no Stack the estate knows made, whose cost and failures
 belong to nobody the estate can name until a Stack's record reports it.
 
-Not a replica, pod, or task a Service Instance's deployment makes, nor the workload object it
-deploys: those are live and the provider's, and the Service Instance stands for them. Not an
+Not a replica, pod, or task a Deployed Instance's deployment makes, nor the workload object it
+deploys: those are live and the provider's, and the Deployed Instance stands for them. Not an
 Identity and not a Cloud Account, even where a module creates one: those are keyed by their own
 classes.
 
@@ -204,7 +199,7 @@ record of what it made: a state file, a hosted service's state, the stack the pr
 objects in a cluster. Every Declared Resource is `appliedIn` exactly one Stack, and what the Stack's
 record reports is a Deployed Resource `madeBy` it and `declaredAs` one of them, or a gap.
 
-A Stack is `provisionedFor` exactly one Environment, Core Infrastructure, Application, or Service
+A Stack is `provisionedFor` exactly one Environment, Core Infrastructure, Application, or Deployed
 Instance, read from what applies it (see *Ownership*), and everything it declares and makes is for
 that one: nothing inside a Stack is provisioned for anything narrower. A Stack is known from its
 root, or only from its record, as when a practitioner supplies a state whose root the estate has
@@ -309,7 +304,7 @@ or something a runtime thing reaches beyond the estate, such as a hosted API a w
 the interconnection fabric a dedicated link lands on. Anything with a class of its own is not an
 External System: a role is an Identity; a cluster, registry repository, or bucket is a Declared
 Resource; an account is a Cloud Account; a fabric connection the estate declares is a Declared
-Resource; an API another Application in the estate serves is that Service Instance.
+Resource; an API another Application in the estate serves is that Deployed Instance.
 
 A system the organization runs outside every Cloud Account, such as a database in its own data
 center or the router a tunnel ends at, has the provider `on-premises`. Its kind says what it is,
@@ -368,27 +363,27 @@ asserted too; the annotation syntax does this, and section 7 requires it of ever
 | `madeBy` | Deployed Resource | Stack | |
 | `resolvedFrom` | Identity | Declared Resource | |
 | `declaredAs` | Deployed Resource | Declared Resource | |
-| `inScope` | Service Instance | Scope | |
+| `inScope` | Deployed Instance | Scope | |
 | `memberOf` | Service | Application | |
 | `implementedIn` | Software | Repository | |
 | `placedUnder` | Environment | Application | |
-| `instantiatedFrom` | Service Instance | Service | |
-| `deployedFrom` | Environment, Service Instance | Repository | |
+| `instantiatedFrom` | Deployed Instance | Service | |
+| `deployedFrom` | Environment, Deployed Instance | Repository | |
 | `triggers` | Pipeline | Pipeline | job, variables sent |
-| `deploys` | Pipeline | Environment, Core Infrastructure, Application, Service Instance | job, pinned write location |
+| `deploys` | Pipeline | Environment, Core Infrastructure, Application, Deployed Instance | job, pinned write location |
 | `builds` | Pipeline | Service | job, tag scheme |
-| `deliversTo` | Pipeline | Service Instance, Declared Resource, Deployed Resource, External System | job |
-| `pullsFrom` | Service Instance | Service Instance, Declared Resource, Deployed Resource, External System | image reference, pull secret name |
-| `provisionedFor` | Stack | Environment, Core Infrastructure, Application, Service Instance | |
-| `runsOn` | Service Instance | Deployed Resource | |
+| `deliversTo` | Pipeline | Deployed Instance, Declared Resource, Deployed Resource, External System | job |
+| `pullsFrom` | Deployed Instance | Deployed Instance, Declared Resource, Deployed Resource, External System | image reference, pull secret name |
+| `provisionedFor` | Stack | Environment, Core Infrastructure, Application, Deployed Instance | |
+| `runsOn` | Deployed Instance | Deployed Resource | |
 | `within` | Declared Resource, Deployed Resource, Identity, Cloud Account | Cloud Account, Declared Resource, Deployed Resource | |
 | `connectsTo` | Runtime | Runtime, External System | |
-| `readsSecretsFrom` | Service Instance, Pipeline | Service Instance, Declared Resource, Deployed Resource, External System | path or name |
-| `observedBy` | Service Instance, Environment, Pipeline, Declared Resource, Deployed Resource | Service Instance, Declared Resource, Deployed Resource, External System | the tool's identifiers |
+| `readsSecretsFrom` | Deployed Instance, Pipeline | Deployed Instance, Declared Resource, Deployed Resource, External System | path or name |
+| `observedBy` | Deployed Instance, Environment, Pipeline, Declared Resource, Deployed Resource | Deployed Instance, Declared Resource, Deployed Resource, External System | the tool's identifiers |
 | `copiedTo` | Runtime | Runtime, External System | copy kind, configuring resource or job, copy regions |
 | `restoresFrom` | Pipeline, Runtime | Runtime, External System | job, sources restored |
 | `accessedAs` | Environment | Identity | declared credential name, account used in |
-| `runsAs` | Service Instance, Pipeline | Identity | job |
+| `runsAs` | Deployed Instance, Pipeline | Identity | job |
 | `assumes` | Workstation Identity | Identity | |
 | `actsOn` | Workstation Identity | Cloud Account, Declared Resource, Deployed Resource | |
 | `trusts` | Identity, Declared Resource | Pipeline, Repository, Identity, Declared Resource, Deployed Resource | |
@@ -400,7 +395,7 @@ asserted too; the annotation syntax does this, and section 7 requires it of ever
 exactly one. `declaredIn` is the Repository whose files declare a Service, Pipeline, Core
 Infrastructure, or Declared Resource; it is not `implementedIn`, the Repository whose code
 implements software, and an upstream Service has the first and never the second. `inScope` is the
-one Scope a Service Instance is deployed into: an Environment, or the Core Infrastructure whose
+one Scope a Deployed Instance is deployed into: an Environment, or the Core Infrastructure whose
 declaration installs it.
 
 ### Identity declarations
@@ -474,7 +469,7 @@ confirmed it.
 
 ### Delivery
 
-`deploys` runs from a Pipeline to anything `provisionedFor` can name: an Environment or Service
+`deploys` runs from a Pipeline to anything `provisionedFor` can name: an Environment or Deployed
 Instance it deploys into, or the Core Infrastructure or Application whose declarations it applies.
 So the Pipeline and job that change a Declared Resource are reached from it through its Stack and
 what that is provisioned for. `deploys` carries the job, the variables the job sets, such as one
@@ -490,14 +485,14 @@ not modeled. `triggers` carries the variables one Pipeline sends another. Neithe
 cited file.
 
 A registry is where build meets runtime. A Pipeline `deliversTo` the image repository it pushes to,
-and a Service Instance `pullsFrom` the one its manifest's image reference names, with that
+and a Deployed Instance `pullsFrom` the one its manifest's image reference names, with that
 reference and the name of any pull secret on the relation. Push and pull meet at the image
-repository, a Declared Resource `within` its registry, or at the Service Instance that serves a
+repository, a Declared Resource `within` its registry, or at the Deployed Instance that serves a
 self-hosted registry. As with secret stores, a registry is a role: the registries in an estate are
 the targets of these two relations. Tags, digests, and what was pushed or pulled when are live and
 the registry's.
 
-### Where a Service Instance runs
+### Where a Deployed Instance runs
 
 `runsOn` is the resource an Instance runs on: a cluster, a virtual machine, a function runtime. It
 ends at a Deployed Resource, never at a declaration: a declaration repeated for several regions is
@@ -517,16 +512,16 @@ cluster. So what runs on a cluster is every Instance that `runsOn` it or a resou
 Whether a resource hosts one Instance or many is read from its type. An Instance's Cloud Account is
 derived through `runsOn`, never stored beside it.
 
-A Compose file is evidence for Service Instances, as a chart is. Each service it starts is a Service
-Instance, a database from a public image among them, that `runsOn` the host the file is started on;
-what one reaches is a `connectsTo`, read from its configuration. Its networks and volumes are the
-host's own and are not in the estate.
+A Compose file is evidence for Deployed Instances, as a chart is. Each service it starts is a
+Deployed Instance, a database from a public image among them, that `runsOn` the host the file is
+started on; what one reaches is a `connectsTo`, read from its configuration. Its networks and
+volumes are the host's own and are not in the estate.
 
 ### Ownership
 
 An owner is a Team. Three questions are asked of a runtime thing, and each has its own answer:
 
-- **What it is provisioned for**: the Environment, Core Infrastructure, Application, or Service
+- **What it is provisioned for**: the Environment, Core Infrastructure, Application, or Deployed
   Instance its Stack is `provisionedFor`. Every Stack is provisioned for exactly one, and what it
   declares and makes is for that one. Cost and failure climb by it.
 - **Its owner**, the Team accountable for it: the Team what it is provisioned for is `ownedBy`. A
@@ -537,7 +532,7 @@ An owner is a Team. Three questions are asked of a runtime thing, and each has i
 
 **What a Stack is provisioned for is read from what applies it.** In order:
 
-1. A Stack applied by the same step that deploys one Service Instance, or by a step that names that
+1. A Stack applied by the same step that deploys one Deployed Instance, or by a step that names that
    Instance in what it runs: that Instance. A deploy repository whose script for `user-svc` applies
    the root `services/user-svc/infra` and installs `user-svc`'s chart is this case.
 2. A Stack whose applied configuration, or the step that applies it, is for one Environment: that
@@ -549,7 +544,7 @@ An owner is a Team. Three questions are asked of a runtime thing, and each has i
    Infrastructure.
 
 Where none applies, it is not read: it is asked, and the answer is a confirmation. Nothing inside a
-Stack is for anything narrower: a resource one Service Instance alone answers for is declared in a
+Stack is for anything narrower: a resource one Deployed Instance alone answers for is declared in a
 Stack of that Instance's own.
 
 Nothing else establishes what a Stack is for: not a name or a path token, not the account it
@@ -645,7 +640,7 @@ cluster a context names. A context's namespace is not what it acts on: it is a d
 can override, and the context reaches every namespace in the cluster its principal is allowed into.
 It is read from the credential's own configuration and held only on that workstation, as `assumes`
 is. A credential reaches what it acts on and everything `within` that, so a walk from the thing to
-be operated, a Declared or Deployed Resource or what a Service Instance `runsOn`, up its `within`
+be operated, a Declared or Deployed Resource or what a Deployed Instance `runsOn`, up its `within`
 chain meets every credential that can be pointed at it, nearest first: a context that acts on a
 cluster comes before a profile that acts on the account the cluster is within, because a workload in
 the cluster is operated through the cluster's own interface. A credential that acts on several, as a
@@ -708,9 +703,9 @@ on the relation. What a self-hosted store's outage reaches is a walk back along 
 
 `copiedTo` runs from a runtime thing to what holds a copy of its data, as a declaration names it:
 the bucket a database is exported to, the vault or backup plan that holds a volume's or a cluster's
-backups, a replica in another region, a self-hosted backup store, which is the Service Instance
+backups, a replica in another region, a self-hosted backup store, which is the Deployed Instance
 that serves it, or a hosted backup service, an External System. A database deployed from a chart
-is a Service Instance and is `copiedTo` like any other source. Every `copiedTo` has a Copy whose
+is a Deployed Instance and is `copiedTo` like any other source. Every `copiedTo` has a Copy whose
 `copyKind` says what the copy keeps:
 
 - `backup`: point-in-time copies, which a later change to the source's data, a deletion or a
@@ -724,7 +719,7 @@ The kind is read from the declaration that makes the copy, and one relation and 
 because the question "where else does this data exist" needs both and the question "what survives a
 bad delete" needs them told apart. A Copy also carries `configuredBy`, what configures it where that
 is neither end: the Declared Resource of a backup plan apart from the vault it writes to or of a
-transfer job between two buckets, the Service Instance of a scheduled backup workload, or the
+transfer job between two buckets, the Deployed Instance of a scheduled backup workload, or the
 Pipeline whose scheduled job makes the copy, such as a nightly export, with the job on the Copy,
 which a Copy carries exactly when a Pipeline configures it. A schedule, a retention, a lag, and
 whether a replication is synchronous are reads of the cited declaration.
@@ -749,7 +744,7 @@ no copy recorded. An answer about copies says which, and names the repositories 
 
 `restoresFrom` runs from what restores data to the holder it restores from: a Pipeline's restore
 job, with the job on the relation, or a scheduled job declared as a resource or deployed as a
-Service Instance. It is how the restore tests and the recovery path of a copy are found: one job is
+Deployed Instance. It is how the restore tests and the recovery path of a copy are found: one job is
 commonly both, and which it is reads from the file. `restoresFrom` ends at the holder, because the
 holder is what the job reads. The Restore carries `restoresCopyOf` for each source whose copy the
 job's definition says it restores. That tells sources apart where the holder keeps copies of
@@ -803,7 +798,7 @@ security group in its network. What attaches to a subnet or a network, a cluster
 function, a load balancer, or a connector, `connectsTo` it, because an attachment can change while
 the resource stays the same.
 
-**Placement.** A Service Instance is placed in a network when the resource it `runsOn` `connectsTo`
+**Placement.** A Deployed Instance is placed in a network when the resource it `runsOn` `connectsTo`
 a subnet `within` that network, or `connectsTo` the network itself where a resource attaches to a
 network as a whole. A walk follows `declaredAs` both ways at every step. An Instance with no such
 path has no recorded placement: its resource attaches to no network, which is one read of the
@@ -873,7 +868,7 @@ or account name would put "cluster" in identifiers read by people who think "pro
 | Application | its identifying name at key establishment |
 | Environment | its asserted Application name and its identifying name at key establishment |
 | Service | the Repository that declares it and its identifying name at key establishment |
-| Service Instance | its Scope's established key and its deployed name at key establishment |
+| Deployed Instance | its Scope's established key and its deployed name at key establishment |
 | Repository | its canonical remote |
 | Pipeline | its Repository and its definition path |
 | Core Infrastructure | the Repository, the stack, module, or root that declares it, and its applied configuration |
@@ -978,10 +973,10 @@ values may change without changing that key, keys that incorporate it, or relati
 it. Importing an established entity preserves its identity rather than deriving a new key from its
 current name. The name inputs in the table establish identity once; they are not instructions to
 recompute it after every rename. The identifying inputs already captured in the established key
-remain fixed even when current Environment `applicationName` or Service Instance `deployedName`
+remain fixed even when current Environment `applicationName` or Deployed Instance `deployedName`
 values change.
 
-Application, Service, Environment, Service Instance, and Team carry `alternateName` values. For the
+Application, Service, Environment, Deployed Instance, and Team carry `alternateName` values. For the
 first four classes, a descriptive rename retains the former name as an alternate name, including
 through import. Existing provenance is preserved; retaining a former name does not invent a past
 asserting agent or timestamp. Core Infrastructure and Repository use `name` without adding
@@ -993,14 +988,14 @@ merging by a matching name or alternate name. Installation-local identifiers and
 are outside the contract.
 
 Changing a Repository's actual canonical location, a Core Infrastructure's declaration root or
-applied configuration, or a Service Instance's Scope is an identifying-input change, not a
+applied configuration, or a Deployed Instance's Scope is an identifying-input change, not a
 descriptive rename. Such changes require separately specified identity-transition treatment or an
 explicit refusal. They must not silently rekey or merge entities under the rename rule. Changing a
 Repository's access spelling or transport while preserving its canonical remote is not a location
 change. This specification adds no automatic migration for identifying-input changes.
 
 [Portable rename conformance scenarios](../conformance/rename-continuity.md) specify before/after
-and import/export checks for Application, Service, Environment, Service Instance, Repository, and
+and import/export checks for Application, Service, Environment, Deployed Instance, Repository, and
 Core Infrastructure.
 
 ### Relation details and serialization
@@ -1014,15 +1009,15 @@ or `pullsFrom` has at most one detail. A detail is named by an identifier derive
 never a blank node, so two graphs that say the same thing about one relation merge into one detail.
 
 **An individual's identifier is relative: its kind and key, resolved under a base.** For example
-`service_instance/shop/prod/user-svc`. A serialization sets `@base`, and how an implementation
+`deployed_instance/shop/prod/user-svc`. A serialization sets `@base`, and how an implementation
 chooses its base is its own. Two graphs of one estate merge by kind and key with no identifier
 rewritten, because keys are derived and the base is a prefix.
 
 ## 7. Constraints
 
-**Every Service Instance and Stack is for exactly one thing, so Environments never overlap.** A
-Service Instance is in exactly one Scope, by its key. A Stack is `provisionedFor` exactly one of an
-Environment, a Core Infrastructure, an Application, or a Service Instance; one provisioned for an
+**Every Deployed Instance and Stack is for exactly one thing, so Environments never overlap.** A
+Deployed Instance is in exactly one Scope, by its key. A Stack is `provisionedFor` exactly one of an
+Environment, a Core Infrastructure, an Application, or a Deployed Instance; one provisioned for an
 Application is in no Environment. What a Stack declares and makes is for what the Stack is for, and
 is provisioned for nothing of its own. Use across Environments is `connectsTo`, never shared
 membership, and a `connectsTo` from one Environment into another is a gap worth surfacing. A
@@ -1042,7 +1037,7 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
 - A source a Restore `restoresCopyOf` is `copiedTo` the holder its `restoresFrom` ends at; one that
   is not is a warning, because the job's definition is evidence of its own and the copy may be
   configured in a repository not read. No check states this warning yet.
-- A Service Instance has at most one `instantiatedFrom`, and its target is a Service.
+- A Deployed Instance has at most one `instantiatedFrom`, and its target is a Service.
 - An Environment has exactly one asserted Application.
 - A Pipeline that `deploys` an Environment or Instance is in one of the Repositories it is
   `deployedFrom`.
@@ -1054,7 +1049,7 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
 - `runsOn` ends only at a Deployed Resource. A `deployTarget` is a string carried as written.
 - A Declared Resource is `appliedIn` exactly one Stack, whose key parts its own key holds.
 - A Stack is `provisionedFor` exactly one Environment, Core Infrastructure, Application, or
-  Service Instance.
+  Deployed Instance.
 - A Stack has at most one `recordedIn` with no `prov:invalidatedAtTime`, and a Stack with none is a
   gap, not an error.
 - A `recordedIn` has a Record, and the Record carries exactly one `recordLocation`.
@@ -1080,8 +1075,8 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
   of each.
 - A Repository with `hasCode` `false` implements nothing; one that does is a warning, because the
   confirmation and the recorded software disagree.
-- Only Application, Service, Environment, Service Instance, or Team carries `alternateName`.
-  Alternate names are strings; on Application, Service, Environment, and Service Instance they
+- Only Application, Service, Environment, Deployed Instance, or Team carries `alternateName`.
+  Alternate names are strings; on Application, Service, Environment, and Deployed Instance they
   are nonblank.
   Repeated identical values denote one RDF fact.
 - A Core Infrastructure carries at most one descriptive `name`, a nonblank string when known.
@@ -1191,7 +1186,7 @@ Compose means apply or startup order. It is kept as an alias. The credential rel
 
 **Platform software is in a Scope, not an Application.** An ingress controller or a CI runner a
 platform's cluster declaration installs is software with versions, deploys, and connections, so it
-is a Service Instance. Its Scope is the Core Infrastructure that installs it. Rejected: treating it
+is a Deployed Instance. Its Scope is the Core Infrastructure that installs it. Rejected: treating it
 as a Declared Resource, which puts software in the resource class; and a "platform" Application,
 whose Environments would be a fiction.
 
@@ -1206,7 +1201,12 @@ and it is still the value at its pin.
 runs, and Core Infrastructure is not something deployed. A grouping named for meaning but populated
 by whichever relation needed a union drifts from its name.
 
-**A Service Instance is always of a Service.** The alternative, an Instance of the Application
+**Deployed Instance rather than Service Instance or Instance.** "Service Instance" reads wrong for a
+monolith or a database. "Instance" alone collides with a virtual machine instance and with
+OpenTelemetry's `service.instance.id`, which is one replica. "Deployed" is what the evidence shows,
+where "running" is a live fact the estate never holds.
+
+**A Deployed Instance is always of a Service.** The alternative, an Instance of the Application
 directly when it has no Services, matches how monolith teams speak, but gives every question about
 software two paths and needs a rule for which applies; and a monolith that grows a second deployable
 would move its existing Instance from Application to Service.
@@ -1380,7 +1380,7 @@ resource did not.
 **A Compose file declares no resources.** An earlier draft gave Compose a source kind, so that each
 service, network, and volume was a Declared Resource. Compose starts containers on a host and
 manages nothing a provider has an id for, so no Deployed Resource is ever `declaredAs` one, and a
-service in it is a workload, which the Service Instance already stands for.
+service in it is a workload, which the Deployed Instance already stands for.
 
 **Environments belong to an Application, not the organization.** Organization-level environments
 would remove the hierarchy practitioners work in, and what several Applications' environments share
@@ -1480,7 +1480,7 @@ question of whether a copy crosses a region is one comparison.
 
 **Restore tests are a relation, not a repository property.** A flag on a repository that it holds
 restore tests says where to search, and a last mile that is a search fails; it also cannot say
-which copy is tested. What runs a restore is already a Pipeline, a Declared Resource, or a Service
+which copy is tested. What runs a restore is already a Pipeline, a Declared Resource, or a Deployed
 Instance, and the restore job and the copy it restores are commonly declared in different
 repositories, so the link between them is a connection no one file holds. It ends at the holder,
 with the sources restored on its detail wherever the job names them. Rejected: ending it at the

@@ -103,9 +103,9 @@ Terms: Team, `ownedBy`.
 Terms: Environment, `environmentTier`, `inScope`, Stack, `provisionedFor`, `runsOn`.
 
 - **Estate returns.** Every Environment whose confirmed `environmentTier` is `production`, with the
-  agent that confirmed it; each one's Service Instances, the Stacks provisioned for it and what they
-  declare and made, and the resources its Instances run on; and, apart from them, the Environments
-  with no confirmed tier.
+  agent that confirmed it; each one's Deployed Instances, the Stacks provisioned for it and what
+  they declare and made, and the resources its Instances run on; and, apart from them, the
+  Environments with no confirmed tier.
 - **Last mile.** None.
 - **Same for everyone.** The tier is confirmed once and attributed, never read from a name, so an
   Environment called `live` and one called `prod` answer the same way for every reader. One with no
@@ -416,16 +416,16 @@ Terms: Deployed Resource, `declaredAs`, `connectsTo`, `runsOn`; route reads (too
 
 Asked of prod's state bucket, a function, prod's cluster, or a workload in that cluster.
 
-Terms: Declared Resource, Deployed Resource, Service Instance, `runsOn`, `within`,
+Terms: Declared Resource, Deployed Resource, Deployed Instance, `runsOn`, `within`,
 Cloud Account, Workstation Identity, `actsOn`, `assumes`, Identity, `accessedAs`, `usedIn`.
 
-- **Estate returns.** The thing to operate, or for a Service Instance the resource it `runsOn`, and
+- **Estate returns.** The thing to operate, or for a Deployed Instance the resource it `runsOn`, and
   the chain of what it is `within` up to its Cloud Account; each Workstation Identity on this
   workstation that `actsOn` one of them, nearest first, with what activates it, and the Identity it
   `assumes` where it assumes one; and the Identities the thing's Environment is `accessedAs`, with
   each credential name and the Cloud Account it is `usedIn`. Asked of an Environment, the same for
-  each resource of a Stack `provisionedFor` it and each Service Instance `inScope` of it, so that an
-  Environment spanning accounts, clouds, and tools gets a credential per thing, not one for all.
+  each resource of a Stack `provisionedFor` it and each Deployed Instance `inScope` of it, so that
+  an Environment spanning accounts, clouds, and tools gets a credential per thing, not one for all.
 - **Last mile.** None: activate the first credential and, where it acts on several accounts or
   clusters, point it at the one the walk matched, never at its stored default. Where several act on
   the same thing, one that `assumes` an Identity the Environment is `accessedAs` is the team's
@@ -543,7 +543,7 @@ Terms: `runsOn`, `connectsTo`, `within`, `networkRole`, `declaredAs`.
 - **Same for everyone.** Placement is a walk over cited references that ends at resources whose
   role is `network`, never a guess from a name or an address range.
 
-### Which Service Instances run in this network?
+### Which Deployed Instances run in this network?
 
 Terms: `within`, `connectsTo`, `runsOn`, `networkRole`, `inScope`.
 
@@ -766,7 +766,7 @@ Terms: `networkRole`, `appliedIn`, `madeBy`, `provisionedFor`.
 
 - **Estate returns.** Each resource whose role is `network` or `connector`, with what its Stack is
   `provisionedFor`, through `appliedIn` for one declared and `madeBy` for one a record reports: an
-  Environment, a Core Infrastructure, an Application, or a Service Instance; and those `madeBy` no
+  Environment, a Core Infrastructure, an Application, or a Deployed Instance; and those `madeBy` no
   Stack, which are for nothing.
 - **Last mile.** None.
 - **Same for everyone.** What it is for is read from what applies its Stack. One no Stack made is
@@ -799,7 +799,7 @@ Terms: `connectsTo`, `networkRole`; the placement walk.
 
 ## Network gaps
 
-### Which Service Instances have no recorded network placement?
+### Which Deployed Instances have no recorded network placement?
 
 Terms: `runsOn`, `connectsTo`, `within`, `networkRole`; the sources a scan read.
 
@@ -921,9 +921,9 @@ Terms: `copiedTo`, `copyKind`, `restoresFrom`, `restoredBy`, `restoresCopyOf`.
 
 Terms: `deliversTo`, `pullsFrom`, `connectsTo`; `within`.
 
-- **Estate returns.** The registry, a managed Declared Resource or the Service Instance serving a
+- **Estate returns.** The registry, a managed Declared Resource or the Deployed Instance serving a
   self-hosted one, and its image repositories `within` it; every Pipeline that `deliversTo` them
-  with its job; every Service Instance that `pullsFrom` them with its image reference and pull
+  with its job; every Deployed Instance that `pullsFrom` them with its image reference and pull
   secret name; everything that `connectsTo` the registry's hostname.
 - **Last mile.** None for what is declared. Whether anything pulled recently is a query to the
   registry, and a workload whose image is cached on its node may not have pulled for weeks.
@@ -934,7 +934,7 @@ Terms: `deliversTo`, `pullsFrom`, `connectsTo`; `within`.
 
 Terms: `runsOn`, `inScope`, Core Infrastructure; `instantiatedFrom`.
 
-- **Estate returns.** Every Service Instance that `runsOn` the cluster or a resource `within` it,
+- **Estate returns.** Every Deployed Instance that `runsOn` the cluster or a resource `within` it,
   each with its Scope: an Application's Environment, or the Core Infrastructure whose declaration
   installs it, such as an ingress controller or a CI runner; each Instance's Service.
 - **Last mile.** None for what is declared. What is running now is a query to the cluster.

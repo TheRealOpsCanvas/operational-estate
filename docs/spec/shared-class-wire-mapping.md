@@ -1,6 +1,6 @@
 # Shared-class wire mapping
 
-This mapping covers Application, Service, Environment, Service Instance, Repository, and Core
+This mapping covers Application, Service, Environment, Deployed Instance, Repository, and Core
 Infrastructure. It maps existing vocabulary into a JSON profile; it adds no classes or RDF terms.
 Team retains its ontology support for alternate names without joining this six-class profile.
 
@@ -11,7 +11,7 @@ Team retains its ontology support for alternate names without joining this six-c
 `estate:name` assertion. An omitted required JSON member, an empty string, and a literal string
 `"null"` do not represent that unknown value.
 
-For Application, Service, Environment, and Service Instance, each `estate:alternateName` value maps
+For Application, Service, Environment, and Deployed Instance, each `estate:alternateName` value maps
 to an entry in required, non-null `properties.aliases`. Entries are unique nonblank strings, and
 `[]` is valid. On import each entry becomes an alternate-name value; order has no meaning. There is
 no `estate:aliases` predicate. Former names retained on rename survive this mapping and import.
