@@ -33,7 +33,7 @@ proposing a term.
   a vendor's product, service, or storage. Examples use neutral names (`shop`, `checkout`,
   `user-svc`).
 - **A term needs a question.** A new class or relation comes with the competency question it
-  serves, written in the three parts competency-questions.md uses. A term no question needs is not
+  serves, written in the five parts competency-questions.md uses. A term no question needs is not
   added.
 - **State a term completely:** its definition, what it is not, its aliases, its key, its domain
   and range, its direction and inverse.

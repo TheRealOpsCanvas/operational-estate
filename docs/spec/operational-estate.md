@@ -1240,9 +1240,9 @@ could affect. A change to a block with no Deployed Resource yet is new spend of 
 **Competency questions are the test.** There is no ground truth an ontology is correct against: it
 is correct to the extent the questions it claims are answerable, and complete to the extent the
 questions that matter are on the list. Each question in
-[competency-questions.md](../competency-questions.md) is written as what the estate returns, the
-last mile, and what makes the answer the same for everyone, and will run as a query over worked
-estates. A question whose last mile is a search fails.
+[competency-questions.md](../competency-questions.md) is written as what it starts with, the walk
+from there, what the estate returns, the last mile, and what makes the answer the same for everyone,
+and will run as a query over worked estates. A question whose last mile is a search fails.
 
 **Worked estates** test the model against estates other than the one it was drawn from. The failure
 signal is a fact that has to be forced in, the sentence "a Component too, if we need it": wherever

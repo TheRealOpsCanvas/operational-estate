@@ -51,7 +51,9 @@ python tools/check.py
 The check parses the vocabulary, asserts its structural consistency, and confirms it names the same
 classes, relations, and endpoints as the prose specification. It checks that the SHACL shapes name
 only terms the vocabulary declares and allow the values it lists. It then parses the specification's
-Turtle examples as RDF 1.2 and checks the rules every detail keeps. It runs on every pull request.
+Turtle examples as RDF 1.2 and checks the rules every detail keeps, and checks that the walk of
+every competency question uses only relations the vocabulary allows and joins up from where it
+starts. It runs on every pull request.
 
 ## Contributing
 

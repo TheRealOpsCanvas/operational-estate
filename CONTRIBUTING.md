@@ -2,10 +2,10 @@
 
 Operational Estate improves by being argued with. The most useful contributions are:
 
-- **A competency question it cannot answer.** Write it in the three parts
-  [docs/competency-questions.md](docs/competency-questions.md) uses: what the estate returns, the
-  last mile, and what makes the answer the same for everyone. A question that needs a term the model
-  lacks is how a term gets proposed.
+- **A competency question it cannot answer.** Write it in the five parts
+  [docs/competency-questions.md](docs/competency-questions.md) uses: what it starts with, the walk
+  from there, what the estate returns, the last mile, and what makes the answer the same for
+  everyone. A question that needs a term the model lacks is how a term gets proposed.
 - **A fact from a real estate that has no home**, or that has to be forced in. The sentence "a
   Component too, if we need it" is the signal that the model is wrong somewhere.
 - **A disagreement with a definition**, with the case that breaks it.
