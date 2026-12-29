@@ -488,9 +488,12 @@ not read.
 When a record moves, the old `recordedIn` and `recordAddress` are invalidated and the new ones
 asserted, and the State is the same State (see *Identity and keys*).
 
-A State whose record is kept only on whatever machine applies it carries `localRecord` `true`, has
-no `recordedIn`, and is a warning, because no other reader can read what it made and two machines
-applying it keep two records that disagree. The machine is never named.
+A record kept only on whatever machine applies a Component is not a State, and is in no estate
+graph: no other reader can read it, and two machines applying the Component keep two records that
+disagree. The Component carries `localRecord` `true` instead, where its files name no shared place
+for its record, and that is a warning. The machine is never named. What such a Component made is in
+the estate only where the provider reports it, with no `madeBy`, and its cost is unattributed. Once
+the record moves to a shared place, the State exists and the `localRecord` is invalidated.
 
 `parametersFrom` runs from a State to each place its parameters come from; its inverse is
 `parametersTo`. There are three sets, and the target says which: a Repository, for a file the State
@@ -903,7 +906,7 @@ the record is what its readers agree on.
 | Pipeline | its Repository and its definition path |
 | Core Infrastructure | its Repository and the name of its target, where it has one |
 | State | its kind and the address of its record, as first recorded |
-| Declared Resource | its Repository, its source kind, and the declared address |
+| Declared Resource | its Component's established key and the declared address within that Component |
 | Deployed Resource | its provider and the provider's full name for it |
 | Identity | its provider and the provider's identifier for it |
 | Workstation Identity | whatever lets its implementation activate the same credential again |
@@ -931,13 +934,16 @@ record carries for itself across every write, its `recordIdentifier`. Failing bo
 confirms it. A chart's release installed under a new name or namespace is a new State, since the old
 one may still be running.
 
-**A Declared Resource is keyed by where it is declared.** The source kind names the address grammar:
-for `terraform`, the path of the root or module that holds the block and the block's address in it,
-so that two roots in one Repository never share a key; for `cloudformation`, a template and logical
-id; for `kubernetes`, a manifest path and object. A Kubernetes manifest is how controller-created
-resources are declared: a `Service` of type `LoadBalancer` declares a load balancer, and a
-`PersistentVolumeClaim` a volume. Applying the block for another target changes nothing in the key,
-because each result is a Deployed Resource of its own.
+**A Declared Resource is keyed by its Component and its address within it.** The Component's key
+holds the Repository and the source kind, and never changes, so a Declared Resource keeps its key
+when the folder that declares it moves, and two roots in one Repository never share one. A block
+moved to another Component is another Declared Resource. The source kind names the address grammar:
+for `terraform`, the block's address in its root or module, never the file it is written in; for
+`cloudformation`, a template and logical id; for `kubernetes`, the object's kind, namespace, and
+name. A Kubernetes manifest is how controller-created resources are declared: a `Service` of type
+`LoadBalancer` declares a load balancer, and a `PersistentVolumeClaim` a volume. Applying the block
+for another target changes nothing in the key, because each result is a Deployed Resource of its
+own.
 
 **A repeated declaration is one Declared Resource.** Where one block creates several resources, as
 Terraform's `count` and `for_each` do, the block is the Declared Resource, keyed by the block's
@@ -1090,9 +1096,9 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
 - A State has at most one `recordedIn` with no `prov:invalidatedAtTime`.
 - A `recordedIn` has a Record, and the Record carries exactly one `recordLocation`.
 - A `parametersFrom` carries no parameter name and no value.
-- Only a State carries `localRecord`, at most one boolean value. A State that carries
-  `localRecord` `true` has no `recordedIn`, and is a warning, because its record is on whatever
-  machine applied it.
+- Only a Component of a kind other than `code` carries `localRecord`, at most one boolean value. One
+  that carries `true` is a warning, because its record is on whatever machine applied it and no
+  State can stand for it.
 - Only an Identity is `resolvedFrom`, its target is a Declared Resource, and it has at most one
   `resolvedFrom` with no `prov:invalidatedAtTime`.
 - A Workstation Identity, an `assumes`, and an `actsOn` are in no graph that leaves the workstation
@@ -1356,8 +1362,10 @@ seen only as cost rows that matched nothing. Rejected too: one class keyed by it
 it has one and its provider id where it has none, which gives the class two keys and the same
 database two identities across the moment its declaration is found.
 
-**A Declared Resource is keyed by its declaration, not its provider id.** For most resources the
-provider id exists only after apply, so two readings could never agree on it.
+**A Declared Resource is keyed by its declaration, not its provider id or its folder.** For most
+resources the provider id exists only after apply, so two readings could never agree on it. A folder
+is where the declaration is kept and not what it declares, so moving one leaves every key in it as
+it was.
 
 **A Declared Resource is the block, not each instance it creates.** Which instances a block with
 `count` or `for_each` creates is computed, from variables, data sources, and the outputs of other
@@ -1388,9 +1396,11 @@ its record, has its own form of location. Naming those forms would make the voca
 tools and storage products. The estate holds the connection, the State to its record's holder, and
 the location as written, which the reader, who knows the tool, reads.
 
-**A record kept where it was applied is a warning, not a target.** Recording the machine would
-identify a workstation and, through it, a person; and a record no other reader can reach is a fault
-in the estate worth surfacing, not a place the estate can point at.
+**A record kept where it was applied is a warning on the Component, not a State.** Recording the
+machine would identify a workstation and, through it, a person. A State is keyed by an address every
+reader agrees on, and such a record has none, so two machines' records could not be told apart or
+merged in a shared graph. The practice is a fault worth surfacing, and the Component is the shared
+thing it can be stated of. Rejected: a State with no address, which no other reader could use.
 
 **An owner is a Team, and a resource reaches its owner through what it is provisioned for.**
 Practitioners mean a team when they say "owner"; using the word for what `provisionedFor` names

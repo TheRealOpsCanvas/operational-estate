@@ -49,7 +49,9 @@ For each case below:
 - **Component:** rename `user-svc` to `account-svc`. Preserve its key, which holds no name, its
   implementation, and the Instance's reference to it. Separately move it from `services/user-svc` to
   `apps/user-svc`, with the Repository's history as evidence: the key keeps the first path, the old
-  `componentPath` is invalidated and the new one asserted, and no second Component appears.
+  `componentPath` is invalidated and the new one asserted, and no second Component appears. Repeat
+  for a Component of kind `terraform` that holds a Declared Resource: the Declared Resource keeps
+  its key too.
 - **Environment:** rename `prod` to `live`. Preserve placement under the Application and the scope
   key embedded in `user-svc-prod`'s established key.
 - **Deployed Instance:** rename `user-svc-prod` to `account-live`. Preserve Scope and Component

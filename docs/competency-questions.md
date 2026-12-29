@@ -169,9 +169,9 @@ Terms: Component, `appliedAs`, State, `recordAddress`, `recordedIn`, Record, `re
 - **Estate returns.** Each State the Component was applied as, with what it is `provisionedFor`; its
   `recordAddress`, the holder it is `recordedIn`, and the location there as written, each cited to
   the lines that set it; whether a scan read the record, and as of when; and the Deployed Resources
-  it lists. For a State with no `recordedIn`, that its holder is not in the estate, or that it
-  carries `localRecord` `true`, which is a warning. For a Component with no State, that no State was
-  found, and the Pipeline jobs that apply it.
+  it lists. For a State with no `recordedIn`, that its holder is not in the estate. For a Component
+  with no State, that no State was found, the Pipeline jobs that apply it, and whether it carries
+  `localRecord` `true`, a warning that its record is only on whatever machine applied it.
 - **Last mile.** Read the record at the location, with a credential that reaches its holder.
 - **Same for everyone.** The location is read from cited files and never guessed. Until the record
   is read, what the State made is "not read", never nothing, and a Component with no State is "no
