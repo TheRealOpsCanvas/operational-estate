@@ -14,16 +14,16 @@ read and check.
 ## Status
 
 **Draft.** Every term is `draft` and may change until the first published version. The prose
-specification and the OWL vocabulary are kept in step by a check. The constraints on networks are
-stated in SHACL; the rest of the constraints, worked examples, and competency-question queries are
-on the [roadmap](docs/roadmap.md).
+specification and the OWL vocabulary are kept in step by a check. The constraints on networks,
+copies, Environments, Components, and States are stated in SHACL; the rest of the constraints,
+worked examples, and competency-question queries are on the [roadmap](docs/roadmap.md).
 
 | Document | What it holds |
 |---|---|
 | [docs/spec/operational-estate.md](docs/spec/operational-estate.md) | The model: principles, classes, relations, keys, constraints |
 | [docs/competency-questions.md](docs/competency-questions.md) | The questions the model must answer, and how each is answered |
 | [ontology/estate.ttl](ontology/estate.ttl) | The vocabulary in OWL: every class and relation, with definitions and inverses |
-| [ontology/estate-shapes.ttl](ontology/estate-shapes.ttl) | The constraints in SHACL, so far those on networks and Environments |
+| [ontology/estate-shapes.ttl](ontology/estate-shapes.ttl) | The constraints in SHACL, so far those on networks, copies, Environments, Components, and States |
 | [docs/roadmap.md](docs/roadmap.md) | What comes next |
 
 ## Identifiers

@@ -135,18 +135,17 @@ run; its Deployed Instances do.
 
 Two things say a resource serves an Environment: a State applied for the Environment lists it, or
 the Environment's Instances run on it. Connecting is not membership: a resource an Instance only
-`connectsTo` is not the Environment's for that. A Deployed
-Instance deployed into it has the Environment in its key; a file name, a pipeline stage, a tag, or
-an account name is the evidence for which Environment that is, confirmed where that evidence is only
-a naming convention.
+`connectsTo` is not the Environment's for that. A Deployed Instance deployed into it has the
+Environment in its key; a file name, a pipeline stage, a tag, or an account name is the evidence for
+which Environment that is, confirmed where that evidence is only a naming convention.
 
 Its `environmentTier` says what kind of context it is, one of `production`, `staging`,
 `development`, or `sandbox`, where an agent has confirmed it. It is never read from the
 Environment's name: an Environment called `live` may be production and one called `prod-copy` may
 not, and no file the estate points at states which. Discovery may propose a tier, and a proposal is
-not in the graph until it is confirmed. A Core Infrastructure has none: one a
-production Environment's Instances run on is reported as serving production, and its target name is
-never taken as proof of it.
+not in the graph until it is confirmed. A Core Infrastructure has none: one a production
+Environment's Instances run on is reported as serving production, and its target name is never taken
+as proof of it.
 
 *Aliases:* "app-env", "the environment", "stage".
 
@@ -889,8 +888,10 @@ measurement is live and the tool's.
 
 **A key is what independent readings agree on, and nothing another repository would have to say
 first.** A parent is in a key when two readings of different repositories must agree on it to
-produce the same entity; otherwise it is a relation. Nothing infrastructural is in a key: a cluster
-or account name would put "cluster" in identifiers read by people who think "prod".
+produce the same entity; otherwise it is a relation. Nothing infrastructural is in the key of
+anything practitioners name: a cluster or account name would put "cluster" in identifiers read by
+people who think "prod". A State's key is the address of its record, which may hold both, because
+the record is what its readers agree on.
 
 | Class | Key |
 |---|---|
@@ -931,12 +932,12 @@ confirms it. A chart's release installed under a new name or namespace is a new 
 one may still be running.
 
 **A Declared Resource is keyed by where it is declared.** The source kind names the address grammar:
-for `terraform`, a resource's or module call's address in the root or module whose path holds the
-block; for `cloudformation`, a template and logical id; for `kubernetes`, a manifest path and
-object. A Kubernetes manifest is how controller-created resources are declared: a `Service` of type
-`LoadBalancer` declares a load balancer, and a `PersistentVolumeClaim` a volume. Applying the block
-for another target changes nothing in the key, because each result is a Deployed Resource of its
-own.
+for `terraform`, the path of the root or module that holds the block and the block's address in it,
+so that two roots in one Repository never share a key; for `cloudformation`, a template and logical
+id; for `kubernetes`, a manifest path and object. A Kubernetes manifest is how controller-created
+resources are declared: a `Service` of type `LoadBalancer` declares a load balancer, and a
+`PersistentVolumeClaim` a volume. Applying the block for another target changes nothing in the key,
+because each result is a Deployed Resource of its own.
 
 **A repeated declaration is one Declared Resource.** Where one block creates several resources, as
 Terraform's `count` and `for_each` do, the block is the Declared Resource, keyed by the block's
@@ -1444,7 +1445,8 @@ would remove the hierarchy practitioners work in, and what several Applications'
 is Core Infrastructure, which the model already has.
 
 **Nothing infrastructural in a key.** A key derived from the deploy boundary would put "cluster" in
-every identifier read by people who think "prod".
+every identifier read by people who think "prod". A State is the exception, because it is a tool's
+record and its address is how every reader identifies it.
 
 **A network is a role on a resource, not a class.** A network has the key, the one thing it is
 provisioned for, the declaration, the provider id, and the relations of any other resource, and one

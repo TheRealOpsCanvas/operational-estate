@@ -1081,7 +1081,7 @@ estate:declaredAddress
     rdfs:label "declared address"@en ;
     rdfs:domain estate:DeclaredResource ;
     rdfs:range xsd:string ;
-    skos:definition "Where a Declared Resource is declared in its Repository, in its source kind's grammar."@en ;
+    skos:definition "Where a Declared Resource is declared in its Repository, in its source kind's grammar, with the path of the root, module, or file that holds it."@en ;
     estate:maturity "draft" .
 
 estate:provider

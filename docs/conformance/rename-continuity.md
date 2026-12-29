@@ -8,15 +8,16 @@ can satisfy structural constraints.
 ## Fixture and comparison
 
 Load two Repositories, `shop-code` and `platform-code`, with distinct canonical remotes. Load
-Application `shop`; Service `user-svc` declared and implemented in `shop-code`, a member of `shop`;
-Environment `prod` placed under `shop`; and Instance `user-svc-prod` in `prod`, instantiated from
-`user-svc`. Load Core Infrastructure declared in `platform-code`, root `platform`, configuration
-`shared`, initially with no descriptive name. Add a Service `gateway` declared in `platform-code`
-and an Instance `gateway-shared` in that Core Infrastructure, instantiated from `gateway`.
-Record every established class/key pair and every relationship endpoint before editing.
+Application `shop`; Component `user-svc`, of kind `code` at path `services/user-svc`, implemented in
+`shop-code`; Environment `prod` placed under `shop`; and Instance `user-svc-prod` in `prod`,
+instantiated from `user-svc`. Load Core Infrastructure declared in `platform-code` with the target
+name `shared`, initially with no descriptive name. Add a Component `gateway`, of kind `helm`,
+implemented in `platform-code` and an Instance `gateway-shared` in that Core Infrastructure,
+instantiated from `gateway`. Record every established class/key pair and every relationship endpoint
+before editing.
 
 These labels describe fixture entities, not a prescribed key encoding. Include the forward edges
-`declaredIn`, `implementedIn`, `memberOf`, `placedUnder`, `inScope`, and `instantiatedFrom` just
+`declaredIn`, `implementedIn`, `placedUnder`, `inScope`, and `instantiatedFrom` just
 specified. Implementations may materialize inverses; comparison treats those as the same relations.
 Use a fresh baseline for each case, then repeat with successive renames to check accumulated
 aliases.
@@ -43,25 +44,27 @@ For each case below:
 
 ## Class cases
 
-- **Application:** rename `shop` to `store`. Preserve Service memberships, Environment placements,
+- **Application:** rename `shop` to `store`. Preserve Environment placements
   and the established keys of the Environment and its Instance.
-- **Service:** rename `user-svc` to `account-svc`. Preserve its Repository-scoped key, declaration,
-  implementation, membership, and the Instance's Service reference.
+- **Component:** rename `user-svc` to `account-svc`. Preserve its key, which holds no name, its
+  implementation, and the Instance's reference to it. Separately move it from `services/user-svc` to
+  `apps/user-svc`, with the Repository's history as evidence: the key keeps the first path, the old
+  `componentPath` is invalidated and the new one asserted, and no second Component appears.
 - **Environment:** rename `prod` to `live`. Preserve placement under the Application and the scope
   key embedded in `user-svc-prod`'s established key.
-- **Deployed Instance:** rename `user-svc-prod` to `account-live`. Preserve Scope and Service
+- **Deployed Instance:** rename `user-svc-prod` to `account-live`. Preserve Scope and Component
   references. Repeat independently for `gateway-shared` in the Core Infrastructure scope.
 - **Core Infrastructure:** add the name `foundation` to the unnamed entity, then rename it to
-  `shared-platform`. Preserve Repository/root/applied-configuration identity and scoped Instance
-  keys. No alternate name is required for this class. The wire profile maps the initial unknown
-  name to `null` and later names to strings.
+  `shared-platform`. Preserve its Repository and target name, and scoped Instance keys. No alternate
+  name is required for this class. The wire profile maps the initial unknown name to `null` and
+  later names to strings.
 - **Repository:** rename the descriptive label `shop-code` to `store-code`. Preserve canonical
   remote identity and all dependent keys and references. Repeat with access spellings or transports
   that the implementation resolves to that same canonical remote. No alternate name is required.
 
 ## Collisions and identifying-input changes
 
-Add a second Service with the same descriptive name in a different Repository, and a second
+Add a second Component with the same descriptive name in a different Repository, and a second
 Environment with the same name under a different Application. Both identities remain distinct
 through export/import. Reusing names in these different scopes is permitted.
 
@@ -73,7 +76,7 @@ does not prescribe global descriptive-name uniqueness or automatic matching by a
 Separately attempt to change each of these identifying inputs:
 
 - A Repository's actual canonical host/path, rather than access spelling for the same remote.
-- A Core Infrastructure's declaration root, and then its applied configuration.
+- A Core Infrastructure's target name.
 - An Instance's Scope, including an Environment-to-Core Infrastructure move.
 
 Record the specified identity-transition behavior or explicit refusal. A refusal leaves the

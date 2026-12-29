@@ -15,39 +15,38 @@ tests it against estates other than the one it was first drawn from.
   scan, `prov:wasAttributedTo` a `prov:Agent` for a confirmation, `prov:generatedAtTime` for the
   as-of.
 - Started: [`ontology/estate-shapes.ttl`](../ontology/estate-shapes.ttl), with the constraints on
-  networks, copies, and Environments: which classes carry a network role, region, zone, or
-  environment tier, at most one network role and one tier, from its listed values; a Deployed
-  Resource carrying only the values its Declared Resource carries; a subnet within at most one
-  network; a warning for an account zone with no Cloud Account; and a warning for a restore from
-  something that holds no recorded copy. `check.py` checks that the shapes name only declared terms
-  and the values the vocabulary lists.
+  networks, copies, Environments, Components, and States: which classes carry a network role,
+  region, zone, or environment tier, at most one network role and one tier, from its listed values;
+  a Deployed Resource carrying only the values its Declared Resource carries; a subnet within at
+  most one network; a warning for an account zone with no Cloud Account; a warning for a restore
+  from something that holds no recorded copy; what each kind of Component can have; and a State
+  provisioned for exactly one thing. `check.py` checks that the shapes name only declared terms and
+  the values the vocabulary lists.
 - To come in `estate-shapes.ttl`: SHACL for the rest of what OWL cannot state. Key derivation;
-  exactly one owner per Deployed Instance and Declared Resource; at most one `instantiatedFrom` per
-  Deployed Instance, targeting a Service; relation endpoint classes; the rules every detail keeps,
+  exactly one Scope per Deployed Instance; relation endpoint classes; the rules every detail keeps,
   moved from SPARQL once SHACL 1.2 is published and a validator reads RDF 1.2; no individual
   `prov:Person` and no relation touching one; no value on a `readsSecretsFrom`; at most one current
-  `declaredAs` per Deployed Resource; a Deployed Resource's owner taken only through `declaredAs`;
-  values only from a property's listed set; `ownedBy` targeting only a Team; a warning for a
-  Restore that names a source with no recorded copy at its holder; validating examples
-  against the shapes.
+  `declaredAs` per Deployed Resource; at most one current `madeBy` per Deployed Resource and
+  `recordedIn` per State; values only from a property's listed set; `ownedBy` targeting only a Team;
+  a warning for a Restore that names a source with no recorded copy at its holder; validating
+  examples against the shapes.
 
 ## Competency questions and worked estates
 
 - A SPARQL query for each competency question, over the pointer set it names.
-- A primary worked estate: an application with a service built in its own repository and deployed
-  from a separate deploy repository, an upstream service deployed from a public chart with the
-  resources its chart provisions, a production environment spanning two cloud accounts, a cluster
-  owned by core infrastructure, a deploy role and its trust, a secret read, observability
-  identifiers per instance, a database with backups the provider keeps, an export to a bucket in
-  another account, a replica in a second region and a restore job for one backup, and a team that
-  owns the service.
+- A primary worked estate: an application with a Component built in its own repository and deployed
+  from a separate deploy repository, public software deployed from a public chart with the resources
+  its chart provisions, a production environment spanning two cloud accounts, a cluster provisioned
+  for Core Infrastructure, a deploy role and its trust, a secret read, observability identifiers per
+  instance, a shared library two Components require, a root applied for two targets, a database with
+  backups the provider keeps, an export to a bucket in another account, a replica in a second region
+  and a restore job for one backup, and a team that owns the Component.
 - Four archetypes: a single serverless function in one account; a large Kubernetes estate with a
   platform team and a service shared across applications; serverless on managed services with no
   cluster; virtual machines deployed by scripts with no pipeline. Any fact that has to be forced in
   is recorded as a defect in the model.
-- A deliberately wrong example the shapes must reject: an environment with two applications, a
-  declared resource with no owner, a `prov:Person` individual, and a secret reference carrying a
-  value.
+- A deliberately wrong example the shapes must reject: an environment with two applications, a State
+  provisioned for two things, a `prov:Person` individual, and a secret reference carrying a value.
 
 ## Tooling
 
