@@ -223,13 +223,13 @@ Terms: `key`, `name`, `alternateName`, `componentPath`, `placedUnder`, `deployed
 ### Where is the state of this Component kept, and has it been read?
 
 Terms: Component, `appliedAs`, State, `recordAddress`, `recordedIn`, Record, `recordLocation`,
-Deployed Resource, `madeBy`, `declaredAs`; `partOf`, `applies`, `provisionedFor`.
+Deployed Resource, `madeBy`, `declaredAs`; `partOf`, `requires`, `applies`, `provisionedFor`.
 
-- **Start with.** Component or Declared Resource: a root, a chart, or a block of code in one. The
-  next question asks the reverse, of the place that keeps state.
+- **Start with.** Component or Declared Resource: a root, a module, a chart, or a block of code in
+  one. The next question asks the reverse, of the place that keeps state.
 - **Walk.**
-  1. Declared Resource `partOf` Component
-  2. State `appliedFrom` Component; Pipeline `applies` Component
+  1. Declared Resource `partOf` Component; Component `requires` Component
+  2. State `appliedFrom` Component; Pipeline `applies` State, Component
   3. State `recordedIn` Deployed Resource, External System, Cloud Account; State `provisionedFor`
      Application, Environment, Core Infrastructure, Deployed Instance
   4. Deployed Resource `madeBy` State; Deployed Resource `declaredAs` Declared Resource
@@ -238,7 +238,9 @@ Deployed Resource, `madeBy`, `declaredAs`; `partOf`, `applies`, `provisionedFor`
   and the location in it as written, each cited to the lines that set it; whether a scan read the
   record, and as of when; and the Deployed Resources it lists. A State with no `recordedIn` is
   reported as kept somewhere the estate does not hold. For a Component with no State, the answer is
-  that no State was found, with each Pipeline job that `applies` the Component.
+  that no State was found, with each Pipeline job that `applies` the Component. A module is never
+  applied by itself, so for a module the answer is the States and the Pipeline jobs of the roots
+  that `requires` it, directly or through others, never that no State was found.
 - **Last mile.** Nothing more to learn where it is kept. To see what is in it, read the record at
   that location, with a credential that can reach it.
 - **Same for everyone.** The location is read from cited files and never guessed. Until the record
