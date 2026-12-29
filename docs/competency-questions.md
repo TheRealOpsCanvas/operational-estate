@@ -303,14 +303,25 @@ Declared Resource address; git diff (tool).
 
 ### Who triggered the last rollout of a service? What commit, pipeline, and resources changed?
 
-Terms: `deploys`, `deployedFrom` and its Declared Version, `builds`; `observedBy` a CI system; CI
-system and git (tool).
+Asked of one Deployed Instance, such as `user-svc` in prod.
 
-- **Estate returns.** The Instance, its deploy edge and the pinned path that declares its version,
-  the Pipeline with CI identifiers, the build's tag scheme.
-- **Last mile.** The CI system says who and when; git says the commit; the diff at the pinned
-  paths says the resources.
-- **Same for everyone.** "Who" never enters the estate. The CI system answers it to someone
+Terms: Deployed Instance, `deploys`, Pipeline, `job`, `observedBy` a CI system; `deployedFrom` and
+its Declared Version, `instantiatedFrom`, Component, `builds`, `tagScheme`, `implementedIn`,
+Repository; `applies`, State, `madeBy`, Deployed Resource; CI system and git (tool).
+
+- **Estate returns.** The Pipeline and job that `deploys` the Instance, with the identifiers its CI
+  system knows it by (`observedBy`), which is where the last rollout is looked up. For the commit:
+  the file on the Instance's `deployedFrom` that declares its version, the Component it is
+  `instantiatedFrom` with the Repository that Component is `implementedIn`, and the tag scheme of
+  the Pipeline that `builds` it. For the resources: each State the same job `applies`, with the
+  Deployed Resources `madeBy` it. Where a deployment controller `deploys` the Instance, there is no
+  job, and the rollout is the last change to the file that declares the version.
+- **Last mile.** Ask the CI system for that job's last run, which says who started it, when, and at
+  which commit; for a controller, ask git who merged the last change to the file. Apply the tag
+  scheme to the declared version for the commit of the software. Which of the State's resources that
+  run changed is read from the run.
+- **Same for everyone.** The Pipeline, the job, and the file are the estate's, so nobody looks up a
+  different rollout. "Who" never enters the estate: the CI system or git answers it to someone
   authorized to ask.
 
 ## Change and incidents
