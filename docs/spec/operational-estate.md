@@ -490,10 +490,9 @@ asserted, and the State is the same State (see *Identity and keys*).
 
 A record kept only on whatever machine applies a Component is not a State, and is in no estate
 graph: no other reader can read it, and two machines applying the Component keep two records that
-disagree. The Component carries `localRecord` `true` instead, where its files name no shared place
-for its record, and that is a warning. The machine is never named. What such a Component made is in
-the estate only where the provider reports it, with no `madeBy`, and its cost is unattributed. Once
-the record moves to a shared place, the State exists and the `localRecord` is invalidated.
+disagree. Nothing about it is recorded, and the Component is one with no State found. What applying
+it made is in the estate only where the provider reports it or a practitioner confirms it, with no
+`madeBy`, and its cost is unattributed. Once the record is kept in a shared place, the State exists.
 
 `parametersFrom` runs from a State to each place its parameters come from; its inverse is
 `parametersTo`. There are three sets, and the target says which: a Repository, for a file the State
@@ -1096,9 +1095,6 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
 - A State has at most one `recordedIn` with no `prov:invalidatedAtTime`.
 - A `recordedIn` has a Record, and the Record carries exactly one `recordLocation`.
 - A `parametersFrom` carries no parameter name and no value.
-- Only a Component of a kind other than `code` carries `localRecord`, at most one boolean value. One
-  that carries `true` is a warning, because its record is on whatever machine applied it and no
-  State can stand for it.
 - Only an Identity is `resolvedFrom`, its target is a Declared Resource, and it has at most one
   `resolvedFrom` with no `prov:invalidatedAtTime`.
 - A Workstation Identity, an `assumes`, and an `actsOn` are in no graph that leaves the workstation
@@ -1396,11 +1392,11 @@ its record, has its own form of location. Naming those forms would make the voca
 tools and storage products. The estate holds the connection, the State to its record's holder, and
 the location as written, which the reader, who knows the tool, reads.
 
-**A record kept where it was applied is a warning on the Component, not a State.** Recording the
-machine would identify a workstation and, through it, a person. A State is keyed by an address every
-reader agrees on, and such a record has none, so two machines' records could not be told apart or
-merged in a shared graph. The practice is a fault worth surfacing, and the Component is the shared
-thing it can be stated of. Rejected: a State with no address, which no other reader could use.
+**A record kept where it was applied is not in the estate.** Recording the machine would identify a
+workstation and, through it, a person. A State is keyed by an address every reader agrees on, and
+such a record has none, so two machines' records could not be told apart or merged in a shared
+graph. Rejected: a State with no address, which no other reader could use; and a mark on the
+Component that its record is kept this way, which is read from the Component's own files.
 
 **An owner is a Team, and a resource reaches its owner through what it is provisioned for.**
 Practitioners mean a team when they say "owner"; using the word for what `provisionedFor` names

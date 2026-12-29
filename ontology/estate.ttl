@@ -470,15 +470,6 @@ estate:recordLocation
     skos:scopeNote "The place within the holder; the whole address is the State's recordAddress."@en ;
     estate:maturity "draft" .
 
-estate:localRecord
-    a owl:DatatypeProperty, owl:FunctionalProperty ;
-    rdfs:label "local record"@en ;
-    rdfs:domain estate:Component ;
-    rdfs:range xsd:boolean ;
-    skos:definition "Whether the record a Component leaves when it is applied is kept only on whatever machine applies it, because the Component's files name no shared place for it."@en ;
-    skos:scopeNote "True is a warning: such a record is not a State and is in no estate graph. Never on a code Component. The machine is never named. Absent means unknown, not false."@en ;
-    estate:maturity "draft" .
-
 estate:parametersFrom
     a owl:ObjectProperty ;
     rdfs:label "parameters from"@en ;
