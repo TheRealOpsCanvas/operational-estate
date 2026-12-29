@@ -118,6 +118,18 @@ shape:RestoreSourceShape
             }""" ;
     ] .
 
+shape:CopyElsewhereShape
+    a sh:NodeShape ;
+    rdfs:comment "Nothing is copiedTo itself."@en ;
+    sh:targetSubjectsOf estate:copiedTo ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Is copiedTo itself." ;
+        sh:prefixes <https://w3id.org/operational-estate/shapes> ;
+        sh:select """
+            SELECT $this WHERE { $this estate:copiedTo $this . }""" ;
+    ] .
+
 #################################################################
 # Environments
 #################################################################
@@ -132,6 +144,25 @@ shape:EnvironmentTierShape
         sh:maxCount 1 ;
         sh:datatype xsd:string ;
         sh:in ( "production" "staging" "development" "sandbox" ) ;
+    ] .
+
+#################################################################
+# Deployment
+#################################################################
+
+shape:RunsOnExternalShape
+    a sh:NodeShape ;
+    rdfs:comment "runsOn ends at an External System only where its provider is on-premises."@en ;
+    sh:targetObjectsOf estate:runsOn ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Is run on but is an External System whose provider is not on-premises." ;
+        sh:prefixes <https://w3id.org/operational-estate/shapes> ;
+        sh:select """
+            SELECT $this WHERE {
+                $this a estate:ExternalSystem .
+                FILTER NOT EXISTS { $this estate:provider "on-premises" }
+            }""" ;
     ] .
 
 #################################################################
@@ -344,9 +375,15 @@ shape:InstantiatedKindShape
         sh:prefixes <https://w3id.org/operational-estate/shapes> ;
         sh:select """
             SELECT $this WHERE {
-                $this estate:instantiatedFrom ?one . ?one estate:sourceKind ?kind .
-                { $this estate:instantiatedFrom ?two . ?two estate:sourceKind ?kind . FILTER (?one != ?two) }
-                UNION
-                { FILTER (?kind NOT IN ("code", "kubernetes", "helm")) }
+                {
+                    $this estate:instantiatedFrom ?one, ?two .
+                    ?one estate:sourceKind ?kind .
+                    ?two estate:sourceKind ?kind .
+                    FILTER (?one != ?two)
+                } UNION {
+                    $this estate:instantiatedFrom ?one .
+                    ?one estate:sourceKind ?kind .
+                    FILTER (?kind NOT IN ("code", "kubernetes", "helm"))
+                }
             }""" ;
     ] .

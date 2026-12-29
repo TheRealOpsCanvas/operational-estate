@@ -257,7 +257,7 @@ Component. Not Core Infrastructure, which is what shared things are for.
 
 Something that acts: the role a deploy job assumes, the role a workload runs as, a service
 principal, a managed identity, a permission set people assume, a Kubernetes user. A workload or a
-pipeline `runsAs` it; a practitioner reaches an Environment through one the Environment is
+pipeline `runsAs` it; a practitioner operates what is in a Cloud Account through one the account is
 `accessedAs`. Not a Declared or Deployed Resource: many identities are provisioned for nothing in
 the estate and have no declaration, such as a permission set created in a console, and that is
 normal rather than a gap; and some live in no cloud account, such as an identity provider's group or
@@ -285,10 +285,10 @@ which is a value on an Access. Never a secret value.
 ### Cloud Account
 
 An AWS account, a GCP project, an Azure subscription: the provider-defined unit that Declared
-Resources, Deployed Resources, and Identities sit `within`, that credentials are `usedIn`, and that
-charges belonging to no resource land on. A place things live, not a thing that runs, so it is not
-a Declared or Deployed Resource, and not in Scope, which holds the units a practitioner defines.
-Member accounts are `within` the payer or organization they bill to.
+Resources, Deployed Resources, and Identities sit `within`, that people reach through the Identities
+it is `accessedAs`, and that charges belonging to no resource land on. A place things live, not a
+thing that runs, so it is not a Declared or Deployed Resource, and not in Scope, which holds the
+units a practitioner defines. Member accounts are `within` the payer or organization they bill to.
 
 *Aliases:* "account", "project", "subscription".
 
@@ -304,7 +304,7 @@ looked and not found (section 8), which is told apart from a Repository nobody h
 ### Pipeline
 
 A CI/CD definition file, such as a GitHub Actions workflow or a `.gitlab-ci.yml`, contained by its
-Repository, with the events it listens for. Every definition file is a Pipeline, whether or not any
+Repository. Every definition file is a Pipeline, whether or not any
 of its jobs relates it to anything else. A job is never an entity: it is a discriminator on the
 relations out of a Pipeline.
 
@@ -355,7 +355,7 @@ Every relation joins two entities and declares its inverse. Provenance relations
 to context (`implementedIn`, `deployedFrom`, `provisionedFor`); causal relations read from cause to
 effect (`triggers`, `deploys`, `deliversTo`).
 
-A relation that carries data of its own, a deployment's job and write location, is stated as the
+A relation that carries data of its own, a deployment's job and variables, is stated as the
 relation, and the data is put on a **detail**: an RDF 1.2 reifier of that relation's triple. The
 relation is the fact: `pipeline deploys instance`. A detail is optional, and one relation may have
 several, told apart by their key (section 6). The detail's class names the relation it describes
@@ -365,7 +365,11 @@ entity. In Turtle the annotation syntax states both at once:
 ```turtle
 :deploy-yml estate:deploys :user-svc-prod
     ~ :deploy-yml.deploys.user-svc-prod.deploy-prod
-    {| estate:job "deploy-prod" ; estate:writesPath "values-prod.yaml" ; estate:writesField "image.tag" |} .
+    {| estate:job "deploy-prod" |} .
+:user-svc-prod estate:deployedFrom :shop-deploy
+    ~ :user-svc-prod.deployedFrom.shop-deploy.values-prod
+    {| estate:writesPath "values-prod.yaml" ; estate:writesField "image.tag" ;
+       estate:atCommit "abc123" ; estate:declaredValue "main-851dfd9c" |} .
 ```
 
 A reifier describes a triple without asserting it, so the relation a detail reifies must be
@@ -386,21 +390,21 @@ asserted too; the annotation syntax does this, and section 7 requires it of ever
 | `implementedIn` | Software | Repository | |
 | `placedUnder` | Environment | Application | |
 | `instantiatedFrom` | Deployed Instance | Component | |
-| `deployedFrom` | Environment, Deployed Instance | Repository | |
+| `deployedFrom` | Environment, Deployed Instance | Repository | path, field, commit, declared value |
 | `triggers` | Pipeline | Pipeline | job, variables sent |
-| `deploys` | Pipeline | Environment, Core Infrastructure, Application, Deployed Instance | job, pinned write location |
+| `deploys` | Pipeline, Deployed Instance | Environment, Core Infrastructure, Application, Deployed Instance | job, variables set |
 | `builds` | Pipeline | Component | job, tag scheme |
 | `deliversTo` | Pipeline | Deployed Instance, Declared Resource, Deployed Resource, External System | job |
 | `pullsFrom` | Deployed Instance | Deployed Instance, Declared Resource, Deployed Resource, External System | image reference, pull secret name |
 | `provisionedFor` | State | Environment, Core Infrastructure, Application, Deployed Instance | |
-| `runsOn` | Deployed Instance | Deployed Resource | |
+| `runsOn` | Deployed Instance | Declared Resource, Deployed Resource, External System | |
 | `within` | Declared Resource, Deployed Resource, Identity, Cloud Account | Cloud Account, Declared Resource, Deployed Resource | |
 | `connectsTo` | Runtime | Runtime, External System | |
 | `readsSecretsFrom` | Deployed Instance, Pipeline | Deployed Instance, Declared Resource, Deployed Resource, External System | path or name |
 | `observedBy` | Deployed Instance, Environment, Pipeline, Declared Resource, Deployed Resource | Deployed Instance, Declared Resource, Deployed Resource, External System | the tool's identifiers |
 | `copiedTo` | Runtime | Runtime, External System | copy kind, configuring resource or job, copy regions |
 | `restoresFrom` | Pipeline, Runtime | Runtime, External System | job, sources restored |
-| `accessedAs` | Environment | Identity | declared credential name, account used in |
+| `accessedAs` | Cloud Account | Identity | declared credential name |
 | `runsAs` | Deployed Instance, Pipeline | Identity | job |
 | `assumes` | Workstation Identity | Identity | |
 | `actsOn` | Workstation Identity | Cloud Account, Declared Resource, Deployed Resource | |
@@ -435,7 +439,7 @@ the provider's identifier: a declaration is an Identity's when the identifier it
 every file it is computed from cited, is the Identity's key. A declaration whose identifier still
 names a variable no cited file sets draws no `resolvedFrom` until the value is read, and its
 Declared Resource is in the graph meanwhile. A declaration alone establishes no Identity: what
-establishes one is a workload or pipeline that acts as it, an Environment reached through it, a
+establishes one is a workload or pipeline that acts as it, a Cloud Account operated through it, a
 trust policy that names it by its provider identifier, as a role's policy names an identity
 provider's group or an OIDC subject, or a report of it, such as a provisioning tool's record, which
 gives the identifier and the declaration together. It is not `declaredIn`: an Identity is keyed by
@@ -511,19 +515,23 @@ confirmed it.
 ### Delivery
 
 `deploys` runs from a Pipeline to anything `provisionedFor` can name: an Environment or Deployed
-Instance it deploys into, or the Core Infrastructure or Application whose declarations it applies.
-So the Pipeline and job that change a Deployed Resource are reached from it through its State and
-what that is provisioned for. `deploys` carries the job, the variables the job sets, such as one
-that selects which component it deploys, and, where the deploy writes a version, the pinned write
-location: the repository, path, and field it writes, at the commit it was read at, with the value
-declared there. The declared value is the one fact on a relation that changes with every deploy, so
-an implementation may hold it as data refreshed at each reading of the pinned location rather than
-as part of the fact it asks a person to review, provided it is the value at the commit the location
-was read at. `builds` carries the job and the tag scheme, `$CI_COMMIT_SHA` or a version scheme,
-which links what is declared in an Environment to the commit it came from; the artifact itself is
-not modeled. `triggers` carries the variables one Pipeline sends another. Neither `triggers` nor
-`deploys` says whether it runs automatically or on which branch: that is the job's rule, read in the
-cited file.
+Instance it deploys into, or the Core Infrastructure or Application whose infrastructure it applies.
+It runs the same way from the Deployed Instance of an agent in a cluster that pulls and applies what
+a Repository declares. So what changes a Deployed Resource is reached from it through its State and
+what that is provisioned for. From a Pipeline, `deploys` carries the job and the variables the job
+sets, such as one that selects what it deploys.
+
+`deployedFrom` carries the declared version. Where a file in the Repository states which version to
+deploy, its Declared Version holds the path, the field, the commit it was read at, and the value
+there, one for each file that states one. The Repository is the relation's target. The declared
+value is the one fact on a relation that changes with every deploy, so an implementation may hold it
+as data refreshed at each reading of the pinned location rather than as part of the fact it asks a
+person to review, provided it is the value at the commit the location was read at.
+
+`builds` carries the job and the tag scheme, `$CI_COMMIT_SHA` or a version scheme, which links what
+is declared in an Environment to the commit it came from; the artifact itself is not modeled.
+`triggers` carries the variables one Pipeline sends another. Neither `triggers` nor `deploys` says
+whether it runs automatically or on which branch: that is the job's rule, read in the cited file.
 
 A registry is where build meets runtime. A Pipeline `deliversTo` the image repository it pushes to,
 and a Deployed Instance `pullsFrom` the one its manifest's image reference names, with that
@@ -535,23 +543,31 @@ the registry's.
 
 ### Where a Deployed Instance runs
 
-`runsOn` is the resource an Instance runs on: a cluster, a virtual machine, a function runtime. It
-ends at a Deployed Resource, never at a declaration: a declaration repeated for several regions is
-several clusters, and an Instance runs on one of them. The deployment names which, as the kube
-context, cluster, or service it targets, and the Instance carries each such target as a
-`deployTarget`, exactly as written and cited, wherever the deployment states it: a deploy job, or
-the manifest a cluster's agent pulls. `runsOn` is asserted once a Deployed Resource the target names
-is reported, by a State or by the provider; until then the Instance's placement is its
-target, not yet seen. A target no cited file sets, such as a variable the CI system holds or the
-credentials of the runner that takes the job, is asked, and the answer is a confirmation.
+`runsOn` is what an Instance runs on: a cluster, a virtual machine, a function runtime, or a machine
+the organization runs outside every Cloud Account, an External System whose provider is
+`on-premises`. The deployment names it, as the kube context, cluster, or service it targets, and the
+Instance carries each such target as a `deployTarget`, exactly as written and cited, wherever the
+deployment states it. A target no cited file sets, such as a variable the CI system holds, is asked,
+and the answer is a confirmation.
+
+It ends at the Deployed Resource where a State or the provider has reported one. Until then it may
+end at the Declared Resource the deployment names, so an Instance is never shown as running on
+nothing and a declared cluster is never shown as empty, and the answer says it rests on the
+declaration. Once a State lists what that declaration made, `runsOn` ends at that Deployed Resource.
+Either counts the same in deciding what serves an Environment.
+
+One Instance may run in several places. Deployed to two clusters in one Scope, it has a `runsOn` to
+each and a Declared Version for each file that states one. Where each cluster is applied separately,
+each application is its own State, and the version on a cluster is found from that State and the
+files it was applied with, so two clusters on different versions show as two States of one Instance.
 
 Where a deployment names several resources one inside another, `runsOn` ends at the most specific
-Deployed Resource among them. A Kubernetes workload `runsOn` its cluster, because the workload is
-not a Deployed Resource; a serverless deployment `runsOn` its function; and a deployment to a
-container service the provider gives an id of its own `runsOn` that service, which is `within` its
-cluster. So what runs on a cluster is every Instance that `runsOn` it or a resource `within` it.
-Whether a resource hosts one Instance or many is read from its type. An Instance's Cloud Account is
-derived through `runsOn`, never stored beside it.
+among them. A Kubernetes workload `runsOn` its cluster, never its namespace, because neither the
+workload nor the namespace is a Deployed Resource; a serverless deployment `runsOn` its function;
+and a deployment to a container service the provider gives an id of its own `runsOn` that service,
+which is `within` its cluster. So what runs on a cluster is every Instance that `runsOn` it or a
+resource `within` it. Whether a resource hosts one Instance or many is read from its type. An
+Instance's Cloud Account is derived through `runsOn`, never stored beside it.
 
 A Compose file is evidence for Deployed Instances, as a chart is. Each service it starts is a
 Deployed Instance, a database from a public image among them, that `runsOn` the host the file is
@@ -590,27 +606,20 @@ made. An Environment's owner and a Pipeline's are derived from their Application
 
 ### Access
 
-`accessedAs` is a credential a practitioner can hold for deploying or operating an Environment: a
-role people assume, or the profile name the repository's scripts pass. It is not the Identity a
-pipeline acts as, even where that pipeline deploys the Environment: a role only a pipeline can
-assume, or a profile a job writes for itself, is no credential a workstation holds, and it is a
-`runsAs`. It is not where the Environment runs, and it is not derivable, because it is read from the
-repository's own configuration. An Environment spanning accounts has one per credential. A role
-people assume is an Identity; a profile name a repository's scripts pass is not an estate thing but
-the team's agreed name for a credential, carried on the relation so that a Workstation Identity held
-under that name is a candidate for the Identity.
+`accessedAs` runs from a Cloud Account to an Identity people use to operate what is in it, such as a
+role they assume, read from a repository that names it for that account. A resource leads to its
+account, and the account to its Identities, so an Environment that spans accounts is reached through
+each. It is not the Identity a pipeline acts as: a role only a pipeline can assume, or a profile a
+job writes for itself, is no credential a workstation holds, and it is a `runsAs`. It is not the
+account the Identity is `within`, which the Identity states itself: an Identity `within` a central
+account `identity-host`, assumed to operate `shop-prod` and `shop-data`, is what both are accessed
+as, and stays `within` `identity-host`. What it may do in the account is a read of the provider.
 
-An Access carries the Cloud Account its credential is `usedIn`, where a repository states it: the
-account a profile's checked-in configuration names, or the one a runbook signs operators in to. It
-is not the Cloud Account the Identity is `within`, which the Identity states itself: an Identity
-`within` a central account `identity-host`, assumed to operate `shop-prod` and `shop-data`, is
-accessed as twice, once used in each, and stays `within` `identity-host`. It is not an account the
-Environment is in, because an Environment is in none: the credential is used in the account. What
-the credential grants there is a read of the provider, never a value on the Access.
-
-An Access describes an `accessedAs`, so it exists only once the Identity is known. A profile name or
-an account a repository names, with no Identity it maps to, is not in the graph: as with an
-identifier that still names a variable, the fact waits until the Identity is read or confirmed.
+Its Access carries the `credentialName` a repository's scripts pass, where one does: the team's
+agreed name for the credential, so that a Workstation Identity held under that name is a candidate
+for the Identity. A name or an account a repository states with no Identity it maps to, or an
+Identity whose account is not known, is not in the graph: as with an identifier that still names a
+variable, the fact waits until it is read or confirmed.
 
 `runsAs` is the Identity a workload or a pipeline acts as. A Pipeline's carries the job that acts
 as it, one detail per job, because the jobs of one definition file commonly assume different roles,
@@ -652,7 +661,7 @@ credential is activated. A command that gives no principal and names no credenti
 holds establishes nothing. A name that matches an Access's credential name is a candidate and never
 the relation, because one name may lead to different principals on different workstations. It is not
 `runsAs`, whose subject is a workload or a pipeline, and not `accessedAs`, which is read from a
-repository and says which Identity an Environment is reached through. Only a source the estate
+repository and says which Identity a Cloud Account is operated through. Only a source the estate
 shares establishes an Identity, so a Workstation Identity whose configuration neither names a
 principal nor hands authentication off to a credential that does, such as a sign-in as the
 practitioner's own user account, or whose Identity is not in the estate, assumes nothing, and is
@@ -671,25 +680,26 @@ the cluster is operated through the cluster's own interface. A credential that a
 sign-in that lists several subscriptions does, is activated pointed at the one the walk matched,
 never at the default its configuration selects, which may be another. One Environment spans
 accounts, clouds, and tools, so the walk starts from the thing, not the Environment. It is not
-`usedIn`, which is read from a repository and says where a team's agreed credential is used, and not
-`assumes`: a credential that acts on an account says where it points, not that what it acts as holds
-any right there, which the provider answers when the credential is used.
+`accessedAs`, which is read from a repository and says which Identity people use in an account, and
+not `assumes`: a credential that acts on an account says where it points, not that what it acts as
+holds any right there, which the provider answers when the credential is used.
 
-The two chain. From an Environment, `accessedAs` leads to the Identity it is reached through, and
-`assumedBy`, the inverse of `assumes`, leads from that Identity to the credential this workstation
-holds for it; `resolvedFrom` leads from the same Identity to the declaration that creates it. Here
-the `platform` repository declares the role `shop-prod-admin`, `shop`'s scripts pass the profile
-name `prod-admin` to operate prod, and one workstation holds a profile for the role:
+The two chain. From a Cloud Account, `accessedAs` leads to the Identity people operate it through,
+and `assumedBy`, the inverse of `assumes`, leads from that Identity to the credential this
+workstation holds for it; `resolvedFrom` leads from the same Identity to the declaration that
+creates it. Here the `platform` repository declares the role `shop-prod-admin`, `shop`'s scripts
+pass the profile name `prod-admin` to operate prod, and one workstation holds a profile for the
+role:
 
 ```turtle
-:shop-prod estate:accessedAs :role-shop-prod-admin
-    ~ :shop-prod.accessedAs.role-shop-prod-admin.shop-prod-account
-    {| estate:credentialName "prod-admin" ; estate:usedIn :shop-prod-account |} .
+:shop-prod-account estate:accessedAs :role-shop-prod-admin
+    ~ :shop-prod-account.accessedAs.role-shop-prod-admin
+    {| estate:credentialName "prod-admin" |} .
 :role-shop-prod-admin estate:within :identity-host ;
     estate:resolvedFrom :platform.role.shop_prod_admin .
 :platform.role.shop_prod_admin estate:declaredIn :platform ;
-    estate:appliedIn :platform.core .
-:platform.core estate:provisionedFor :platform-core .
+    estate:partOf :platform.identity .
+:platform.identity estate:implementedIn :platform .
 :workstation.prod-admin estate:assumes :role-shop-prod-admin ;
     estate:actsOn :shop-prod-account .
 ```
@@ -703,7 +713,8 @@ same for everyone.
 
 `connectsTo` is what an Instance reaches, read from the connection strings, hostnames, environment
 variables, and service references in its configuration: a Declared Resource such as a Redis cluster,
-or another Instance it calls. A Declared Resource `connectsTo` what its declaration references: a
+or another Instance it calls. Connecting is not membership: what an Instance reaches does not serve
+its Environment for that. A Declared Resource `connectsTo` what its declaration references: a
 cluster its subnets and security groups, a load balancer its target group. A Deployed Resource
 `connectsTo` what is reported as referenced by it, such as the subnet a NAT gateway was deployed
 into, which is how one resource inside a module is reached. That is what deleting a shared resource
@@ -748,16 +759,11 @@ Pipeline whose scheduled job makes the copy, such as a nightly export, with the 
 which a Copy carries exactly when a Pipeline configures it. A schedule, a retention, a lag, and
 whether a replication is synchronous are reads of the cited declaration.
 
-**A resource that keeps its own copies is `copiedTo` itself.** Where a resource's own declaration
-turns on copies the provider keeps for it, such as a managed database's automated backups or a
-disk's snapshot schedule, and names no other holder, the resource is the holder: it is `copiedTo`
-itself, with the kind its declaration states. It is not an External System, because nothing outside
-the estate is referenced, nothing names it, and the copies are commonly lost with the account the
-resource is `within`; an External System would read as a copy held beyond it. The regions its
-copies are held in are the Copy's `copyRegion`, where the declaration names them, because the
-holder's own `region` says where the resource is, not where its copies are. A copy within one
-resource that its declaration places in several regions is not a `copiedTo` at all: it is that
-resource's several `region` values.
+**A resource is never `copiedTo` itself.** Backups a provider keeps for a resource, such as a
+managed database's automated backups or a disk's snapshot schedule, are a setting of that resource,
+read from its declaration or the provider. An answer about copies says that this read remains. A
+copy within one resource that its declaration places in several regions is not a `copiedTo` either:
+it is that resource's several `region` values.
 
 **A missing copy is "not recorded" or "looked and not found", never assumed.** A scan records what
 it read (section 8). A copy may be configured outside the source's own declaration, by a backup
@@ -781,9 +787,7 @@ pipeline and job. A restore someone ran by hand, or a drill run from a runbook n
 not in the estate.
 
 ```turtle
-:orders-db estate:copiedTo :orders-db
-    ~ :orders-db.copiedTo.orders-db.backup
-    {| estate:copyKind "backup" ; estate:copyRegion "region-a" |} .
+
 :orders-db estate:copiedTo :orders-exports
     ~ :orders-db.copiedTo.orders-exports.backup
     {| estate:copyKind "backup" ; estate:configuredBy :orders-export-job |} .
@@ -824,9 +828,11 @@ the resource stays the same.
 
 **Placement.** A Deployed Instance is placed in a network when the resource it `runsOn` `connectsTo`
 a subnet `within` that network, or `connectsTo` the network itself where a resource attaches to a
-network as a whole. A walk follows `declaredAs` both ways at every step. An Instance with no such
-path has no recorded placement: its resource attaches to no network, which is one read of the
-resource's cited declaration, or the path has not been read.
+network as a whole. Where that resource connects to neither, the walk climbs `within` to the first
+resource that does, such as from a container service to its cluster. A walk follows `declaredAs`
+both ways at every step. An Instance with no such path has no recorded placement: its resource
+attaches to no network, which is one read of the resource's cited declaration, or the path has not
+been read.
 
 **Attachment and connection.** A connector, exit, or entry is attached to a network when either
 `connectsTo` the other or something `within` it. Connectors joined by `connectsTo` in either
@@ -856,8 +862,7 @@ Two resources **share a region** when they are `within` Cloud Accounts of the sa
 their `region` values overlap, and a connection or a copy **crosses a region** when the values on
 its two sides share none; regions are the provider's names, so resources of different providers
 never share one, and where either side has no region, or its provider is not known, the comparison
-has no answer, never "the same". A Copy's `copyRegion` is compared with a resource's `region` by
-the same rule, under the provider of the copy's holder. Two resources share a zone when, under the
+has no answer, never "the same".  Two resources share a zone when, under the
 same provider, their `zone` values overlap, or their `accountZone` values overlap and they are
 `within` the same Cloud Account; any other comparison is one query per account for the stable
 identifiers of its zone names. None of the three is part of a
@@ -1022,10 +1027,11 @@ Core Infrastructure.
 **A detail is keyed by the relation it reifies**, meaning its source's key, the relation, and its
 target's key, and, where one relation can have several details, by what tells them apart: the job
 for a `triggers`, `deploys`, `builds`, `deliversTo`, `runsAs`, or `restoresFrom`, the secret path
-for a `readsSecretsFrom`, the Cloud Account an `accessedAs` is `usedIn`, where it has one, and the
-copy kind and what configures it, with its job, where it has one, for a `copiedTo`. An `observedBy`
-or `pullsFrom` has at most one detail. A detail is named by an identifier derived from its key,
-never a blank node, so two graphs that say the same thing about one relation merge into one detail.
+for a `readsSecretsFrom`, the path and field for a `deployedFrom`, the job or location for a
+`parametersFrom`, and the copy kind and what configures it, with its job, where it has one, for a
+`copiedTo`. An `observedBy` or `pullsFrom` has at most one detail. A detail is named by an
+identifier derived from its key, never a blank node, so two graphs that say the same thing about one
+relation merge into one detail.
 
 **An individual's identifier is relative: its kind and key, resolved under a base.** For example
 `deployed_instance/shop/prod/user-svc`. A serialization sets `@base`, and how an implementation
@@ -1075,7 +1081,9 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
 - A Deployed Resource has at most one `declaredAs` with no `prov:invalidatedAtTime`, and at most
   one `madeBy` with no `prov:invalidatedAtTime`.
 - Only a State is `provisionedFor` anything.
-- `runsOn` ends only at a Deployed Resource. A `deployTarget` is a string carried as written.
+- `runsOn` ends at an External System only where its provider is `on-premises`. A `deployTarget` is
+  a string carried as written.
+- Nothing is `copiedTo` itself.
 - A State is `provisionedFor` exactly one Environment, Core Infrastructure, Application, or
   Deployed Instance.
 - A State has at most one `recordedIn` with no `prov:invalidatedAtTime`.
@@ -1314,19 +1322,17 @@ is what External System already means. A class for interconnection points would 
 else's network, which is outside the estate. For the same reason `connectsTo` ends at an External
 System and never runs from one.
 
-**The account a credential is used in is on its Access, not a `within`.** `within` says where a
-thing sits, and an Access is a detail, not a thing: a property's domain holds details or entities,
-never both. It is a second fact beside the Identity's own `within`, because one Identity is commonly
-used to operate accounts other than the one it lives in, and the account it is used in is the one a
-model acts in. What the credential grants there, its policies and role assignments, is not
-recorded: it changes outside any repository, and the account is the handle a reader lists it from.
+**People reach an account, not an Environment.** The login depends on the account a thing is in, and
+one Environment can span several, so an Identity recorded for the Environment left a reader to
+choose among them. From a resource, the account is known, and its Identities follow. It is a second
+fact beside the Identity's own `within`, because one Identity is commonly used to operate accounts
+other than the one it lives in. What it may do there is not recorded: it changes outside any
+repository, and the account is the handle a reader lists it from.
 
-**An Access waits for its Identity.** A repository more often names the profile or the account
-operators sign in with than the Identity behind it. Rejected: letting `accessedAs` end at the Cloud
-Account where no Identity is known, which links an Environment to an account and reads as where it
-runs; and an Access reifying no relation, which is not a detail. A name or an account with no
-Identity is treated as an identifier that still names a variable: it is not in the graph, and what
-an implementation holds while it waits is its own.
+**An `accessedAs` waits for its Identity.** A repository more often names the profile or the account
+operators sign in with than the Identity behind it. Rejected: an Access reifying no relation, which
+is not a detail. A name or an account with no Identity is treated as an identifier that still names
+a variable: it is not in the graph, and what an implementation holds while it waits is its own.
 
 **Cloud Account is not a resource, declared or deployed.** Nothing runs in it; what makes it matter
 is what it holds.
@@ -1409,13 +1415,19 @@ is counted once where it is written, never once for every call or target, so no 
 and a Deployed Resource names the code closest to what made it. The call is what stands for a module
 the Repository does not hold.
 
-**An Instance runs on what its deployment names, not on a declaration.** A declaration repeated for
-several regions is several clusters, and an Instance runs on one; only the deployment says which,
-and only a deployed cluster is the one it runs on. The target is carried as written because a
-deployment names it in its tool's form, such as a kube context, which is not always the provider's
-name for the resource. Rejected: `runsOn` a Declared Resource, which answers "a cluster from this
-block" where the question is which cluster; and a Deployed Resource known only by the name a
-deployment gives, whose key would change once the provider's id is read.
+**An Instance runs on a deployed resource, and on its declaration until one is reported.** A
+declaration applied for several targets is several clusters, and only a deployed one is the cluster
+an Instance runs on. But a relation withheld until a record is read shows the Instance running on
+nothing and the cluster as empty, which is wrong and looks right. Ending at the declaration, and
+saying so, is the answer the sources support. The target is carried as written because a deployment
+names it in its tool's form, such as a kube context, which is not always the provider's name for the
+resource. Rejected: a Deployed Resource known only by the name a deployment gives, whose key would
+change once the provider's full name is read.
+
+**The declared version is on `deployedFrom`, not `deploys`.** Which version is declared is a fact of
+the Repository an Instance is deployed from, whoever applies it. On `deploys` it was missing
+wherever an agent in the cluster pulls, and one Instance in several places could not state each
+version.
 
 **One relation for where an Instance runs.** An earlier draft had a second, `providedAs`, for an
 Instance that is its resource, such as a serverless function. Every question that used either used
@@ -1510,18 +1522,12 @@ no kind could not answer it. A listed kind is what `networkRole` and `environmen
 that follows only backups, or only replicas, has to filter before it reads anything, and telling
 them apart from the cited declarations along every path is a search.
 
-**Copies a provider keeps for a resource are held by the resource itself.** Where a declaration
-turns on automated backups and names nothing else, the copy still has to be a relation, or a
-question about which data has no backup cannot be answered from the graph. Rejected: an External
-System for the provider's backup storage, because nothing outside the estate is referenced, it has
-no address and no name a reader could agree on, and it would read as a copy held outside the
-account when such copies are commonly lost with it; and a value that copies the provider's backup
-setting verbatim, which is spelled differently by every provider.
-
-**Where a copy is held is on the Copy, not a `region` of the Copy.** A property's domain holds
-details or entities, never both, and `region` says where a resource is, which is not where copies
-the provider keeps for it are. `copyRegion` is compared with `region` by the same rule, so the
-question of whether a copy crosses a region is one comparison.
+**Copies a provider keeps for a resource are its setting, not a relation.** A `copiedTo` says where
+else data is held, and such copies are nowhere else: they are commonly lost with the account the
+resource is `within`. Rejected: the resource `copiedTo` itself, which reads as a second place the
+data exists; and an External System for the provider's backup storage, which has no address and no
+name a reader could agree on. What is given up is finding these backups with no read: an answer
+names each resource whose declaration remains to be read.
 
 **Restore tests are a relation, not a repository property.** A flag on a repository that it holds
 restore tests says where to search, and a last mile that is a search fails; it also cannot say

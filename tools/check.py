@@ -347,7 +347,7 @@ BROKEN = """
 :i1 estate:inScope :e1 .
 :db1 estate:copiedTo :b1 .
 :db2 estate:copiedTo :b2 ~ :db2.b2.backup {| estate:copyKind "backup" |} .
-:db2 estate:copiedTo :b2 ~ :db2.b2.kindless {| estate:copyRegion "region-a" |} .
+:db2 estate:copiedTo :b2 ~ :db2.b2.kindless {| estate:configuredBy :plan1 |} .
 :orphan a estate:Copy .
 :p1 estate:restoresFrom :b2 ~ :p1.b2.restore-db2 {| estate:job "restore-db2" ; estate:restoresCopyOf :db2 |} .
 :pl a estate:Pipeline .
