@@ -83,7 +83,7 @@ shape:SubnetShape
 
 shape:AccountZoneShape
     a sh:NodeShape ;
-    rdfs:comment "A resource that carries an accountZone is within a Cloud Account, directly or one step across declaredAs; one that is not is a warning, because its zone cannot be compared."@en ;
+    rdfs:comment "A Deployed Resource that carries an accountZone is within a Cloud Account, directly or through what it is within; one that is not is a warning, because its zone cannot be compared."@en ;
     sh:targetSubjectsOf estate:accountZone ;
     sh:severity sh:Warning ;
     sh:sparql [
@@ -92,8 +92,9 @@ shape:AccountZoneShape
         sh:prefixes <https://w3id.org/operational-estate/shapes> ;
         sh:select """
             SELECT $this WHERE {
+                $this a estate:DeployedResource .
                 FILTER NOT EXISTS {
-                    $this (estate:declaredAs|^estate:declaredAs)?/estate:within+ ?account .
+                    $this estate:within+ ?account .
                     ?account a estate:CloudAccount .
                 }
             }""" ;
@@ -263,13 +264,18 @@ shape:BlockReferenceShape
                     FILTER (?property IN (estate:connectsTo, estate:attachedTo, estate:copiedTo, estate:restoresFrom, estate:trusts, estate:readsSecretsFrom, estate:deliversTo, estate:pullsFrom, estate:actsOn, estate:within))
                 } UNION {
                     $this ?property ?other .
-                    FILTER (?property IN (estate:connectsTo, estate:attachedTo, estate:copiedTo, estate:restoresFrom, estate:trusts, estate:readsSecretsFrom, estate:deliversTo, estate:pullsFrom, estate:actsOn))
-                } UNION {
-                    $this ?property ?other .
-                    FILTER (?property = estate:within)
-                    FILTER NOT EXISTS { ?other a estate:CloudAccount }
+                    FILTER (?property IN (estate:connectsTo, estate:attachedTo, estate:copiedTo, estate:restoresFrom, estate:trusts, estate:readsSecretsFrom, estate:deliversTo, estate:pullsFrom, estate:actsOn, estate:within))
                 }
             }""" ;
+    ] .
+
+shape:AccountWithinShape
+    a sh:NodeShape ;
+    rdfs:comment "A Cloud Account is within only a Cloud Account."@en ;
+    sh:targetClass estate:CloudAccount ;
+    sh:property [
+        sh:path estate:within ;
+        sh:class estate:CloudAccount ;
     ] .
 
 shape:ReachShape

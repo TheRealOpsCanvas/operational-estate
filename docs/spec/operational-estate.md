@@ -291,11 +291,11 @@ which is a value on an Access. Never a secret value.
 
 ### Cloud Account
 
-An AWS account, a GCP project, an Azure subscription: the provider-defined unit that Declared
-Resources, Deployed Resources, and Identities sit `within`, that people reach through the Identities
-it is `accessedAs`, and that charges belonging to no resource land on. A place things live, not a
-thing that runs, so it is not a Declared or Deployed Resource, and not in Scope, which holds the
-units a practitioner defines. Member accounts are `within` the payer or organization they bill to.
+An AWS account, a GCP project, an Azure subscription: the provider-defined unit that Deployed
+Resources and Identities sit `within`, that people reach through the Identities it is `accessedAs`,
+and that charges belonging to no resource land on. A place things live, not a thing that runs, so it
+is not a Declared or Deployed Resource, and not in Scope, which holds the units a practitioner
+defines. Member accounts are `within` the payer or organization they bill to.
 
 *Aliases:* "account", "project", "subscription".
 
@@ -408,7 +408,7 @@ asserted too; the annotation syntax does this, and section 7 requires it of ever
 | `pullsFrom` | Deployed Instance | Deployed Instance, Deployed Resource, External System | image reference, pull secret name |
 | `provisionedFor` | State, Declared Resource, Deployed Resource | Environment, Core Infrastructure, Application, Deployed Instance | |
 | `runsOn` | Deployed Instance | Deployed Resource, External System | |
-| `within` | Declared Resource, Deployed Resource, Identity, Cloud Account | Cloud Account, Deployed Resource | |
+| `within` | Deployed Resource, Identity, Cloud Account | Cloud Account, Deployed Resource | |
 | `connectsTo` | Deployed Instance | Deployed Instance, Deployed Resource, External System | |
 | `attachedTo` | Deployed Resource | Deployed Resource, External System | |
 | `readsSecretsFrom` | Deployed Instance, Pipeline | Deployed Instance, Deployed Resource, External System | path or name |
@@ -482,9 +482,9 @@ for many targets, so the Deployed Resources `declaredAs` it are dev's and prod's
 elements of a repeated block or a module call are several within one target. A walk that went up to
 the block and down again would give one the facts of another.
 
-- **From a Deployed Resource, go up and stop.** Its own facts come first. Where it has no account or
-  no value such as a `region`, the block's stand in. Each is reported as read from the code, which
-  may not hold for this one. The walk ends there and never comes down to what else the block made.
+- **From a Deployed Resource, go up and stop.** Its own facts come first. Where it has no value such
+  as a `region`, the block's stands in. It is reported as read from the code, which may not hold for
+  this one. The walk ends there and never comes down to what else the block made.
 - **From a Declared Resource, go down.** A question about the code, such as what a change to it
   affects, is about everything made from it, for every target.
 
@@ -1210,7 +1210,7 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
   `prov:invalidatedAtTime`.
 - Nothing but a `declaredAs` or a `resolvedFrom` runs from what is real to a Declared Resource, and
   no relation joins one Declared Resource to another. Beside its Repository, its Component, and what
-  it is `provisionedFor`, a Declared Resource is joined only to a Cloud Account it is `within`.
+  it is `provisionedFor`, a Declared Resource is joined to nothing, and is `within` nothing.
 - `connectsTo` runs only from a Deployed Instance, and `attachedTo` only from a Deployed Resource.
 - `runsOn` ends only at a Deployed Resource or an External System, and at an External System only
   where its provider is `on-premises`. `recordedIn` ends only at a Deployed Resource, an External
@@ -1232,9 +1232,10 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
   and at most one `networkRole`.
 - A Deployed Resource carries only values of those four that the Declared Resource it is
   `declaredAs` carries, where that carries any.
+- A Cloud Account is `within` only a Cloud Account.
 - A resource whose role is `subnet` is `within` at most one resource whose role is `network`.
-- A resource that carries an `accountZone` is `within` a Cloud Account, directly or one step across
-  `declaredAs`; one that is not is a warning, because its zone cannot be compared.
+- A Deployed Resource that carries an `accountZone` is `within` a Cloud Account, directly or through
+  what it is `within`; one that is not is a warning, because its zone cannot be compared.
 - What a `restoresFrom` ends at holds a copy: it is the target of a `copiedTo`, or it or the block
   it is `declaredAs` carries `managedBackup` `true`, its own taken before the block's. One that does
   neither is a warning, because the copy it restores is not recorded.

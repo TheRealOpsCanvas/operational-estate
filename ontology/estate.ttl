@@ -174,7 +174,7 @@ estate:CloudAccount
     rdfs:subClassOf estate:Entity ;
     rdfs:label "Cloud Account"@en ;
     skos:altLabel "account"@en, "project"@en, "subscription"@en ;
-    skos:definition "An AWS account, a GCP project, an Azure subscription: the provider-defined unit that Declared Resources, Deployed Resources, and Identities sit within, that people reach through the Identities it is accessedAs, and that charges belonging to no resource land on."@en ;
+    skos:definition "An AWS account, a GCP project, an Azure subscription: the provider-defined unit that Deployed Resources and Identities sit within, that people reach through the Identities it is accessedAs, and that charges belonging to no resource land on."@en ;
     skos:scopeNote "A place things live, not a thing that runs: not a Declared or Deployed Resource, and not a unit a practitioner defines."@en ;
     estate:keyRule "Its provider and the permanent id the provider gives it, never a display name or an alias."@en ;
     estate:maturity "draft" .
@@ -490,11 +490,11 @@ estate:deployedAs
 estate:within
     a owl:ObjectProperty ;
     rdfs:label "within"@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:DeclaredResource estate:DeployedResource estate:Identity estate:CloudAccount ) ] ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:DeployedResource estate:Identity estate:CloudAccount ) ] ;
     rdfs:range [ a owl:Class ; owl:unionOf ( estate:CloudAccount estate:DeployedResource ) ] ;
     owl:inverseOf estate:contains ;
     skos:definition "This thing sits inside that one: a resource in an account, a member account in its organization, or a subnet, route table, or security group in its network."@en ;
-    skos:scopeNote "Nothing is within a Declared Resource, and a Declared Resource is within a Cloud Account only. Not what a resource is attachedTo, which can change while the resource stays the same, such as a cluster's subnets."@en ;
+    skos:scopeNote "A Cloud Account is within only a Cloud Account. Never from or to a Declared Resource: code is not in an account, and one block may make things in several. Not what a resource is attachedTo, which can change while the resource stays the same, such as a cluster's subnets."@en ;
     estate:maturity "draft" .
 
 estate:contains

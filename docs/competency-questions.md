@@ -1076,10 +1076,9 @@ Terms: `within`, Cloud Account, `provider`, `region`, `declaredAs`.
 - **Walk.**
   1. Deployed Resource `within` Cloud Account
   2. Deployed Resource `declaredAs` Declared Resource
-  3. Declared Resource `within` Cloud Account
-- **Estate returns.** The Cloud Account the network is `within`, its own or, where none is
-  reported for it, the one its declaration names, with that account's `provider`, which is the
-  cloud; its `region` as the provider writes it.
+- **Estate returns.** The Cloud Account the network is `within`, or that it is not known yet, with
+  that account's `provider`, which is the cloud; its `region` as the provider writes it, its own or,
+  where none is reported for it, its declaration's, reported as read from the code.
 - **Last mile.** None. Where no region is recorded, the answer says so, and it is one read of the
   cited declaration or one query to the provider by provider id.
 - **Same for everyone.** The region is copied verbatim from a source, never read from a name or a
