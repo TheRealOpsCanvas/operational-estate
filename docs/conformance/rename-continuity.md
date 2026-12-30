@@ -68,7 +68,7 @@ For each case below:
   `store-production`. Preserve its provider and provider identifier and the Identity's `within`. No
   alternate name is kept.
 
-## Collisions and identifying-input changes
+## Collisions, and what is another entity
 
 Add a second Component with the same descriptive name in a different Repository, and a second
 Environment with the same name under a different Application. Both identities remain distinct
@@ -82,26 +82,30 @@ does not prescribe global descriptive-name uniqueness or automatic matching by a
 Add a second Identity with the same name `within` a different Cloud Account. Both remain distinct
 through export/import, because the name is in neither key.
 
-Separately attempt to change each of these identifying inputs:
+Add each of these in turn, and check that it is another entity and that the first keeps its key and
+its relations:
 
-- A Repository's actual canonical host/path, rather than access spelling for the same remote.
-- A Core Infrastructure's target name.
-- An Instance's Scope, including an Environment-to-Core Infrastructure move, and separately its
-  deploy target. Deploy `user-svc` to a second cluster: a second Instance appears in the same
-  Environment, and the first keeps its key.
-- An Identity's provider identifier, and separately a Cloud Account's.
-- A Component's path. Move `user-svc` from `services/user-svc` to `apps/user-svc` and read again: a
-  Component keyed by the new path appears, the old one is invalidated, and `user-svc-prod` keeps its
-  key and is instantiated from the new one. Then put other code at `services/user-svc` and read
-  again: it has the key that path always has. A second reader that reads only the final state
-  derives the same keys. Repeat with a Declared Resource in the moved Component, whose key moves
-  with it.
-- A State's record address, with the same checks for the State and what is `madeBy` it.
+- `user-svc` deployed to a second cluster in `prod`: a second Instance in the same Environment. Then
+  remove the first: it is invalidated, and the second does not change.
+- `user-svc` deployed into another Environment.
+- A Core Infrastructure of the same Repository for another target name.
+- An Identity, and separately a Cloud Account, with another provider identifier.
+- A State whose record is at another address.
+- A Component at another path. Put the code of `services/user-svc` in `apps/user-svc` instead and
+  read again: a Component keyed by the new path appears, the old one is invalidated, and
+  `user-svc-prod` keeps its key and is instantiated from the new one. Then put other code at
+  `services/user-svc` and read again: it has the key that path always has. A second reader that
+  reads only the final state derives the same keys. Repeat with a Declared Resource in that
+  Component.
 
-Record the specified identity-transition behavior or explicit refusal. A refusal leaves the
-original graph intact. An implemented transition must have a separate explicit contract and retain
-referential integrity according to it; it is not evidence of a descriptive-rename pass. These
-scenarios do not require an automatic migration or deduplication of independent discoveries.
+Then rename or transfer a Repository at its git host, so that its old remote redirects to the new
+one. It is the same Repository with the new remote: the keys of its Components, Pipelines, and Core
+Infrastructures hold the new remote, and their relations and confirmed facts are kept. Repeat with
+no redirect and no confirmation: the two remotes are two Repositories, and nothing is joined by
+name.
+
+An implementation that cannot do one of these refuses explicitly and leaves the original graph
+intact. These scenarios do not require deduplication of independent discoveries.
 
 ## Evidence and tooling
 

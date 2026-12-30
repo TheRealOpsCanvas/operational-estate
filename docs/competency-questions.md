@@ -1355,36 +1355,38 @@ Terms: `networkRole`, `madeBy`, `provisionedFor`, `declaredAs`.
 - **Same for everyone.** What it is for is resolved one way. One whose purpose nothing states is
   reported as a gap, never counted as shared.
 
-## Network migration
+## A service in another network
 
-### If `checkout` moves network, what needs a new connection, and which connectors does it leave?
+### If `checkout` is deployed in another network, what does it need to connect to from there?
 
 Terms: `connectsTo`, `networkRole`, `within`; the placement walk; `runsOn`.
 
-- **Start with.** Deployed Instance: `checkout`.
+- **Start with.** Deployed Instance or Deployed Resource: `checkout` where it runs today, and the
+  other network.
 - **Walk.**
   1. Deployed Instance `connectsTo` Deployed Instance, Deployed Resource, External System
   2. Deployed Instance `runsOn` Deployed Resource
   3. Deployed Resource `connectsTo` Deployed Resource; Deployed Resource `within` Deployed Resource
 - **Estate returns.** What `checkout`'s Instance `connectsTo`, and the network each target is placed
-  in; the chains of connectors between its current network and each target's network; the chains
-  between the network it would move to and each target's network.
-- **Last mile.** Nothing more to learn what needs a connection and which connectors it leaves.
+  in; and the chains of connectors that join the other network to each target's network, or that
+  none does, so that target needs a connection.
+- **Last mile.** Nothing more to learn what needs a connection.
   Whether an existing chain would carry the traffic is a read of the cited routes.
-- **Same for everyone.** A move is a question over the graph as it stands, and no future state is
-  stored. The network it would move to is one the estate holds: for a move to a network not yet
-  declared, every dependency outside it needs a connection, and the answer says so.
+- **Same for everyone.** It is answered from the graph as it stands, and no plan is stored. The
+  other network is one the estate holds: where it is not yet declared, every dependency needs a
+  connection, and the answer says so.
 
-### Which connectors would carry no dependency after that move?
+### If `checkout` is no longer in this network, which connectors carry nothing else?
 
 Terms: `connectsTo`, `networkRole`; the placement walk; `within`, `runsOn`.
 
-- **Start with.** Deployed Resource: every connector in the chains `checkout` would stop using.
+- **Start with.** Deployed Resource: every connector in the chains between `checkout`'s network and
+  what it `connectsTo`.
 - **Walk.**
   1. Deployed Resource `connectsTo` Deployed Resource; Deployed Resource `within` Deployed Resource
   2. Deployed Instance `runsOn` Deployed Resource
   3. Deployed Instance `connectsTo` Deployed Instance, Deployed Resource
-- **Estate returns.** Every connector in the chains `checkout` would stop using, with every other
+- **Estate returns.** Each of those connectors, with every other
   `connectsTo` between Instances and targets placed in the networks it joins.
 - **Last mile.** None.
 - **Same for everyone.** A connector with no other dependency across it is a count over cited
