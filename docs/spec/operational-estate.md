@@ -206,7 +206,7 @@ Instance, where no State says so (see *What a resource is for*), so what is decl
 known before anything is deployed. Not a confirmation that anything exists: what was made of it is a
 Deployed Resource `declaredAs` it. It has no cost and no owner of its own: the Team that maintains
 it is the owner of its Component. A role or service account a repository declares is a Declared
-Resource; the principal something acts as is an Identity `resolvedFrom` it.
+Resource; the principal something acts as is an Identity `declaredAs` it.
 
 ### Deployed Resource
 
@@ -269,7 +269,7 @@ pipeline `runsAs` it; a practitioner operates what is in a Cloud Account through
 the estate and have no declaration, such as a permission set created in a console, and that is
 normal rather than a gap; and some live in no cloud account, such as an identity provider's group or
 the OIDC subject a role trusts. The role or service account a repository's files declare is a
-Declared Resource, and the Identity is `resolvedFrom` it. Not a Workstation Identity, the credential
+Declared Resource, and the Identity is `declaredAs` it. Not a Workstation Identity, the credential
 one workstation holds for it. Never a human principal: a user account named after a person stays
 out.
 
@@ -393,8 +393,7 @@ asserted too; the annotation syntax does this, and section 7 requires it of ever
 | `appliedFrom` | State | Component | |
 | `recordedIn` | State | Cloud Account, Deployed Resource, External System | record location |
 | `madeBy` | Deployed Resource | State | |
-| `resolvedFrom` | Identity | Declared Resource | |
-| `declaredAs` | Deployed Resource | Declared Resource | |
+| `declaredAs` | Deployed Resource, Identity | Declared Resource | |
 | `deployedInto` | Deployed Instance | Scope | |
 | `implementedIn` | Software | Repository | |
 | `placedUnder` | Environment | Application | |
@@ -444,38 +443,39 @@ relation carries no version. What a Component uses indirectly is found by follow
 
 ### Identity declarations
 
-`resolvedFrom` runs from an Identity to the Declared Resource whose declaration creates it, where
-the estate has read one. An Identity has at most one at a time, and many have none. The join is by
-the provider's identifier: a declaration is an Identity's when the identifier it gives, read with
-every file it is computed from cited, is the Identity's key. A declaration whose identifier still
-names a variable no cited file sets draws no `resolvedFrom` until the value is read, and its
+An Identity is `declaredAs` the Declared Resource whose declaration creates it, where the estate has
+read one. It has at most one at a time, and many have none, which is normal and not a gap. The join
+is by the provider's identifier: a declaration is an Identity's when the identifier it gives, read
+with every file it is computed from cited, is the Identity's key. A declaration whose identifier
+still names a variable no cited file sets draws no `declaredAs` until the value is read, and its
 Declared Resource is in the graph meanwhile. A declaration alone establishes no Identity: what
 establishes one is a workload or pipeline that acts as it, a Cloud Account operated through it, a
 trust policy that names it by its provider identifier, as a role's policy names an identity
 provider's group or an OIDC subject, or a report of it, such as a provisioning tool's record, which
 gives the identifier and the declaration together. It is not `declaredIn`: an Identity is keyed by
 its provider's identifier, so no Repository is part of its key, and an Identity that comes to be
-declared in another Repository is the same Identity, its earlier `resolvedFrom` invalidated and
-never rewritten, `resolvedFrom` another Declared Resource. The Repository that declares it and what
-it is provisioned for are the Declared Resource's, its `declaredIn` and, for what was made of it,
-its State's `provisionedFor`.
+declared in another Repository is the same Identity, its earlier `declaredAs` invalidated and never
+rewritten, `declaredAs` another Declared Resource. The Repository that declares it and what it is
+provisioned for are the Declared Resource's, its `declaredIn` and, for what was made of it, its
+State's `provisionedFor`.
 
 ### Declaration and deployment
 
-`declaredAs` runs from a Deployed Resource to the Declared Resource whose declaration produced it,
-as whatever reported the Deployed Resource says. It is not `declaredIn`, the Repository whose files
-hold a declaration. A Deployed Resource has at most one current `declaredAs`.
+`declaredAs` runs from a real thing, a Deployed Resource or an Identity, to the Declared Resource
+whose declaration produced it: this is the code that made it. For a Deployed Resource it is as
+whatever reported the resource says; for an Identity, by its provider's identifier (see *Identity
+declarations*). It is not `declaredIn`, the Repository whose files hold a declaration. Each has at
+most one current `declaredAs`.
 
 **What is real is never joined to a block of code, except to the block it was made from.** An
 Instance connects to a database, not to the code that declares one, and a Pipeline pushes to a
-registry, not to a block. So the only relations that join the two are `declaredAs` and
-`resolvedFrom`, which say which code made a thing. Where the real thing is not known yet, the
-relation is not recorded, and it is recorded once a State or the provider reports the thing or a
-practitioner confirms it. The estate states what is known to be so, and never holds a relation only
-because something must be there. Nor is one block joined to another: where a block refers to
-another, that is in the file, and the connection, the attachment, the copy, or the trust is between
-what the two made, with the block's lines as its evidence. A block says where a thing came from, and
-never acts.
+registry, not to a block. So the only relation that joins the two is `declaredAs`, which says which
+code made a thing. Where the real thing is not known yet, the relation is not recorded, and it is
+recorded once a State or the provider reports the thing or a practitioner confirms it. The estate
+states what is known to be so, and never holds a relation only because something must be there. Nor
+is one block joined to another: where a block refers to another, that is in the file, and the
+connection, the attachment, the copy, or the trust is between what the two made, with the block's
+lines as its evidence. A block says where a thing came from, and never acts.
 
 **A walk crosses `declaredAs` in one direction, up or down, and never both.** One block is applied
 for many targets, so the Deployed Resources `declaredAs` it are dev's and prod's alike, and the
@@ -700,7 +700,7 @@ Repository.
 
 It starts at an Identity, never at the block that declares one, so a dev role and a prod role one
 block declares are told apart. A role or service account that is declared and that no Identity is
-`resolvedFrom` states no trust. An answer about what a repository can reach lists each of those
+`declaredAs` states no trust. An answer about what a repository can reach lists each of those
 apart, with its cited policy, so that a role known only from code is never passed over.
 
 The policy is cited wherever it is written: one declared apart from its principal, as a separate
@@ -748,7 +748,7 @@ holds any right there, which the provider answers when the credential is used.
 
 The two chain. From a Cloud Account, `accessedAs` leads to the Identity people operate it through,
 and `assumedBy`, the inverse of `assumes`, leads from that Identity to the credential this
-workstation holds for it; `resolvedFrom` leads from the same Identity to the declaration that
+workstation holds for it; `declaredAs` leads from the same Identity to the declaration that
 creates it. Here the `platform` repository declares the role `shop-prod-admin`, `shop`'s scripts
 pass the profile name `prod-admin` to operate prod, and one workstation holds a profile for the
 role:
@@ -758,7 +758,7 @@ role:
     ~ :shop-prod-account.accessedAs.role-shop-prod-admin
     {| estate:credentialName "prod-admin" |} .
 :role-shop-prod-admin estate:within :identity-host ;
-    estate:resolvedFrom :platform.role.shop_prod_admin .
+    estate:declaredAs :platform.role.shop_prod_admin .
 :platform.role.shop_prod_admin estate:declaredIn :platform ;
     estate:partOf :platform.identity .
 :platform.identity estate:implementedIn :platform .
@@ -1208,7 +1208,7 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
   `appliedFrom` its Component, or from one that `requires` it, is `provisionedFor` something.
 - A Deployed Instance has exactly one `deployTarget` and at most one `runsOn` with no
   `prov:invalidatedAtTime`.
-- Nothing but a `declaredAs` or a `resolvedFrom` runs from what is real to a Declared Resource, and
+- Nothing but a `declaredAs` runs from what is real to a Declared Resource, and
   no relation joins one Declared Resource to another. Beside its Repository, its Component, and what
   it is `provisionedFor`, a Declared Resource is joined to nothing, and is `within` nothing.
 - `connectsTo` runs only from a Deployed Instance, and `attachedTo` only from a Deployed Resource.
@@ -1223,8 +1223,8 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
 - A State has at most one `recordedIn` with no `prov:invalidatedAtTime`.
 - A `recordedIn` has a Record, and the Record carries exactly one `recordLocation`.
 
-- Only an Identity is `resolvedFrom`, its target is a Declared Resource, and it has at most one
-  `resolvedFrom` with no `prov:invalidatedAtTime`.
+- Only a Deployed Resource or an Identity is `declaredAs` anything, and what it is `declaredAs` is a
+  Declared Resource. An Identity has at most one with no `prov:invalidatedAtTime`.
 - A Workstation Identity, an `assumes`, and an `actsOn` are in no graph that leaves the workstation
   holding them.
 - No individual `prov:Person` appears in an estate graph.
@@ -1426,7 +1426,7 @@ day it landed, and it could not hold identities that live in no cloud account. H
 declaration as the Identity itself was rejected too: an Identity needs its provider's identifier, so
 a declared role whose identifier is computed from a value no file sets, which is usual for the roles
 a pipeline assumes, would not be in the graph at all. So the declaration is a Declared Resource,
-like any other, and the principal is an Identity `resolvedFrom` it.
+like any other, and the principal is an Identity `declaredAs` it.
 
 **An Identity is keyed by the form policies are written in.** The estate reads trust and access from
 written policies and from the files that declare them, so that form is the one its sources most
@@ -1436,25 +1436,24 @@ provider assigns internally where policies take a name too, which exists only af
 does and appears in few files. What is given up is telling apart a principal and another created
 later under the same name.
 
-**An Identity's declaration is `resolvedFrom`, not `declaredIn`.** `declaredIn` is containment: the
-Repository is part of the child's key, so it has exactly one. An Identity is keyed by its provider's
-identifier, independent of where it is declared, and many Identities have no declaration at all.
-Widening `declaredIn` to Identity would give it two meanings, part of the key for some classes and
-optional provenance for one, and every reader that derives a key from it would need an exception.
-`resolvedFrom` ends at the Declared Resource rather than the Repository, so the Repository, what it
-is provisioned for, its owner, and what applies the declaration are reached as they are for any
-resource, and an Identity needs no `provisionedFor` of its own.
+**An Identity's declaration is its `declaredAs`, not its `declaredIn`.** `declaredIn` is
+containment: the Repository is part of the child's key, so it has exactly one. An Identity is keyed
+by its provider's identifier, independent of where it is declared, and many Identities have no
+declaration at all. Widening `declaredIn` to Identity would give it two meanings, part of the key
+for some classes and optional provenance for one, and every reader that derives a key from it would
+need an exception. `declaredAs` ends at the Declared Resource rather than the Repository, so the
+Repository, what it is provisioned for, its owner, and what applies the declaration are reached as
+they are for any resource, and an Identity needs no `provisionedFor` of its own.
 
-**The join from an Identity is named for resolving, not declaring.** `declaredIn` and `declaredAs`
-state what holds of every subject they apply to, and a Deployed Resource with no `declaredAs` is a
-gap. An Identity's join holds only where a declaration has been read and its identifier resolved,
-and its absence is normal. A name beside those two would read as the same kind of fact.
+**One relation joins a real thing to its code.** A database and a role are each made by a block, and
+the question "where is this declared" is the same for both. Rejected: a relation of its own for an
+Identity, named for how the join is found, by resolving an identifier. How a fact was established is
+its provenance, not its meaning.
 
-**Trust is the Identity's, and its declaration's until the Identity is known.** What trusts is the
-principal, not the block that declares it, and one block may declare a principal for each target
-with a different policy. Rejected: only an Identity, which leaves a declared role nobody has been
-seen to use out of what a compromised repository reaches; and the declaration always, which leaves a
-walk to look in two places for one principal's trust.
+**Trust is the Identity's, never its declaration's.** What trusts is the principal, not the block
+that declares it, and one block may declare a principal for each target with a different policy.
+What is given up is a trust recorded for a declared role not matched to a real one, so an answer
+about what a compromised repository reaches lists those roles apart, each with its cited policy.
 
 **A Workstation Identity is in the vocabulary, and in no exchanged graph.** Which credential to
 activate to operate a thing ends at a credential only that workstation holds. Left outside the

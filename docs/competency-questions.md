@@ -917,7 +917,7 @@ Terms: State, `recordedIn`, `provisionedFor`, `madeBy`, Declared Resource, `decl
 
 ### If this repository is compromised, what can it reach?
 
-Terms: Pipeline; Identity, Declared Resource, `trusts`, `resolvedFrom`, `within`; the sources a scan
+Terms: Pipeline; Identity, Declared Resource, `trusts`, `declaredAs`, `within`; the sources a scan
 read; `declaredIn`; policy reads (tool).
 
 - **Start with.** Repository: the compromised one.
@@ -925,12 +925,12 @@ read; `declaredIn`; policy reads (tool).
   1. Pipeline `declaredIn` Repository
   2. Identity `trusts` Repository, Pipeline
   3. Identity `trusts` Identity
-  4. Identity `resolvedFrom` Declared Resource; Identity `within` Cloud Account
+  4. Identity `declaredAs` Declared Resource; Identity `within` Cloud Account
 - **Estate returns.** Three groups. First, every Identity that `trusts` the repository, one of its
   Pipelines, or anything already reached, with the Cloud Account or cluster each is `within`, each
   cited to its trust policy. Second, the roles that might trust it, each with its cited policy: an
   Identity whose policy covers a pattern of repositories or that has no `trusts` recorded, and every
-  role or service account that is declared in code and that no Identity is `resolvedFrom`, so not
+  role or service account that is declared in code and that no Identity is `declaredAs`, so not
   matched to a real one yet. Third, what cannot be said: the repositories and accounts that hold
   roles and have not been read.
 - **Last mile.** Read each cited policy in the second group for whether it covers the repository,
@@ -957,23 +957,23 @@ Terms: Pipeline, Identity, `runsAs`, `within`, Cloud Account; policy reads (tool
 
 ### Where is this identity declared, and what applies its declaration?
 
-Terms: Identity, `resolvedFrom`, Declared Resource, `declaredIn`, `partOf`, Component,
+Terms: Identity, `declaredAs`, Declared Resource, `declaredIn`, `partOf`, Component,
 `appliedFrom`, State, `provisionedFor`, `applies`.
 
 - **Start with.** Identity: the one asked about.
 - **Walk.**
-  1. Identity `resolvedFrom` Declared Resource
+  1. Identity `declaredAs` Declared Resource
   2. Declared Resource `declaredIn` Repository; Declared Resource `partOf` Component
   3. State `appliedFrom` Component; Pipeline `applies` Component; Deployed Instance `applies`
      Component
   4. State `provisionedFor` Application, Environment, Core Infrastructure, Deployed Instance;
      Declared Resource `provisionedFor` Application, Environment, Core Infrastructure, Deployed
      Instance; Pipeline `applies` State; Deployed Instance `applies` State
-- **Estate returns.** The Declared Resource the Identity is `resolvedFrom`, with the line that
+- **Estate returns.** The Declared Resource the Identity is `declaredAs`, with the line that
   declares it, pinned to a commit; the Repository that resource is `declaredIn` and the Component it
   is `partOf`; what that Component's States are `provisionedFor`, or the declaration itself where no
   State says; and what `applies` each State, with its job, or `applies` the Component, for a service
-  account in a chart or manifests. For an Identity with no `resolvedFrom`, no declaration, and the
+  account in a chart or manifests. For an Identity with no `declaredAs`, no declaration, and the
   answer says so.
 - **Last mile.** Nothing more to learn where it is declared and what applies it. How it is
   configured is one read of the cited declaration.
@@ -982,18 +982,18 @@ Terms: Identity, `resolvedFrom`, Declared Resource, `declaredIn`, `partOf`, Comp
 
 ### Which declared roles are unused in this estate?
 
-Terms: Declared Resource, `resourceType`, `partOf`, Identity, `resolvedFrom`, `runsAs`,
+Terms: Declared Resource, `resourceType`, `partOf`, Identity, `declaredAs`, `runsAs`,
 `accessedAs`, `assumes`.
 
 - **Start with.** Declared Resource: every one that declares a role or a service account.
 - **Walk.**
-  1. Identity `resolvedFrom` Declared Resource
+  1. Identity `declaredAs` Declared Resource
   2. Deployed Instance `runsAs` Identity; Pipeline `runsAs` Identity; Cloud Account `accessedAs`
      Identity
   3. Declared Resource `partOf` Component
 - **Estate returns.** The Declared Resources whose `resourceType` is a role's or a service
-  account's, in two lists. First, those an Identity is `resolvedFrom` that no workload or pipeline
-  `runsAs` and no Cloud Account is `accessedAs`. Second, those no Identity is `resolvedFrom`,
+  account's, in two lists. First, those an Identity is `declaredAs` that no workload or pipeline
+  `runsAs` and no Cloud Account is `accessedAs`. Second, those no Identity is `declaredAs`,
   reported as unresolved, not as unused: the identifier may be unread, or what acts as the role may
   be. Each comes with its declaring line and its Component. Components that are programs or
   templated charts declare no resources the estate holds, and are named as not covered.
@@ -1616,8 +1616,8 @@ Terms: `runsOn`, `deployedInto`, Core Infrastructure, Environment, `placedUnder`
 
 ### What breaks if this cluster is deleted?
 
-Terms: `attachedTo`, `madeBy`, `provisionedFor`, `trusts`, `resolvedFrom`, `runsOn`; Deployed
-Resource, `declaredAs`; `within`, `applies`; `deployTarget`.
+Terms: `attachedTo`, `madeBy`, `provisionedFor`, `trusts`, `declaredAs`, `runsOn`; Deployed
+Resource, Declared Resource; `within`, `applies`; `deployTarget`.
 
 - **Start with.** Deployed Resource: the cluster.
 - **Walk.**
@@ -1625,15 +1625,15 @@ Resource, `declaredAs`; `within`, `applies`; `deployTarget`.
   2. Deployed Resource `attachedTo` Deployed Resource
   3. Deployed Resource `madeBy` State
   4. Identity `trusts` Deployed Resource
-  5. Identity `resolvedFrom` Declared Resource
+  5. Identity `declaredAs` Declared Resource
   6. State `provisionedFor` Core Infrastructure; Deployed Resource `provisionedFor` Core
      Infrastructure; Pipeline `applies` State
 - **Estate returns.** The Instances that `runsOn` it or a resource `within` it, and, listed apart,
   the Instances with no `runsOn`, each with its `deployTarget`, because what it names is not known
   yet; what it is `attachedTo`, its subnets and security groups, and whatever else is `attachedTo`
   those; the other resources its State lists, which are applied with it; every Identity that
-  `trusts` its OIDC provider, with the block each is `resolvedFrom`; the declared roles that no
-  Identity is `resolvedFrom`, listed apart, because their policy may name it; each one's as-of; the
+  `trusts` its OIDC provider, with the block each is `declaredAs`; the declared roles that no
+  Identity is `declaredAs`, listed apart, because their policy may name it; each one's as-of; the
   Core Infrastructure it is for, the Pipeline job that `applies` that State, and the commit its
   declaration was read at.
 - **Last mile.** Read the cited declarations for what a shared resource would lose; whether each

@@ -136,7 +136,7 @@ estate:DeclaredResource
     rdfs:subClassOf estate:Entity ;
     rdfs:label "Declared Resource"@en ;
     skos:definition "One block of infrastructure code that declares a resource, as written and counted once wherever it is in its Repository: a database, a bucket, a load balancer, a cluster, a role, or a call to a module. It is partOf the Component whose path holds the block. What was made of it is a Deployed Resource declaredAs it. It answers where the code is, what a change touches, and what spend a change could affect."@en ;
-    skos:scopeNote "Not a confirmation that the thing exists or is running. It is provisionedFor an Application, one or more Environments, a Core Infrastructure, or a Deployed Instance only where no State says what it is for. It has no cost and no owner of its own: the Team that maintains it is its Component's owner. A program or a templated chart has none. Not an Identity and not a Cloud Account: a role or service account a repository declares is a Declared Resource, and the principal something acts as is an Identity resolvedFrom it."@en ;
+    skos:scopeNote "Not a confirmation that the thing exists or is running. It is provisionedFor an Application, one or more Environments, a Core Infrastructure, or a Deployed Instance only where no State says what it is for. It has no cost and no owner of its own: the Team that maintains it is its Component's owner. A program or a templated chart has none. Not an Identity and not a Cloud Account: a role or service account a repository declares is a Declared Resource, and the principal something acts as is an Identity declaredAs it."@en ;
     estate:keyRule "Its Component's key, which holds the Repository, the source kind, and the path, and its declared address within that Component: the block's address, never an instance address."@en ;
     estate:maturity "draft" .
 
@@ -155,7 +155,7 @@ estate:Identity
     rdfs:subClassOf estate:Entity ;
     rdfs:label "Identity"@en ;
     skos:definition "Something that acts: the role a deploy job assumes, the role a workload runs as, a service principal, a managed identity, a permission set people assume, a Kubernetes user. It is established by a workload or pipeline that acts as it, a Cloud Account operated through it, a trust policy that names it by its provider identifier, or a report of it, never by its own declaration alone or a Workstation Identity. It may have no declaration and be provisioned for nothing in the estate, which is normal rather than a gap."@en ;
-    skos:scopeNote "Not a Declared or Deployed Resource: the role or service account a repository declares is a Declared Resource, which the Identity is resolvedFrom. Not a credential held on a workstation, which is a Workstation Identity. Never a human principal: a user account named after a person stays out of the estate."@en ;
+    skos:scopeNote "Not a Declared or Deployed Resource: the role or service account a repository declares is a Declared Resource, which the Identity is declaredAs. Not a credential held on a workstation, which is a Workstation Identity. Never a human principal: a user account named after a person stays out of the estate."@en ;
     estate:keyRule "Its provider and the provider's identifier for it: unique across the provider, or, where the provider has no such form, the name with the identifier of the account, tenant, or cluster it is unique within, never that name alone. Where the provider has more than one, the one its access policies take when they are written, and of several the one built from the principal's name and account. A value that still names a variable, a secret, or a command whose value no cited file sets is not an identifier."@en ;
     estate:maturity "draft" .
 
@@ -331,22 +331,6 @@ estate:hasProvisioned
     skos:definition "A State, or a resource no State covers, provisioned for it."@en ;
     estate:maturity "draft" .
 
-estate:resolvedFrom
-    a owl:ObjectProperty ;
-    rdfs:label "resolved from"@en ;
-    rdfs:domain estate:Identity ;
-    rdfs:range estate:DeclaredResource ;
-    owl:inverseOf estate:resolvesTo ;
-    skos:definition "This Identity is created by this Declared Resource, the block of code that declares it. The two are joined where the block gives the Identity's provider identifier. An Identity has at most one at a time."@en ;
-    skos:scopeNote "Not part of the Identity's key, which is its provider's identifier, and not declaredIn, which is containment in a key. Not declaredAs, whose subject is a Deployed Resource. Not who uses or assumes the Identity: that is runsAs, accessedAs, trusts and assumes."@en ;
-    estate:maturity "draft" .
-
-estate:resolvesTo
-    a owl:ObjectProperty ;
-    rdfs:label "resolves to"@en ;
-    skos:definition "An Identity a Declared Resource's declaration creates."@en ;
-    estate:maturity "draft" .
-
 estate:runsOn
     a owl:ObjectProperty ;
     rdfs:label "runs on"@en ;
@@ -474,17 +458,17 @@ estate:recordLocation
 estate:declaredAs
     a owl:ObjectProperty ;
     rdfs:label "declared as"@en ;
-    rdfs:domain estate:DeployedResource ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:DeployedResource estate:Identity ) ] ;
     rdfs:range estate:DeclaredResource ;
     owl:inverseOf estate:deployedAs ;
-    skos:definition "This Deployed Resource was made from this Declared Resource, the block of code that declares it, as whatever reported the resource says."@en ;
-    skos:scopeNote "Not declaredIn, the Repository whose files hold a declaration. Not a claim that the resource is running now. A Deployed Resource has at most one current declaredAs. Beside resolvedFrom, the one relation from what is real to code. A walk crosses declaredAs up from a deployed thing or down from its declaration, never both, because one declaration makes things for several targets."@en ;
+    skos:definition "This Deployed Resource or Identity was made from this Declared Resource: this is the code that made it. For a resource it is as whatever reported the resource says; for an Identity, the two are joined where the block gives the Identity's provider identifier."@en ;
+    skos:scopeNote "Not declaredIn, the Repository whose files hold a declaration. Not a claim that the resource is running now. Each has at most one current declaredAs, and an Identity with none is normal. Not part of an Identity's key, and not who uses or assumes it: that is runsAs, accessedAs, trusts, and assumes. The one relation from what is real to code. A walk crosses declaredAs up from a deployed thing or down from its declaration, never both, because one declaration makes things for several targets."@en ;
     estate:maturity "draft" .
 
 estate:deployedAs
     a owl:ObjectProperty ;
     rdfs:label "deployed as"@en ;
-    skos:definition "A Deployed Resource a Declared Resource's declaration produced: one for a plain declaration, one for each element of a repeated declaration, and every resource inside the module for a module call."@en ;
+    skos:definition "A Deployed Resource or an Identity a Declared Resource's declaration produced: one for a plain declaration, one for each element of a repeated declaration, and every resource inside the module for a module call."@en ;
     estate:maturity "draft" .
 
 estate:within
@@ -600,7 +584,7 @@ estate:trusts
     rdfs:range [ a owl:Class ; owl:unionOf ( estate:Pipeline estate:Repository estate:Identity estate:DeployedResource ) ] ;
     owl:inverseOf estate:trustedBy ;
     skos:definition "This principal's trust policy lets that one assume it: any Pipeline in a Repository, one Pipeline, another Identity, or whatever signs in through a federation provider, such as a cluster's OIDC provider. "@en ;
-    skos:scopeNote "Never from or to a Declared Resource: a declared role that no Identity is resolvedFrom states no trust, and an answer lists it apart. Not where the principal is declared, which is its resolvedFrom. Not what acts as the Identity, which is runsAs. Not what the Identity is permitted to do, which is a reading of its cited policy, never an effective permission."@en ;
+    skos:scopeNote "Never from or to a Declared Resource: a declared role that no Identity is declaredAs states no trust, and an answer lists it apart. Not where the principal is declared, which is its declaredAs. Not what acts as the Identity, which is runsAs. Not what the Identity is permitted to do, which is a reading of its cited policy, never an effective permission."@en ;
     estate:maturity "draft" .
 
 estate:trustedBy
