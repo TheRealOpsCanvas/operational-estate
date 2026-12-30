@@ -412,7 +412,7 @@ asserted too; the annotation syntax does this, and section 7 requires it of ever
 | `connectsTo` | Runtime | Runtime, External System | |
 | `readsSecretsFrom` | Deployed Instance, Pipeline | Deployed Instance, Declared Resource, Deployed Resource, External System | path or name |
 | `observedBy` | Deployed Instance, Environment, Pipeline, Deployed Resource | Deployed Instance, Deployed Resource, External System | the tool's identifiers |
-| `copiedTo` | Runtime | Runtime, External System | copy kind, configuring resource or job, copy regions |
+| `copiedTo` | Runtime | Runtime, External System | copy kind, configuring resource or job |
 | `restoresFrom` | Pipeline, Runtime | Runtime, External System | job, sources restored |
 | `accessedAs` | Cloud Account | Identity | declared credential name |
 | `runsAs` | Deployed Instance, Pipeline | Identity | job |
@@ -510,7 +510,8 @@ A record kept only on whatever machine applies a Component is not a State, and i
 graph: no other reader can read it, and two machines applying the Component keep two records that
 disagree. Nothing about it is recorded, and the Component is one with no State found. What applying
 it made is in the estate only where the provider reports it or a practitioner confirms it, with no
-`madeBy`, and its cost is unattributed. Once the record is kept in a shared place, the State exists.
+`madeBy`. What it is for, and so where its cost goes, is stated on it or on its declaration, as for
+any resource no State lists. Once the record is kept in a shared place, the State exists.
 
 The settings a State was applied with are read from the job that `applies` it, which names the files
 and stores it takes them from. The settings of a Deployed Instance are read the same way, from what
