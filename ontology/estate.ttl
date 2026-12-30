@@ -136,7 +136,7 @@ estate:DeclaredResource
     rdfs:subClassOf estate:Entity ;
     rdfs:label "Declared Resource"@en ;
     skos:definition "One block of infrastructure code that declares a resource, as written and counted once wherever it is in its Repository: a database, a bucket, a load balancer, a cluster, a role, or a call to a module. It is partOf the Component whose path holds the block. What was made of it is a Deployed Resource declaredAs it. It answers where the code is, what a change touches, and what spend a change could affect."@en ;
-    skos:scopeNote "Not a confirmation that the thing exists or is running. It is provisionedFor an Application, one or more Environments, a Core Infrastructure, or a Deployed Instance only where no State says what it is for. It has no cost and no owner of its own: the Team that maintains it is its Component's owner. A program or a templated chart has none. Not an Identity and not a Cloud Account: a role or service account a repository declares is a Declared Resource, and the principal something acts as is an Identity declaredAs it."@en ;
+    skos:scopeNote "Not a confirmation that the thing exists or is running. It is declaredFor an Application, one or more Environments, or a Core Infrastructure only where no State says what it is for. It has no cost and no owner of its own: the Team that maintains it is its Component's owner. A program or a templated chart has none. Not an Identity and not a Cloud Account: a role or service account a repository declares is a Declared Resource, and the principal something acts as is an Identity declaredAs it."@en ;
     estate:keyRule "Its Component's key, which holds the Repository, the source kind, and the path, and its declared address within that Component: the block's address, never an instance address."@en ;
     estate:maturity "draft" .
 
@@ -318,17 +318,33 @@ estate:DeclaredVersion
 estate:provisionedFor
     a owl:ObjectProperty ;
     rdfs:label "provisioned for"@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:State estate:DeclaredResource estate:DeployedResource ) ] ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:State estate:DeployedResource ) ] ;
     rdfs:range [ a owl:Class ; owl:unionOf ( estate:Environment estate:CoreInfrastructure estate:Application estate:DeployedInstance ) ] ;
     owl:inverseOf estate:hasProvisioned ;
-    skos:definition "This State, or this Declared or Deployed Resource no State covers, is for this Environment, Core Infrastructure, Application, or Deployed Instance. It is the first that fits: the Deployed Instance it is applied as part of deploying or serves alone, the Core Infrastructure whose shared code it comes from, the Environment it is applied for or serves, or the Application it is applied once for."@en ;
-    skos:scopeNote "A State and a Deployed Resource have at most one; a Declared Resource may have several, one for each Environment its block is applied for. Everything a State lists is for what the State is for, so what a State that has one covers has none of its own. A Deployed Resource is for its own provisionedFor, else its State's, else its declaration's where that is one thing. Absent where it is not known, which is a gap and not an error. Nothing is provisioned for a Component. Not an owner: a thing's owner is the Team what it is provisioned for is ownedBy. Not which workloads use it. Not who or what applied it."@en ;
+    skos:definition "This State, or this Deployed Resource no State covers, is for this Environment, Core Infrastructure, Application, or Deployed Instance. It is the first that fits: the Deployed Instance it is applied as part of deploying or serves alone, the Core Infrastructure whose shared code it comes from, the Environment it is applied for or serves, or the Application it is applied once for."@en ;
+    skos:scopeNote "Each has at most one. What a block of code is for is its declaredFor. Everything a State lists is for what the State is for, so what a State that has one covers has none of its own. A Deployed Resource is for its own provisionedFor, else its State's, else its declaration's declaredFor where that is one thing. Absent where it is not known, which is a gap and not an error. Nothing is provisioned for a Component. Not an owner: a thing's owner is the Team what it is provisioned for is ownedBy. Not which workloads use it. Not who or what applied it."@en ;
     estate:maturity "draft" .
 
 estate:hasProvisioned
     a owl:ObjectProperty ;
     rdfs:label "has provisioned"@en ;
-    skos:definition "A State, or a resource no State covers, provisioned for it."@en ;
+    skos:definition "A State, or a Deployed Resource no State covers, provisioned for it."@en ;
+    estate:maturity "draft" .
+
+estate:declaredFor
+    a owl:ObjectProperty ;
+    rdfs:label "declared for"@en ;
+    rdfs:domain estate:DeclaredResource ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( estate:Environment estate:CoreInfrastructure estate:Application ) ] ;
+    owl:inverseOf estate:hasDeclared ;
+    skos:definition "This block of code is for this Environment, Core Infrastructure, or Application. It may have several, one for each Environment the block is applied for."@en ;
+    skos:scopeNote "Stated only where no State that is provisionedFor something covers the block. Not declaredIn, the Repository the code is written in, which does not say whom it is for. Not provisionedFor, which is what a real thing or a State is for. Never a Deployed Instance, because each place the block is applied has an Instance of its own. Absent where it is not known, which is a gap and not an error."@en ;
+    estate:maturity "draft" .
+
+estate:hasDeclared
+    a owl:ObjectProperty ;
+    rdfs:label "has declared"@en ;
+    skos:definition "A Declared Resource that is code for it."@en ;
     estate:maturity "draft" .
 
 estate:runsOn

@@ -180,11 +180,10 @@ shape:DeployTargetShape
 
 shape:PurposeShape
     a sh:NodeShape ;
-    rdfs:comment "Only a State, a Declared Resource, or a Deployed Resource is provisionedFor anything, and only an Environment, a Core Infrastructure, an Application, or a Deployed Instance."@en ;
+    rdfs:comment "Only a State or a Deployed Resource is provisionedFor anything, and only an Environment, a Core Infrastructure, an Application, or a Deployed Instance."@en ;
     sh:targetSubjectsOf estate:provisionedFor ;
     sh:or (
         [ sh:class estate:State ]
-        [ sh:class estate:DeclaredResource ]
         [ sh:class estate:DeployedResource ]
     ) ;
     sh:property [
@@ -197,10 +196,24 @@ shape:PurposeShape
         ) ;
     ] .
 
+shape:DeclaredForShape
+    a sh:NodeShape ;
+    rdfs:comment "Only a Declared Resource is declaredFor anything, and only an Environment, a Core Infrastructure, or an Application."@en ;
+    sh:targetSubjectsOf estate:declaredFor ;
+    sh:class estate:DeclaredResource ;
+    sh:property [
+        sh:path estate:declaredFor ;
+        sh:or (
+            [ sh:class estate:Environment ]
+            [ sh:class estate:CoreInfrastructure ]
+            [ sh:class estate:Application ]
+        ) ;
+    ] .
+
 shape:ResourcePurposeShape
     a sh:NodeShape ;
-    rdfs:comment "A Deployed Resource is provisionedFor at most one thing, and nothing where the State it is madeBy is provisionedFor one. A Declared Resource is provisionedFor nothing where a State appliedFrom its Component, or from one that requires it, is provisionedFor something."@en ;
-    sh:targetSubjectsOf estate:provisionedFor ;
+    rdfs:comment "A Deployed Resource is provisionedFor at most one thing, and nothing where the State it is madeBy is provisionedFor one. A Declared Resource is declaredFor nothing where a State appliedFrom its Component, or from one that requires it, is provisionedFor something."@en ;
+    sh:targetSubjectsOf estate:provisionedFor, estate:declaredFor ;
     sh:sparql [
         a sh:SPARQLConstraint ;
         sh:message "Is provisioned for two things, or for something of its own where its State already says what it is for." ;
@@ -213,7 +226,7 @@ shape:ResourcePurposeShape
                 } UNION {
                     $this a estate:DeployedResource ; estate:madeBy/estate:provisionedFor ?one .
                 } UNION {
-                    $this a estate:DeclaredResource ; estate:partOf/^estate:requires*/^estate:appliedFrom/estate:provisionedFor ?one .
+                    $this estate:declaredFor ?for ; estate:partOf/^estate:requires*/^estate:appliedFrom/estate:provisionedFor ?one .
                 }
             }""" ;
     ] .

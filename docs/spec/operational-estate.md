@@ -95,10 +95,10 @@ and deployed.
 
 Which Components an Application is made of is not stated on it. They are those its Environments'
 Instances are `instantiatedFrom`, those a State provisioned for it, for one of its Environments, or
-for one of its Instances is `appliedFrom`, and those a Declared Resource provisioned for one of
-these is `partOf`. A library that is never deployed is part of no Application, because it would
-otherwise be part of several; the libraries an Application uses are found by following `requires`.
-Shared infrastructure code, which is for a Core Infrastructure, is part of none.
+for one of its Instances is `appliedFrom`, and those a Declared Resource `declaredFor` it or one of
+its Environments is `partOf`. A library that is never deployed is part of no Application, because it
+would otherwise be part of several; the libraries an Application uses are found by following
+`requires`. Shared infrastructure code, which is for a Core Infrastructure, is part of none.
 
 ### Component
 
@@ -201,12 +201,12 @@ its declaration gives, copied exactly.
 A program, as with CDK or Pulumi code, and a templated chart have no Declared Resources.
 
 It answers where the code for a thing is and what a change to that code could touch. It may be
-`provisionedFor` an Application, one or more Environments, a Core Infrastructure, or a Deployed
-Instance, where no State says so (see *What a resource is for*), so what is declared for prod is
-known before anything is deployed. Not a confirmation that anything exists: what was made of it is a
-Deployed Resource `declaredAs` it. It has no cost and no owner of its own: the Team that maintains
-it is the owner of its Component. A role or service account a repository declares is a Declared
-Resource; the principal something acts as is an Identity `declaredAs` it.
+`declaredFor` an Application, one or more Environments, or a Core Infrastructure, where no State
+says so (see *What a resource is for*), so what is declared for prod is known before anything is
+deployed. Not a confirmation that anything exists: what was made of it is a Deployed Resource
+`declaredAs` it. It has no cost and no owner of its own: the Team that maintains it is the owner of
+its Component. A role or service account a repository declares is a Declared Resource; the principal
+something acts as is an Identity `declaredAs` it.
 
 ### Deployed Resource
 
@@ -362,8 +362,8 @@ rewritten, and what it owned is read again against the one that stays.
 ## 5. Relations
 
 Every relation joins two entities and declares its inverse. Provenance relations read from subject
-to context (`implementedIn`, `deployedFrom`, `provisionedFor`); causal relations read from cause to
-effect (`triggers`, `deploys`, `applies`, `deliversTo`).
+to context (`implementedIn`, `deployedFrom`, `provisionedFor`, `declaredFor`); causal relations read
+from cause to effect (`triggers`, `deploys`, `applies`, `deliversTo`).
 
 A relation that carries data of its own, a deployment's job and variables, is stated as the
 relation, and the data is put on a **detail**: an RDF 1.2 reifier of that relation's triple. The
@@ -405,7 +405,8 @@ asserted too; the annotation syntax does this, and section 7 requires it of ever
 | `builds` | Pipeline | Component | job, tag scheme |
 | `deliversTo` | Pipeline | Deployed Instance, Deployed Resource, External System | job |
 | `pullsFrom` | Deployed Instance | Deployed Instance, Deployed Resource, External System | image reference, pull secret name |
-| `provisionedFor` | State, Declared Resource, Deployed Resource | Environment, Core Infrastructure, Application, Deployed Instance | |
+| `provisionedFor` | State, Deployed Resource | Environment, Core Infrastructure, Application, Deployed Instance | |
+| `declaredFor` | Declared Resource | Environment, Core Infrastructure, Application | |
 | `runsOn` | Deployed Instance | Deployed Resource, External System | |
 | `within` | Deployed Resource, Identity, Cloud Account | Cloud Account, Deployed Resource | |
 | `connectsTo` | Deployed Instance | Deployed Instance, Deployed Resource, External System | |
@@ -456,8 +457,8 @@ gives the identifier and the declaration together. It is not `declaredIn`: an Id
 its provider's identifier, so no Repository is part of its key, and an Identity that comes to be
 declared in another Repository is the same Identity, its earlier `declaredAs` invalidated and never
 rewritten, `declaredAs` another Declared Resource. The Repository that declares it and what it is
-provisioned for are the Declared Resource's, its `declaredIn` and, for what was made of it, its
-State's `provisionedFor`.
+for are the Declared Resource's, its `declaredIn` and its `declaredFor`, or its State's
+`provisionedFor`.
 
 ### Declaration and deployment
 
@@ -527,11 +528,14 @@ whatever can read its holder can read every State `recordedIn` it.
 
 ### What a resource is for
 
-`provisionedFor` runs from a State, a Declared Resource, or a Deployed Resource to what it is for.
-It is the first of these that fits, so that two readers with the same evidence name the same one:
+Two relations say what a thing is for. `provisionedFor` runs from a State or a Deployed Resource,
+which are real, and `declaredFor` from a Declared Resource, which is code: nothing is provisioned by
+being written. Neither is `declaredIn`, which is the Repository the code is written in and says
+nothing of whom it is for. Each ends at the first of these that fits, so that two readers with the
+same evidence name the same one:
 
-1. A **Deployed Instance**, where it is applied as part of deploying that Instance alone, or serves
-   that Instance alone, such as its queue or its load balancer.
+1. A **Deployed Instance**, for `provisionedFor` only, where it is applied as part of deploying that
+   Instance alone, or serves that Instance alone, such as its queue or its load balancer.
 2. A **Core Infrastructure**, where its Component is shared infrastructure code, kept for no single
    Application, however few Environments use what it makes (see *Core Infrastructure*).
 3. An **Environment**, where it is applied for one Environment of one Application, or serves several
@@ -540,16 +544,17 @@ It is the first of these that fits, so that two readers with the same evidence n
 
 A State has at most one, and it covers what it lists and the blocks of the Component it is
 `appliedFrom` and of the modules that Component uses. What a State that is for something covers has
-no `provisionedFor` of its own, so there are never two answers; one asserted before that State was
-known is then invalidated. The others state theirs directly. A Declared Resource may be for several
-Environments, because one block may be applied for each; a Deployed Resource is for at most one
-thing.
+no `provisionedFor` or `declaredFor` of its own, so there are never two answers; one asserted before
+that State was known is then invalidated. The others state theirs directly. A Declared Resource may
+be `declaredFor` several Environments, because one block may be applied for each, and never for a
+Deployed Instance, because each place the block is applied has an Instance of its own. A Deployed
+Resource is `provisionedFor` at most one thing.
 
 What a Deployed Resource is for is read in this order: its own `provisionedFor`; what the State it
-is `madeBy` is `provisionedFor`; and what its declaration is `provisionedFor`, where that is one
-thing. A declaration for dev and prod does not say which of the two one load balancer is in, so the
-load balancer says it itself, from what the provider reports of it, such as the cluster and
-namespace its controller tagged it with.
+is `madeBy` is `provisionedFor`; and what its declaration is `declaredFor`, where that is one thing.
+A declaration for dev and prod does not say which of the two one load balancer is in, so the load
+balancer says it itself, from what the provider reports of it, such as the cluster and namespace its
+controller tagged it with.
 
 Where none of these is known, what the thing is for is reported as not known until a practitioner
 confirms it, never guessed from a name, an account, or which workloads use it. Cost and ownership
@@ -1202,15 +1207,16 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
 - A `readsSecretsFrom` carries no secret value, and no key carries one.
 - A Deployed Resource has at most one `declaredAs` with no `prov:invalidatedAtTime`, and at most
   one `madeBy` with no `prov:invalidatedAtTime`.
-- Only a State, a Declared Resource, or a Deployed Resource is `provisionedFor` anything.
+- Only a State or a Deployed Resource is `provisionedFor` anything. Only a Declared Resource is
+  `declaredFor` anything, and only an Application, an Environment, or a Core Infrastructure.
 - A Deployed Resource is `provisionedFor` at most one thing, and nothing where the State it is
-  `madeBy` is `provisionedFor` one. A Declared Resource is `provisionedFor` nothing where a State
+  `madeBy` is `provisionedFor` one. A Declared Resource is `declaredFor` nothing where a State
   `appliedFrom` its Component, or from one that `requires` it, is `provisionedFor` something.
 - A Deployed Instance has exactly one `deployTarget` and at most one `runsOn` with no
   `prov:invalidatedAtTime`.
 - Nothing but a `declaredAs` runs from what is real to a Declared Resource, and
   no relation joins one Declared Resource to another. Beside its Repository, its Component, and what
-  it is `provisionedFor`, a Declared Resource is joined to nothing, and is `within` nothing.
+  it is `declaredFor`, a Declared Resource is joined to nothing, and is `within` nothing.
 - `connectsTo` runs only from a Deployed Instance, and `attachedTo` only from a Deployed Resource.
 - `runsOn` ends only at a Deployed Resource or an External System, and at an External System only
   where its provider is `on-premises`. `recordedIn` ends only at a Deployed Resource, an External
@@ -1569,6 +1575,11 @@ third answer because maintaining a declaration and answering for what it makes a
 Rejected: a noun for what `provisionedFor` names, such as "home" or "parent", which each read as
 something else; and usage as what a thing is for, which moves a database's cost to another service
 the day that service first connects to it.
+
+**Code is declared for something, and a real thing is provisioned for it.** One word for both said
+that a block of code is provisioned, and let a block be for one running Instance when it is applied
+in several places. Rejected: one relation with a rule about which ends go together, which a reader
+of the vocabulary does not see.
 
 **A State answers for what it lists, and a resource with no State answers for itself.** A boundary
 inside a root, such as a module call made for one deployable, needs a reading of what that call is
