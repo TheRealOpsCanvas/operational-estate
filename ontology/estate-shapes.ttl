@@ -400,6 +400,12 @@ shape:ComponentShape
         sh:class estate:Repository ;
     ] .
 
+shape:ImplementedShape
+    a sh:NodeShape ;
+    rdfs:comment "Only a Component is implementedIn a Repository."@en ;
+    sh:targetSubjectsOf estate:implementedIn ;
+    sh:class estate:Component .
+
 shape:StateShape
     a sh:NodeShape ;
     rdfs:comment "A State has exactly one recordAddress, is provisionedFor at most one thing, and is appliedFrom at most one Component."@en ;

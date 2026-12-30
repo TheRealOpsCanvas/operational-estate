@@ -55,14 +55,6 @@ estate:Entity
     skos:scopeNote "Not everything in an estate graph: a Detail and an Identifier describe entities or their relations and are never looked up on their own."@en ;
     estate:maturity "draft" .
 
-estate:Software
-    a owl:Class ;
-    rdfs:subClassOf estate:Entity ;
-    rdfs:label "Software"@en ;
-    skos:definition "What is built or applied: an Application or a Component."@en ;
-    skos:scopeNote "A grouping, not something with individuals of its own. It exists because implementedIn's domain is exactly its members."@en ;
-    estate:maturity "draft" .
-
 estate:Runtime
     a owl:Class ;
     rdfs:subClassOf estate:Entity ;
@@ -77,7 +69,7 @@ estate:Runtime
 
 estate:Application
     a owl:Class ;
-    rdfs:subClassOf estate:Software ;
+    rdfs:subClassOf estate:Entity ;
     rdfs:label "Application"@en ;
     skos:definition "A product or capability that delivers value to its users: the Components deployed into its Environments or applied for it, and those Environments. It needs no repository of its own; it is named where it is composed and deployed."@en ;
     skos:scopeNote "Not a single deployable, which is a Component, and not what it runs on: its Deployed Instances run on Deployed Resources, which are for its own Environments, for Core Infrastructure, for the Application itself, or for one Deployed Instance. Nothing is provisioned for a Component. A library that is never deployed is part of no Application; the libraries an Application uses are found by following requires."@en ;
@@ -86,7 +78,7 @@ estate:Application
 
 estate:Component
     a owl:Class ;
-    rdfs:subClassOf estate:Software ;
+    rdfs:subClassOf estate:Entity ;
     rdfs:label "Component"@en ;
     skos:definition "A unit of code a Repository in the estate holds that is built, applied, or used by other Components: software that is built, a library among it, or infrastructure code a tool reads, such as a root, a module, a chart, or a directory of manifests a tool applies. What one path holds for one kind is one Component, the same one in every Environment and however many times it is applied."@en ;
     skos:scopeNote "Not a running copy, which is a Deployed Instance. Not what applying it made, which is Deployed Resources and Deployed Instances. Only one of kind terraform, cloudformation, cdk, or pulumi has States. Not a Repository, which may hold several, and not a Pipeline, which builds or applies it. Not a values file or a variable file, which only sets what a Component is applied with. Not code no Repository in the estate holds, such as a public image, a public chart, or a package from a public registry."@en ;
@@ -244,17 +236,17 @@ estate:Identifier
 estate:implementedIn
     a owl:ObjectProperty ;
     rdfs:label "implemented in"@en ;
-    rdfs:domain estate:Software ;
+    rdfs:domain estate:Component ;
     rdfs:range estate:Repository ;
     owl:inverseOf estate:implements ;
-    skos:definition "This Component's code, or this Application's, is in this Repository. A Component has exactly one, which is part of its key."@en ;
-    skos:scopeNote "Not declaredIn, the Repository whose files declare a Pipeline, a Core Infrastructure, or a Declared Resource."@en ;
+    skos:definition "This Component's code is in this Repository. A Component has exactly one, which is part of its key."@en ;
+    skos:scopeNote "Not declaredIn, the Repository whose files declare a Pipeline, a Core Infrastructure, or a Declared Resource. Never from an Application, which groups Components and has no code of its own."@en ;
     estate:maturity "draft" .
 
 estate:implements
     a owl:ObjectProperty ;
     rdfs:label "implements"@en ;
-    skos:definition "Software whose code a Repository holds."@en ;
+    skos:definition "A Component whose code a Repository holds."@en ;
     estate:maturity "draft" .
 
 estate:declaredIn

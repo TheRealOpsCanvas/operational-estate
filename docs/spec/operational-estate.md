@@ -66,7 +66,7 @@ A grouping is a class only where a relation needs exactly that set of classes.
 
 | Grouping | Members | Needed by |
 |---|---|---|
-| **Software** | Application, Component | domain of `implementedIn` |
+
 | **Runtime** | Deployed Instance, Deployed Resource | domain of `copiedTo` |
 | **Scope** | Environment, Core Infrastructure | range of `deployedInto` |
 
@@ -90,15 +90,17 @@ A product or capability that delivers value to its users: its Environments, and 
 deployed into them or applied for it. Not a single deployable, which is a Component, and not what it
 runs on: its Deployed Instances run on Deployed Resources, which are for its own Environments, for
 Core Infrastructure, for the Application itself, such as its DNS zone, or for one Deployed Instance,
-such as its queue. An Application needs no repository of its own: it is named where it is composed
-and deployed.
+such as its queue. An Application is a grouping and has no code of its own, so it is `implementedIn`
+no Repository: it is named where it is composed and deployed, and the Repositories it comes from are
+those of its Components.
 
-Which Components an Application is made of is not stated on it. They are those its Environments'
-Instances are `instantiatedFrom`, those a State provisioned for it, for one of its Environments, or
-for one of its Instances is `appliedFrom`, and those a Declared Resource `declaredFor` it or one of
-its Environments is `partOf`. A library that is never deployed is part of no Application, because it
-would otherwise be part of several; the libraries an Application uses are found by following
-`requires`. Shared infrastructure code, which is for a Core Infrastructure, is part of none.
+Which Components an Application is made of is not stated on it. They are the union, each counted
+once, of those its Environments' Instances are `instantiatedFrom`, those a State provisioned for it,
+for one of its Environments, or for one of its Instances is `appliedFrom`, and those a Declared
+Resource `declaredFor` it or one of its Environments is `partOf`. A library that is never deployed
+is part of no Application, because it would otherwise be part of several; the libraries an
+Application uses are found by following `requires`. Shared infrastructure code, which is for a Core
+Infrastructure, is part of none.
 
 ### Component
 
@@ -395,7 +397,7 @@ asserted too; the annotation syntax does this, and section 7 requires it of ever
 | `madeBy` | Deployed Resource | State | |
 | `declaredAs` | Deployed Resource, Identity | Declared Resource | |
 | `deployedInto` | Deployed Instance | Scope | |
-| `implementedIn` | Software | Repository | |
+| `implementedIn` | Component | Repository | |
 | `placedUnder` | Environment | Application | |
 | `instantiatedFrom` | Deployed Instance | Component | |
 | `deployedFrom` | Environment, Deployed Instance | Repository | path, field, commit, declared value |
@@ -429,9 +431,9 @@ exactly one. `declaredIn` is the Repository whose files declare a Pipeline, a Co
 or a Declared Resource. `deployedInto` is the one Scope a Deployed Instance is deployed into: an
 Environment, or the Core Infrastructure that installs it.
 
-`implementedIn` is the Repository whose code implements an Application, or that holds a Component's
-code. A Component has exactly one, which is part of its key. `partOf` runs from a Declared Resource
-to the one Component whose path holds its block; its inverse is `hasPart`.
+`implementedIn` is the Repository that holds a Component's code. A Component has exactly one, which
+is part of its key. `partOf` runs from a Declared Resource to the one Component whose path holds its
+block; its inverse is `hasPart`.
 
 ### What a Component uses
 
@@ -1187,7 +1189,8 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
   No check states this warning yet.
 - A Deployed Instance is `instantiatedFrom` at most one Component of each kind, and only of kind
   `code`, `kubernetes`, or `helm`.
-- Every Component has exactly one `sourceKind` and is `implementedIn` exactly one Repository.
+- Every Component has exactly one `sourceKind` and is `implementedIn` exactly one
+  Repository, and nothing else is `implementedIn` one.
 - Only a Component of kind `code` is the target of a `builds`. Only a Component of another kind is
   the target of a `partOf` or an `applies`, and only one of kind `terraform`, `cloudformation`,
   `cdk`, or `pulumi` of an `appliedFrom`.
@@ -1376,7 +1379,11 @@ for what was declared. It changes with every deploy, which is why it may be held
 person reviews: a value that would otherwise ask for a review on every scan is refreshed instead,
 and it is still the value at its pin.
 
-**Software, Scope, Runtime rather than Logical and Deployed.** Environment is not something that
+**An Application has no Repository of its own.** Code belongs to Components, whether one is a whole
+application or one service of it. Rejected: `implementedIn` from an Application, which repeats what
+its Components say, or names one Repository where they are in several.
+
+**Scope and Runtime rather than Logical and Deployed.** Environment is not something that
 runs, and Core Infrastructure is not something deployed. A grouping named for meaning but populated
 by whichever relation needed a union drifts from its name.
 
