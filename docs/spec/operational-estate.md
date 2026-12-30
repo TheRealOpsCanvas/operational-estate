@@ -67,7 +67,7 @@ A grouping is a class only where a relation needs exactly that set of classes.
 | Grouping | Members | Needed by |
 |---|---|---|
 | **Software** | Application, Component | domain of `implementedIn` |
-| **Runtime** | Deployed Instance, Declared Resource, Deployed Resource | domain of `copiedTo` |
+| **Runtime** | Deployed Instance, Deployed Resource | domain of `copiedTo` |
 | **Scope** | Environment, Core Infrastructure | range of `deployedInto` |
 
 Scope is the named unit runtime things are placed in and provisioned for: an Application's
@@ -409,7 +409,8 @@ asserted too; the annotation syntax does this, and section 7 requires it of ever
 | `provisionedFor` | State, Declared Resource, Deployed Resource | Environment, Core Infrastructure, Application, Deployed Instance | |
 | `runsOn` | Deployed Instance | Deployed Resource, External System | |
 | `within` | Declared Resource, Deployed Resource, Identity, Cloud Account | Cloud Account, Deployed Resource | |
-| `connectsTo` | Deployed Instance, Deployed Resource | Deployed Instance, Deployed Resource, External System | |
+| `connectsTo` | Deployed Instance | Deployed Instance, Deployed Resource, External System | |
+| `attachedTo` | Deployed Resource | Deployed Resource, External System | |
 | `readsSecretsFrom` | Deployed Instance, Pipeline | Deployed Instance, Deployed Resource, External System | path or name |
 | `observedBy` | Deployed Instance, Environment, Pipeline, Deployed Resource | Deployed Instance, Deployed Resource, External System | the tool's identifiers |
 | `copiedTo` | Runtime | Runtime, External System | copy kind, configuring resource or job |
@@ -418,7 +419,7 @@ asserted too; the annotation syntax does this, and section 7 requires it of ever
 | `runsAs` | Deployed Instance, Pipeline | Identity | job |
 | `assumes` | Workstation Identity | Identity | |
 | `actsOn` | Workstation Identity | Cloud Account, Deployed Resource | |
-| `trusts` | Identity, Declared Resource | Pipeline, Repository, Identity, Declared Resource, Deployed Resource | |
+| `trusts` | Identity | Pipeline, Repository, Identity, Deployed Resource | |
 | `ownedBy` | Application, Component, Repository, Core Infrastructure, Cloud Account | Team | |
 
 ### Containment
@@ -467,24 +468,23 @@ hold a declaration. A Deployed Resource has at most one current `declaredAs`.
 
 **What is real is never joined to a block of code, except to the block it was made from.** An
 Instance connects to a database, not to the code that declares one, and a Pipeline pushes to a
-registry, not to a block. So a relation from anything but a Declared Resource ends at a Declared
-Resource only where it says which code made or configures something: `declaredAs`, `resolvedFrom`,
-and a Copy's `configuredBy`. Where the real thing is not known yet, the relation is not recorded,
-and it is recorded once a State or the provider reports the thing or a practitioner confirms it. The
-estate states what is known to be so, and never holds a relation only because something must be
-there. Nor does one block connect to another or sit within it: where a block refers to another, that
-is in the file, and the connection is between what the two made. One block is joined to another only
-by what the code sets up for its data and its principals: `copiedTo`, `restoresFrom`, and `trusts`.
+registry, not to a block. So the only relations that join the two are `declaredAs` and
+`resolvedFrom`, which say which code made a thing. Where the real thing is not known yet, the
+relation is not recorded, and it is recorded once a State or the provider reports the thing or a
+practitioner confirms it. The estate states what is known to be so, and never holds a relation only
+because something must be there. Nor is one block joined to another: where a block refers to
+another, that is in the file, and the connection, the attachment, the copy, or the trust is between
+what the two made, with the block's lines as its evidence. A block says where a thing came from, and
+never acts.
 
 **A walk crosses `declaredAs` in one direction, up or down, and never both.** One block is applied
 for many targets, so the Deployed Resources `declaredAs` it are dev's and prod's alike, and the
 elements of a repeated block or a module call are several within one target. A walk that went up to
 the block and down again would give one the facts of another.
 
-- **From a Deployed Resource, go up and stop.** Its own facts come first. Where it has no copy, no
-  account, or no value such as a `region`, the block's stand in. Each is reported as read from the
-  code, which may not hold for this one. What the walk then reaches is code too: it ends at Declared
-  Resources and never comes down to what they made.
+- **From a Deployed Resource, go up and stop.** Its own facts come first. Where it has no account or
+  no value such as a `region`, the block's stand in. Each is reported as read from the code, which
+  may not hold for this one. The walk ends there and never comes down to what else the block made.
 - **From a Declared Resource, go down.** A question about the code, such as what a change to it
   affects, is about everything made from it, for every target.
 
@@ -698,14 +698,10 @@ Pipeline in it, now or later, so it ends at the Repository and never at the Pipe
 today. It is not where the principal is declared, which is `declaredIn`: most roles trust no
 Repository.
 
-It starts at the Identity once the Identity is known. Until then it starts at the Declared Resource
-that declares the principal, so that a declared role nothing is known to act as still states what it
-trusts, and an answer says it is declared and not confirmed. Only a Declared Resource that declares
-a role, a service account, or another principal has one. An Identity `trusts` another Identity or a
-Deployed Resource, never a block; a block's policy may name another block. Once each target the
-block is applied for has its Identity, the block's `trusts` is invalidated and each Identity states
-its own, so a dev role and a prod role one block declares are told apart. A part of the policy set
-by a parameter no cited file sets waits for the Identity.
+It starts at an Identity, never at the block that declares one, so a dev role and a prod role one
+block declares are told apart. A role or service account that is declared and that no Identity is
+`resolvedFrom` states no trust. An answer about what a repository can reach lists each of those
+apart, with its cited policy, so that a role known only from code is never passed over.
 
 The policy is cited wherever it is written: one declared apart from its principal, as a separate
 binding, is the evidence and not where the relation starts. A question that starts from a role needs
@@ -779,22 +775,28 @@ same for everyone.
 
 `connectsTo` is what an Instance reaches, read from the connection strings, hostnames, environment
 variables, and service references in its configuration: a Deployed Resource such as a Redis cluster,
-or another Instance it calls. Where what the configuration names is not known yet, there is no
-`connectsTo` until it is. Connecting is not membership: what an Instance reaches does not serve its
-Environment for that. A Deployed Resource `connectsTo` what is reported as referenced by it: a
-cluster its subnets and security groups, a load balancer its target group, a NAT gateway the subnet
-it was deployed into. A Declared Resource connects to nothing. That is what deleting a shared
-resource breaks. It is cited, never inferred from a name. What a connection means at runtime,
-sessions, retries, leader election, is a reading of the manifest the relation cites.
+or another Instance whose endpoint it calls. It always starts at a Deployed Instance: whatever a
+team deployed that calls something, a scheduled data transfer or a function as much as a server, is
+one. Where what the configuration names is not known yet, there is no `connectsTo` until it is.
+Connecting is not membership: what an Instance reaches does not serve its Environment for that. It
+is cited, never inferred from a name. What a connection means at runtime, sessions, retries, leader
+election, is a reading of the manifest the relation cites.
 
-What either reaches beyond the estate is an External System: a hosted API in a workload's
-configuration, or the interconnection fabric reported as a dedicated link's far side. Resources in
-different networks that reach the same External System meet there, which is one way networks in
-different clouds connect; the other is one network's resources referencing the other's directly,
-such as a tunnel naming its peer. An External System's own connections are not the estate's to
-describe, so `connectsTo` never runs from one.
+`attachedTo` is how resources are wired together: it runs from a Deployed Resource to another that
+its source reports it refers to, a cluster to its subnets and security groups, a load balancer to
+its subnets and target group, a NAT gateway to the subnet it was deployed into, a peering to each
+network it joins. Nothing calls anything for that. It is what deleting a shared resource breaks, and
+a walk follows it in either direction. It is not `within`, which holds for a resource that cannot
+exist outside another.
 
-*Aliases:* "depends on".
+What an Instance calls beyond the estate, such as a hosted API, and what a resource is attached to
+beyond it, such as the interconnection fabric reported as a dedicated link's far side, is an
+External System. Resources in different networks attached to the same External System meet there,
+which is one way networks in different clouds are joined; the other is one network's resources
+referencing the other's directly, such as a tunnel naming its peer. An External System's own
+connections are not the estate's to describe, so neither relation runs from one.
+
+*Aliases:* "depends on", for `connectsTo`.
 
 `readsSecretsFrom` carries the path or name read, never the value. It ends at the secret where that
 is a Deployed Resource of its own, and otherwise at the store, with the path on the relation. What a
@@ -819,7 +821,7 @@ is a Deployed Instance and is `copiedTo` like any other source. Every `copiedTo`
 The kind is read from the declaration that makes the copy, and one relation and one walk serve both,
 because the question "where else does this data exist" needs both and the question "what survives a
 bad delete" needs them told apart. A Copy also carries `configuredBy`, what configures it where that
-is neither end: the Declared Resource of a backup plan apart from the vault it writes to or of a
+is neither end: the Deployed Resource that is a backup plan apart from the vault it writes to, or a
 transfer job between two buckets, the Deployed Instance of a scheduled backup workload, or the
 Pipeline whose scheduled job makes the copy, such as a nightly export, with the job on the Copy,
 which a Copy carries exactly when a Pipeline configures it. A schedule, a retention, a lag, and
@@ -840,14 +842,16 @@ also carries `managedBackup`. A copy within one resource that its declaration pl
 regions is not a `copiedTo` either: it is that resource's several `region` values.
 
 **A missing copy is "not recorded" or "looked and not found", never assumed.** A scan records what
-it read (section 8). A copy may be configured outside the source's own declaration, by a backup
-plan or a transfer job in another repository, so "looked and not found" holds only for the
-repositories read: a resource whose cited declaration was read, with no `copiedTo` from it, keeps
-no copy that any repository the estate read declares, and one whose declaration was not read has
-no copy recorded. An answer about copies says which, and names the repositories it read.
+it read (section 8). A copy may be configured outside the source's own declaration, by a backup plan
+or a transfer job in another repository, so "looked and not found" holds only for the repositories
+read: a resource whose cited declaration was read, with no `copiedTo` from it, keeps no copy that
+any repository the estate read declares, and one whose declaration was not read has no copy
+recorded. Where a file the scan read configures a copy whose source or holder is not known yet, the
+scan's record says so, and the copy is reported as not known yet, never as none. An answer about
+copies says which, and names the repositories it read.
 
 `restoresFrom` runs from what restores data to the holder it restores from: a Pipeline's restore
-job, with the job on the relation, or a scheduled job declared as a resource or deployed as a
+job, with the job on the relation, or a scheduled job that is a Deployed Resource or deployed as a
 Deployed Instance. It is how the restore tests and the recovery path of a copy are found: one job is
 commonly both, and which it is reads from the file. `restoresFrom` ends at the holder, because the
 holder is what the job reads. A job that restores from the backups a provider keeps for a resource
@@ -889,36 +893,34 @@ out and joined carries a `networkRole`, one of:
 - `entry`: what the internet reaches inside a network through, such as an internet-facing load
   balancer or a public address.
 
-The role is read from the resource's declared or reported type, and for a load balancer from
-whether its declaration makes it internet-facing, and is cited like any fact. Most resources have
-none: a database, a cluster, a route table, a security group. A module call declared as several
-resources with different roles carries none, and its Deployed Resources carry their own. The role
-says what part a resource plays, never what it joins: which networks a connector joins is its
-`connectsTo`.
+The role is read from the resource's declared or reported type, and for a load balancer from whether
+its declaration makes it internet-facing, and is cited like any fact. Most resources have none: a
+database, a cluster, a route table, a security group. A module call declared as several resources
+with different roles carries none, and its Deployed Resources carry their own. The role says what
+part a resource plays, never what it joins: which networks a connector joins is its `attachedTo`.
 
 A resource that cannot exist outside one network is `within` it: a subnet, a route table, or a
 security group in its network. What attaches to a subnet or a network, a cluster, a machine, a
-function, a load balancer, or a connector, `connectsTo` it, because an attachment can change while
-the resource stays the same.
+function, a load balancer, or a connector, is `attachedTo` it, because an attachment can change
+while the resource stays the same.
 
-**Placement.** A Deployed Instance is placed in a network when the resource it `runsOn` `connectsTo`
-a subnet `within` that network, or `connectsTo` the network itself where a resource attaches to a
-network as a whole. An Instance with no `runsOn` has no placement known yet. Where that resource
-connects to neither, the walk climbs `within` to the first resource that does, such as from a
-container service to its cluster. Where a step is not known yet, so is the placement, and the answer
-says at which step it stops: the resource attaches to no network, which is one read of its cited
-declaration, or what it attaches to has not been read.
+**Placement.** A Deployed Instance is placed in a network when the resource it `runsOn` is
+`attachedTo` a subnet `within` that network, or `attachedTo` the network itself where a resource
+attaches to a network as a whole. An Instance with no `runsOn` has no placement known yet. Where
+that resource is attached to neither, the walk climbs `within` to the first resource that does, such
+as from a container service to its cluster. Where a step is not known yet, so is the placement, and
+the answer says at which step it stops: the resource attaches to no network, which is one read of
+its cited declaration, or what it attaches to has not been read.
 
-**Attachment and connection.** A connector, exit, or entry is attached to a network when either
-`connectsTo` the other or something `within` it. Connectors joined by `connectsTo` in either
-direction, such as a transit attachment and its hub, form a chain. Two networks are connected when
-a chain of connectors joins them without passing through a third network. A path through a third
-network is a candidate, because whether that network passes traffic on is a reading of its routes.
-A hub is not a role: it is a connector many networks are attached to, counted. A connector whose
-chain ends at an External System whose provider is `on-premises` is a hybrid connector. Whether
-routes and rules let traffic take a connection is effective reachability, which the estate does
-not hold: it is a read of the cited routes and rules, or one query to the provider for routes it
-propagates.
+**Attachment and connection.** A connector, exit, or entry is attached to a network when either is
+`attachedTo` the other or something `within` it. Connectors joined by `attachedTo` in either
+direction, such as a transit attachment and its hub, form a chain. Two networks are connected when a
+chain of connectors joins them without passing through a third network. A path through a third
+network is a candidate, because whether that network passes traffic on is a reading of its routes. A
+hub is not a role: it is a connector many networks are attached to, counted. A connector whose chain
+ends at an External System whose provider is `on-premises` is a hybrid connector. Whether routes and
+rules let traffic take a connection is effective reachability, which the estate does not hold: it is
+a read of the cited routes and rules, or one query to the provider for routes it propagates.
 
 **Region and zone.** `region` is a provider's region a resource is placed in. `zone` is the
 provider's stable identifier for a zone a resource is placed in, the same in every account.
@@ -1160,9 +1162,9 @@ identifier rewritten, because keys are derived and the base is a prefix.
 overlap.** A Deployed Instance is in exactly one Scope and one place, by its key. A State, and a
 Deployed Resource no State covers, is `provisionedFor` at most one of an Environment, a Core
 Infrastructure, an Application, or a Deployed Instance; one provisioned for an Application is in no
-Environment. Use across Environments is `connectsTo`, never shared membership, and a `connectsTo`
-from one Environment into another is a gap worth surfacing. A resource for nothing the estate can
-name is a gap, not an error.
+Environment. Use across Environments is `connectsTo` or `attachedTo`, never shared membership, and
+either from one Environment into another is a gap worth surfacing. A resource for nothing the estate
+can name is a gap, not an error.
 
 Further constraints, each to be stated as a SHACL shape. The ones about details are checked today as
 SPARQL 1.2 queries, until SHACL 1.2 is published:
@@ -1206,9 +1208,10 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
   `appliedFrom` its Component, or from one that `requires` it, is `provisionedFor` something.
 - A Deployed Instance has exactly one `deployTarget` and at most one `runsOn` with no
   `prov:invalidatedAtTime`.
-- No Declared Resource `connectsTo` anything, and nothing `connectsTo` one or is `within` one. A
-  Declared Resource is `within` nothing but a Cloud Account. Only a Declared Resource is joined to a
-  Declared Resource by `copiedTo`, `restoresFrom`, or `trusts`.
+- Nothing but a `declaredAs` or a `resolvedFrom` runs from what is real to a Declared Resource, and
+  no relation joins one Declared Resource to another. Beside its Repository, its Component, and what
+  it is `provisionedFor`, a Declared Resource is joined only to a Cloud Account it is `within`.
+- `connectsTo` runs only from a Deployed Instance, and `attachedTo` only from a Deployed Resource.
 - `runsOn` ends only at a Deployed Resource or an External System, and at an External System only
   where its provider is `on-premises`. `recordedIn` ends only at a Deployed Resource, an External
   System, or a Cloud Account. A `deployTarget` is a string carried as written.
@@ -1220,8 +1223,6 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
 - A State has at most one `recordedIn` with no `prov:invalidatedAtTime`.
 - A `recordedIn` has a Record, and the Record carries exactly one `recordLocation`.
 
-- A Declared Resource that `trusts` anything declares a principal. No check states this yet, because
-  what a block declares is its `resourceType`, as its source spells it.
 - Only an Identity is `resolvedFrom`, its target is a Declared Resource, and it has at most one
   `resolvedFrom` with no `prov:invalidatedAtTime`.
 - A Workstation Identity, an `assumes`, and an `actsOn` are in no graph that leaves the workstation
@@ -1234,10 +1235,9 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
 - A resource whose role is `subnet` is `within` at most one resource whose role is `network`.
 - A resource that carries an `accountZone` is `within` a Cloud Account, directly or one step across
   `declaredAs`; one that is not is a warning, because its zone cannot be compared.
-- What a `restoresFrom` ends at holds a copy: it is the target of a `copiedTo` or carries
-  `managedBackup` `true`, directly or one step across `declaredAs`, and a `managedBackup` of its own
-  is taken before its block's. One that does neither is a warning, because the copy it restores is
-  not recorded.
+- What a `restoresFrom` ends at holds a copy: it is the target of a `copiedTo`, or it or the block
+  it is `declaredAs` carries `managedBackup` `true`, its own taken before the block's. One that does
+  neither is a warning, because the copy it restores is not recorded.
 - Only an Environment carries `environmentTier`, at most one, from its listed values.
 - Only Application, Component, Environment, Deployed Instance, or Team carries `alternateName`.
   Alternate names are strings; on Application, Component, Environment, and Deployed Instance they
@@ -1345,11 +1345,16 @@ declaration to its live identifier a status, `current` or `former`. It was rejec
 stale when the source moves on and has to be rewritten, while `prov:invalidatedAtTime` is written
 once and says when, which is what attributing an older cost row needs.
 
-**`connectsTo` rather than `dependsOn`.** The relation is read from connection strings and
-references, and "connects to" says exactly that. "Depends on" claims the connection is critical,
-which the estate does not know, invites dependencies no configuration shows, and in Terraform and
-Compose means apply or startup order. It is kept as an alias. The credential relation, once
-`connectedVia`, is `accessedAs`, beside `runsAs`, so the two names do not collide.
+**`connectsTo` and `attachedTo` are two relations.** An Instance calls a database, and a cluster
+sits on a subnet: the first is what a workload depends on, the second how the infrastructure is
+wired. An earlier draft had one relation for both, so what connects to a thing mixed its callers
+with its plumbing, and a reader had to tell them apart by class.
+
+**`connectsTo` rather than `dependsOn`.** The relation is read from connection strings, hostnames,
+and service references, and "connects to" says exactly that. "Depends on" claims the connection is
+critical, which the estate does not know, invites dependencies no configuration shows, and in
+Terraform and Compose means apply or startup order. It is kept as an alias. The credential relation,
+once `connectedVia`, is `accessedAs`, beside `runsAs`, so the two names do not collide.
 
 **Platform software is in a Scope, not an Application.** An ingress controller or a CI runner a
 platform's cluster declaration installs is software with versions, deploys, and connections, so it
@@ -1469,11 +1474,11 @@ context, not the profile that signs in to the cluster's account. Rejected: answe
 Environment, which returns every credential the Environment's accounts accept and leaves the agent
 to choose among them by search.
 
-**A link's far side is an External System, not a class of its own.** What a dedicated link lands
-on, or a hosted API a workload calls, is referenced and provisioned by nothing in the estate, which
-is what External System already means. A class for interconnection points would describe someone
-else's network, which is outside the estate. For the same reason `connectsTo` ends at an External
-System and never runs from one.
+**A link's far side is an External System, not a class of its own.** What a dedicated link lands on,
+or a hosted API a workload calls, is referenced and provisioned by nothing in the estate, which is
+what External System already means. A class for interconnection points would describe someone else's
+network, which is outside the estate. For the same reason `connectsTo` and `attachedTo` end at an
+External System and never run from one.
 
 **People reach an account, not an Environment.** The login depends on the account a thing is in, and
 one Environment can span several, so an Identity recorded for the Environment left a reader to
@@ -1605,8 +1610,9 @@ graph with relations a reader has to qualify; and the address a configuration na
 Instance until it is matched, which adds a term to hold what is one read of the cited file.
 
 **A block's references to other blocks are not relations.** Each is in the file the block is cited
-in, which a reader opens, and the connection it leads to is reported between the real resources.
-Rejected: `connectsTo` between blocks, which uses for text the word for what reaches what.
+in, which a reader opens, and what it leads to is held between the real things. Rejected: a relation
+between blocks, which uses for text the word for what reaches, holds a copy of, or trusts what; and
+a trust held on the block until its role is known, which names no role anyone can assume.
 
 **An Instance runs on a deployed resource, never on a block of code.** A declaration applied for
 several targets is several clusters, and only a deployed one is what an Instance runs on. Until that
@@ -1661,24 +1667,22 @@ role in the class hierarchy, against the rule that a role is not a class, and wo
 repeated under Declared and Deployed Resource. A SKOS concept scheme allows hierarchy and extension
 that five values do not need. A listed value is what `sourceKind` and `environmentTier` already are.
 
-**The network role is stored, though one file shows it.** A resource's type is in the declaration
-or report the resource cites, so its role could be read there. A question about networks has to
-know the role of every resource along every path before it reads anything, because `connectsTo`
-also carries what workloads reach: without the role, a workload's connection to a database in
-another network reads as a connection between the networks, and telling them apart is a read of
-every cited file along every path, which is a search. The role is a classification of a resource's
-type, as `sourceKind` is of a declaration's grammar, and a resource of another type is another
-resource.
+**The network role is stored, though one file shows it.** A resource's type is in the declaration or
+report the resource cites, so its role could be read there. A question about networks has to know
+the role of every resource along every path before it reads anything, because `attachedTo` joins
+many kinds of resource: without the role, a cluster attached to subnets of two networks reads as a
+connection between them, and telling it from a peering is a read of every cited file along every
+path, which is a search. The role is a classification of a resource's type, as `sourceKind` is of a
+declaration's grammar, and a resource of another type is another resource.
 
 **No `placedIn` relation from a workload to a network.** Placement is the resource an Instance
-`runsOn`, `connectsTo` a subnet, `within` a network: each step is a cited reference the estate
+`runsOn`, `attachedTo` a subnet, `within` a network: each step is a cited reference the estate
 already holds, and a stored shortcut would go stale whenever one of them changed. The name would
 also be read beside `placedUnder`, which says what Application an Environment belongs to.
 
-**No `connects` relation from a network to a network through a connector.** A connector is a
-resource that `connectsTo` both sides, which says the same thing with a node of its own, so a cost
-row, an owner, and a declaration can reach it. A `connects` edge would repeat `connectsTo` under
-another name.
+**No relation from a network to a network through a connector.** A connector is a resource
+`attachedTo` both sides, which says the same thing with a node of its own, so a cost row, an owner,
+and a declaration can reach it. A relation between the networks would repeat the two attachments.
 
 **No `exitsThrough` relation from a network to its way out.** Which exit a network's traffic takes
 is computed across a subnet, its route table, and a gateway, each a cited reference. The result is
@@ -1740,16 +1744,16 @@ on a schedule or a retention, and a value nobody has read is absent, so an unrea
 reported as an unprotected resource.
 
 **Restore tests are a relation, not a repository property.** A flag on a repository that it holds
-restore tests says where to search, and a last mile that is a search fails; it also cannot say
-which copy is tested. What runs a restore is already a Pipeline, a Declared Resource, or a Deployed
+restore tests says where to search, and a last mile that is a search fails; it also cannot say which
+copy is tested. What runs a restore is already a Pipeline, a Deployed Resource, or a Deployed
 Instance, and the restore job and the copy it restores are commonly declared in different
 repositories, so the link between them is a connection no one file holds. It ends at the holder,
 with the sources restored on its detail wherever the job names them. Rejected: ending it at the
 source with the holder on the detail, which makes "how is this database restored" one hop shorter
-but leaves the relation no longer saying what the job reads. Its runs are the CI
-system's, as a deployment's are, so the estate holds the pipeline and job they are queried by and
-never a result. Rejected: a restore as an entity or an event in the graph, which is the provider's
-or the CI system's history.
+but leaves the relation no longer saying what the job reads. Its runs are the CI system's, as a
+deployment's are, so the estate holds the pipeline and job they are queried by and never a result.
+Rejected: a restore as an entity or an event in the graph, which is the provider's or the CI
+system's history.
 
 **An External System with an address is keyed by the address, not by who runs it.** A key is what
 independent readings agree on. Every reader of a reference to a host agrees on the host; they do

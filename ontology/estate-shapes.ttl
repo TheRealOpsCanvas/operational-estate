@@ -105,7 +105,7 @@ shape:AccountZoneShape
 
 shape:RestoreSourceShape
     a sh:NodeShape ;
-    rdfs:comment "What a restoresFrom ends at holds a copy: it is the target of a copiedTo or carries managedBackup true, directly or one step across declaredAs, its own managedBackup before its block's. One that does neither is a warning, because the copy it restores is not recorded."@en ;
+    rdfs:comment "What a restoresFrom ends at holds a copy: it is the target of a copiedTo, or it or the block it is declaredAs carries managedBackup true, its own taken before the block's. One that does neither is a warning, because the copy it restores is not recorded."@en ;
     sh:targetObjectsOf estate:restoresFrom ;
     sh:severity sh:Warning ;
     sh:sparql [
@@ -114,9 +114,9 @@ shape:RestoreSourceShape
         sh:prefixes <https://w3id.org/operational-estate/shapes> ;
         sh:select """
             SELECT $this WHERE {
-                FILTER NOT EXISTS { $this (estate:declaredAs|^estate:declaredAs)?/^estate:copiedTo ?source }
+                FILTER NOT EXISTS { ?source estate:copiedTo $this }
                 FILTER NOT EXISTS { $this estate:managedBackup true }
-                FILTER (EXISTS { $this estate:managedBackup false } || NOT EXISTS { $this (estate:declaredAs|^estate:declaredAs)/estate:managedBackup true })
+                FILTER (EXISTS { $this estate:managedBackup false } || NOT EXISTS { $this estate:declaredAs/estate:managedBackup true })
             }""" ;
     ] .
 
@@ -250,31 +250,39 @@ shape:RealPlaceShape
 
 shape:BlockReferenceShape
     a sh:NodeShape ;
-    rdfs:comment "No Declared Resource connectsTo anything or is within another resource, and nothing connectsTo one, is within one, or is joined to one by readsSecretsFrom, deliversTo, pullsFrom, or actsOn. Only a Declared Resource is joined to one by copiedTo, restoresFrom, or trusts."@en ;
+    rdfs:comment "Nothing but a declaredAs or a resolvedFrom runs from what is real to a Declared Resource, and no relation joins one Declared Resource to another. A Declared Resource acts on nothing."@en ;
     sh:targetClass estate:DeclaredResource ;
     sh:sparql [
         a sh:SPARQLConstraint ;
-        sh:message "Is a block of code, and cannot be joined to {?subject} by {?property}." ;
+        sh:message "Is a block of code, and cannot be joined to {?other} by {?property}." ;
         sh:prefixes <https://w3id.org/operational-estate/shapes> ;
         sh:select """
-            SELECT $this ?subject ?property WHERE {
+            SELECT $this ?other ?property WHERE {
                 {
-                    ?subject ?property $this .
-                    FILTER (?property IN (estate:connectsTo, estate:within, estate:readsSecretsFrom, estate:deliversTo, estate:pullsFrom, estate:actsOn))
+                    ?other ?property $this .
+                    FILTER (?property IN (estate:connectsTo, estate:attachedTo, estate:copiedTo, estate:restoresFrom, estate:trusts, estate:readsSecretsFrom, estate:deliversTo, estate:pullsFrom, estate:actsOn, estate:within))
                 } UNION {
-                    ?subject ?property $this .
-                    FILTER (?property IN (estate:copiedTo, estate:restoresFrom, estate:trusts))
-                    FILTER NOT EXISTS { ?subject a estate:DeclaredResource }
+                    $this ?property ?other .
+                    FILTER (?property IN (estate:connectsTo, estate:attachedTo, estate:copiedTo, estate:restoresFrom, estate:trusts, estate:readsSecretsFrom, estate:deliversTo, estate:pullsFrom, estate:actsOn))
                 } UNION {
-                    $this estate:connectsTo ?subject .
-                    BIND (estate:connectsTo AS ?property)
-                } UNION {
-                    $this estate:within ?subject .
-                    ?subject a estate:DeployedResource .
-                    BIND (estate:within AS ?property)
+                    $this ?property ?other .
+                    FILTER (?property = estate:within)
+                    FILTER NOT EXISTS { ?other a estate:CloudAccount }
                 }
             }""" ;
     ] .
+
+shape:ReachShape
+    a sh:NodeShape ;
+    rdfs:comment "connectsTo runs only from a Deployed Instance."@en ;
+    sh:targetSubjectsOf estate:connectsTo ;
+    sh:class estate:DeployedInstance .
+
+shape:AttachmentShape
+    a sh:NodeShape ;
+    rdfs:comment "attachedTo runs only from a Deployed Resource."@en ;
+    sh:targetSubjectsOf estate:attachedTo ;
+    sh:class estate:DeployedResource .
 
 shape:RunsOnExternalShape
     a sh:NodeShape ;

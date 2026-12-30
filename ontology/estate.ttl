@@ -67,8 +67,8 @@ estate:Runtime
     a owl:Class ;
     rdfs:subClassOf estate:Entity ;
     rdfs:label "Runtime"@en ;
-    skos:definition "What is declared or reported in a cloud or cluster to run the software: a Deployed Instance, a Declared Resource, or a Deployed Resource."@en ;
-    skos:scopeNote "A grouping, not something with individuals of its own. It exists because copiedTo runs from exactly its members. Environment is not Runtime: its Instances run, the Environment does not."@en ;
+    skos:definition "What is deployed: a Deployed Instance or a Deployed Resource."@en ;
+    skos:scopeNote "A grouping, not something with individuals of its own. It exists because copiedTo runs from exactly its members. A Declared Resource is not Runtime: it is code. Environment is not Runtime: its Instances run, the Environment does not."@en ;
     estate:maturity "draft" .
 
 #################################################################
@@ -133,7 +133,7 @@ estate:State
 
 estate:DeclaredResource
     a owl:Class ;
-    rdfs:subClassOf estate:Runtime ;
+    rdfs:subClassOf estate:Entity ;
     rdfs:label "Declared Resource"@en ;
     skos:definition "One block of infrastructure code that declares a resource, as written and counted once wherever it is in its Repository: a database, a bucket, a load balancer, a cluster, a role, or a call to a module. It is partOf the Component whose path holds the block. What was made of it is a Deployed Resource declaredAs it. It answers where the code is, what a change touches, and what spend a change could affect."@en ;
     skos:scopeNote "Not a confirmation that the thing exists or is running. It is provisionedFor an Application, one or more Environments, a Core Infrastructure, or a Deployed Instance only where no State says what it is for. It has no cost and no owner of its own: the Team that maintains it is its Component's owner. A program or a templated chart has none. Not an Identity and not a Cloud Account: a role or service account a repository declares is a Declared Resource, and the principal something acts as is an Identity resolvedFrom it."@en ;
@@ -478,7 +478,7 @@ estate:declaredAs
     rdfs:range estate:DeclaredResource ;
     owl:inverseOf estate:deployedAs ;
     skos:definition "This Deployed Resource was made from this Declared Resource, the block of code that declares it, as whatever reported the resource says."@en ;
-    skos:scopeNote "Not declaredIn, the Repository whose files hold a declaration. Not a claim that the resource is running now. A Deployed Resource has at most one current declaredAs. Beside resolvedFrom, the one relation that joins what is real to the code that made it. A walk crosses declaredAs up from a deployed thing or down from its declaration, never both, because one declaration makes things for several targets."@en ;
+    skos:scopeNote "Not declaredIn, the Repository whose files hold a declaration. Not a claim that the resource is running now. A Deployed Resource has at most one current declaredAs. Beside resolvedFrom, the one relation from what is real to code. A walk crosses declaredAs up from a deployed thing or down from its declaration, never both, because one declaration makes things for several targets."@en ;
     estate:maturity "draft" .
 
 estate:deployedAs
@@ -494,7 +494,7 @@ estate:within
     rdfs:range [ a owl:Class ; owl:unionOf ( estate:CloudAccount estate:DeployedResource ) ] ;
     owl:inverseOf estate:contains ;
     skos:definition "This thing sits inside that one: a resource in an account, a member account in its organization, or a subnet, route table, or security group in its network."@en ;
-    skos:scopeNote "Nothing is within a Declared Resource, and a Declared Resource is within a Cloud Account only. Not what a resource attaches to, which can change while the resource stays the same: a cluster, machine, or load balancer connectsTo its subnets."@en ;
+    skos:scopeNote "Nothing is within a Declared Resource, and a Declared Resource is within a Cloud Account only. Not what a resource is attachedTo, which can change while the resource stays the same, such as a cluster's subnets."@en ;
     estate:maturity "draft" .
 
 estate:contains
@@ -507,17 +507,33 @@ estate:connectsTo
     a owl:ObjectProperty ;
     rdfs:label "connects to"@en ;
     skos:altLabel "depends on"@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:DeployedInstance estate:DeployedResource ) ] ;
+    rdfs:domain estate:DeployedInstance ;
     rdfs:range [ a owl:Class ; owl:unionOf ( estate:DeployedInstance estate:DeployedResource estate:ExternalSystem ) ] ;
     owl:inverseOf estate:connectedFrom ;
-    skos:definition "This Deployed Instance or Deployed Resource reaches or uses that one. For an Instance it is read from its configuration, such as a connection string or a hostname; for a resource, from what its source reports it refers to, such as a cluster's subnets. It may end at an External System, such as a hosted API."@en ;
-    skos:scopeNote "Never from or to a Declared Resource: a block's references to other blocks are in its file. What is not known yet is left out until it is. Not membership: what an Instance connects to does not serve its Environment for that. Never inferred from a name. Never runs from an External System, whose own connections the estate does not describe. Not a claim that the connection is critical: what it means at runtime is a reading of the manifest it cites. Not apply or startup order, which Terraform and Compose call depends_on."@en ;
+    skos:definition "This Deployed Instance calls or uses that one: another Instance's endpoint, a database, a queue, or a hosted API. It is read from its configuration, such as a connection string or a hostname. It may end at an External System, such as a hosted API."@en ;
+    skos:scopeNote "Always from a Deployed Instance: how resources are wired together is attachedTo. Never to a Declared Resource. What is not known yet is left out until it is. Not membership: what an Instance connects to does not serve its Environment for that. Never inferred from a name. Never runs from an External System, whose own connections the estate does not describe. Not a claim that the connection is critical: what it means at runtime is a reading of the manifest it cites. Not apply or startup order, which Terraform and Compose call depends_on."@en ;
     estate:maturity "draft" .
 
 estate:connectedFrom
     a owl:ObjectProperty ;
     rdfs:label "connected from"@en ;
-    skos:definition "A Deployed Instance or Deployed Resource that reaches this one."@en ;
+    skos:definition "A Deployed Instance that calls or uses this one."@en ;
+    estate:maturity "draft" .
+
+estate:attachedTo
+    a owl:ObjectProperty ;
+    rdfs:label "attached to"@en ;
+    rdfs:domain estate:DeployedResource ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( estate:DeployedResource estate:ExternalSystem ) ] ;
+    owl:inverseOf estate:hasAttached ;
+    skos:definition "This Deployed Resource is wired to that one, as its source reports it refers to it: a cluster to its subnets and security groups, a load balancer to its subnets and target group, a peering to each network it joins, a dedicated link to the system at its far end."@en ;
+    skos:scopeNote "Nothing calls anything for this: what an Instance calls or uses is connectsTo. Not within, which holds for a resource that cannot exist outside another, such as a subnet in its network. Never from or to a Declared Resource. Not a claim that traffic flows, which is a reading of routes and rules."@en ;
+    estate:maturity "draft" .
+
+estate:hasAttached
+    a owl:ObjectProperty ;
+    rdfs:label "has attached"@en ;
+    skos:definition "A Deployed Resource wired to this one."@en ;
     estate:maturity "draft" .
 
 estate:runsAs
@@ -580,11 +596,11 @@ estate:actedOnBy
 estate:trusts
     a owl:ObjectProperty ;
     rdfs:label "trusts"@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:Identity estate:DeclaredResource ) ] ;
-    rdfs:range [ a owl:Class ; owl:unionOf ( estate:Pipeline estate:Repository estate:Identity estate:DeclaredResource estate:DeployedResource ) ] ;
+    rdfs:domain estate:Identity ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( estate:Pipeline estate:Repository estate:Identity estate:DeployedResource ) ] ;
     owl:inverseOf estate:trustedBy ;
-    skos:definition "This principal's trust policy lets that one assume it: any Pipeline in a Repository, one Pipeline, another Identity, or whatever signs in through a federation provider, such as a cluster's OIDC provider. It starts at the Identity once the Identity is known, and at the block that declares it until then."@en ;
-    skos:scopeNote "An Identity trusts no Declared Resource: only a block's policy names another block. Not where the principal is declared, which is declaredIn. Only a Declared Resource that declares a role, a service account, or another principal has one. Not what acts as the Identity, which is runsAs. Not what the Identity is permitted to do, which is a reading of its cited policy, never an effective permission."@en ;
+    skos:definition "This principal's trust policy lets that one assume it: any Pipeline in a Repository, one Pipeline, another Identity, or whatever signs in through a federation provider, such as a cluster's OIDC provider. "@en ;
+    skos:scopeNote "Never from or to a Declared Resource: a declared role that no Identity is resolvedFrom states no trust, and an answer lists it apart. Not where the principal is declared, which is its resolvedFrom. Not what acts as the Identity, which is runsAs. Not what the Identity is permitted to do, which is a reading of its cited policy, never an effective permission."@en ;
     estate:maturity "draft" .
 
 estate:trustedBy
@@ -900,7 +916,7 @@ estate:copiedTo
     rdfs:range [ a owl:Class ; owl:unionOf ( estate:Runtime estate:ExternalSystem ) ] ;
     owl:inverseOf estate:holdsCopyOf ;
     skos:definition "This runtime thing's data is copied to that one, as a declaration says: a bucket a database is exported to, a vault that keeps a volume's backups, a replica in another region, or a hosted backup service. Its Copy says whether the copy is a backup or a replica."@en ;
-    skos:scopeNote "Only a Declared Resource is copied to a Declared Resource. Never the source itself: backups a provider keeps for a resource, with no other holder, are its managedBackup. Not connectsTo: copying data is not what a workload reaches at runtime, and an outage walk does not follow it. Not a schedule, a retention, or a lag, which are reads of the cited declaration. Not a copy within one resource that its declaration places in several regions, which is that resource's region. Not a one-off restore or copy someone ran, which is an event and the provider's."@en ;
+    skos:scopeNote "Never from or to a Declared Resource, which is evidence for a copy and not a holder of one. Never the source itself: backups a provider keeps for a resource, with no other holder, are its managedBackup. Not connectsTo: copying data is not what a workload reaches at runtime, and an outage walk does not follow it. Not a schedule, a retention, or a lag, which are reads of the cited declaration. Not a copy within one resource that its declaration places in several regions, which is that resource's region. Not a one-off restore or copy someone ran, which is an event and the provider's."@en ;
     estate:maturity "draft" .
 
 estate:holdsCopyOf
@@ -915,7 +931,7 @@ estate:Copy
     rdfs:subClassOf estate:Detail ;
     rdfs:label "Copy"@en ;
     estate:detailOf estate:copiedTo ;
-    skos:definition "The details of a copiedTo: its copy kind, and what configures it where that is neither end, a Declared Resource, a Deployed Instance, or a Pipeline and its job."@en ;
+    skos:definition "The details of a copiedTo: its copy kind, and what configures it where that is neither end, a Deployed Resource, a Deployed Instance, or a Pipeline and its job."@en ;
     estate:keyRule "The relation it reifies, its copy kind, and what it is configuredBy, with the job where that is a Pipeline, where it has one."@en ;
     estate:maturity "draft" .
 
@@ -926,8 +942,8 @@ estate:restoresFrom
     rdfs:domain [ a owl:Class ; owl:unionOf ( estate:Pipeline estate:Runtime ) ] ;
     rdfs:range [ a owl:Class ; owl:unionOf ( estate:Runtime estate:ExternalSystem ) ] ;
     owl:inverseOf estate:restoredBy ;
-    skos:definition "This job restores data from this holder of copies, or from the resource itself where its provider keeps the backups. The job is a Pipeline's, or a scheduled one declared as a resource or deployed as a Deployed Instance. It is how the restore tests and the recovery path for a copy are found."@en ;
-    skos:scopeNote "Only a Declared Resource restores from a Declared Resource. Not a restore someone ran by hand, and not a drill run from a runbook that nothing declares. Not the schedule, the scratch target restored into, or whether the last run passed: the schedule is a read of the cited file, and runs are the CI system's or the provider's, queried by the pipeline and job. Not a distinction between a test and a recovery: one job is commonly both, and which it is reads from the file."@en ;
+    skos:definition "This job restores data from this holder of copies, or from the resource itself where its provider keeps the backups. The job is a Pipeline's, or a scheduled one that is a Deployed Resource or a Deployed Instance. It is how the restore tests and the recovery path for a copy are found."@en ;
+    skos:scopeNote "Never from or to a Declared Resource. Not a restore someone ran by hand, and not a drill run from a runbook that nothing declares. Not the schedule, the scratch target restored into, or whether the last run passed: the schedule is a read of the cited file, and runs are the CI system's or the provider's, queried by the pipeline and job. Not a distinction between a test and a recovery: one job is commonly both, and which it is reads from the file."@en ;
     estate:maturity "draft" .
 
 estate:restoredBy
@@ -1206,8 +1222,8 @@ estate:configuredBy
     a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:label "configured by"@en ;
     rdfs:domain estate:Copy ;
-    rdfs:range [ a owl:Class ; owl:unionOf ( estate:DeclaredResource estate:DeployedInstance estate:Pipeline ) ] ;
-    skos:definition "What configures a copy, where it is neither the source nor the holder: the Declared Resource of a backup plan apart from the vault it writes to, or of a transfer job between two buckets; the Deployed Instance of a scheduled backup workload; or the Pipeline whose scheduled job makes the copy, with the job on the Copy."@en ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( estate:DeployedResource estate:DeployedInstance estate:Pipeline ) ] ;
+    skos:definition "What configures a copy, where it is neither the source nor the holder: the Deployed Resource that is a backup plan apart from the vault it writes to, or a transfer job between two buckets; the Deployed Instance of a scheduled backup workload; or the Pipeline whose scheduled job makes the copy, with the job on the Copy."@en ;
     skos:scopeNote "Absent where the source's or the holder's own declaration configures the copy."@en ;
     estate:maturity "draft" .
 
@@ -1241,7 +1257,7 @@ estate:networkRole
     rdfs:domain [ a owl:Class ; owl:unionOf ( estate:DeclaredResource estate:DeployedResource ) ] ;
     rdfs:range [ a rdfs:Datatype ; owl:oneOf ( "network" "subnet" "connector" "exit" "entry" ) ] ;
     skos:definition "The part a resource plays in how networks are laid out and joined, read from its declared or reported type: \"network\", an isolated address space; \"subnet\", an address range within one network that resources attach to; \"connector\", what joins a network to another network or to something beyond the estate, such as a peering, a transit attachment or its hub, a tunnel, or a dedicated link; \"exit\", what traffic from inside a network reaches the internet through; \"entry\", what the internet reaches inside a network through, such as an internet-facing load balancer or a public address."@en ;
-    skos:scopeNote "Not what a resource joins, which is its connectsTo. Not a hub, which is a connector many networks attach to, counted. Not the kind of connector, which is a read of its cited declaration. Absent on most resources, and on a module call declared as resources with different roles."@en ;
+    skos:scopeNote "Not what a resource joins, which is its attachedTo. Not a hub, which is a connector many networks attach to, counted. Not the kind of connector, which is a read of its cited declaration. Absent on most resources, and on a module call declared as resources with different roles."@en ;
     estate:maturity "draft" .
 
 estate:region

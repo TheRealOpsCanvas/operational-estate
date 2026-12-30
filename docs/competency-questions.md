@@ -780,8 +780,7 @@ reads (tool).
 - **Start with.** Deployed Resource or Declared Resource: one deployed cluster, or the block of code
   that declares it.
 - **Walk.**
-  1. Deployed Instance `connectsTo` Deployed Resource; Deployed Resource `connectsTo` Deployed
-     Resource
+  1. Deployed Instance `connectsTo` Deployed Resource
   2. Deployed Instance `deployedInto` Environment
   3. Deployed Resource `declaredAs` Declared Resource
 - **Estate returns.** Asked of one deployed cluster: everything that `connectsTo` it, with what each
@@ -818,13 +817,13 @@ and definition reads (tool).
 
 ### Which workloads lose their route out if this NAT gateway is removed?
 
-Terms: Deployed Resource, `connectsTo`, `runsOn`, `deployTarget`; route reads (tool).
+Terms: Deployed Resource, `attachedTo`, `runsOn`, `deployTarget`; route reads (tool).
 
 - **Start with.** Deployed Resource: the gateway.
 - **Walk.**
-  1. Deployed Resource `connectsTo` Deployed Resource
+  1. Deployed Resource `attachedTo` Deployed Resource
   2. Deployed Instance `runsOn` Deployed Resource
-- **Estate returns.** The Deployed Resources joined to the gateway by `connectsTo` in either
+- **Estate returns.** The Deployed Resources joined to the gateway by `attachedTo` in either
   direction, its route tables, routes, and subnets, and those joined to them in turn, as
   candidates; the clusters and machines among them and the Instances that `runsOn` them; and,
   listed apart, the Instances with no `runsOn`, each with its `deployTarget`, because what it
@@ -924,19 +923,19 @@ read; `declaredIn`; policy reads (tool).
 - **Start with.** Repository: the compromised one.
 - **Walk.**
   1. Pipeline `declaredIn` Repository
-  2. Identity `trusts` Repository, Pipeline; Declared Resource `trusts` Repository, Pipeline
+  2. Identity `trusts` Repository, Pipeline
   3. Identity `trusts` Identity
   4. Identity `resolvedFrom` Declared Resource; Identity `within` Cloud Account
-- **Estate returns.** Three groups. First, every declared role or Identity that `trusts` the
-  repository, one of its Pipelines, or anything already reached, with the Cloud Account or cluster
-  each is `within`, each cited to its trust policy; a role known only from its declaration is
-  reported as declared and not confirmed. Second, the roles that might trust it, because their
-  policy covers a pattern of repositories or no `trusts` is recorded for them, each with its cited
-  policy. Third, what cannot be said: the repositories and accounts that hold roles and have not
-  been read.
+- **Estate returns.** Three groups. First, every Identity that `trusts` the repository, one of its
+  Pipelines, or anything already reached, with the Cloud Account or cluster each is `within`, each
+  cited to its trust policy. Second, the roles that might trust it, each with its cited policy: an
+  Identity whose policy covers a pattern of repositories or that has no `trusts` recorded, and every
+  role or service account that is declared in code and that no Identity is `resolvedFrom`, so not
+  matched to a real one yet. Third, what cannot be said: the repositories and accounts that hold
+  roles and have not been read.
 - **Last mile.** Read each cited policy in the second group for whether it covers the repository,
   and in the first for what the role permits.
-- **Same for everyone.** The first group is a walk over declared trust, never a search across the
+- **Same for everyone.** The first group is a walk over recorded trust, never a search across the
   repositories that declare roles. A role is never reported as not reached because no `trusts` is
   recorded.
 
@@ -1014,33 +1013,33 @@ never mixed.
 
 ### Which networks does `checkout` in prod run in?
 
-Terms: Environment, `deployedInto`, `runsOn`, `connectsTo`, `within`, `networkRole`; `deployTarget`.
+Terms: Environment, `deployedInto`, `runsOn`, `attachedTo`, `within`, `networkRole`; `deployTarget`.
 
 - **Start with.** Deployed Instance: `checkout` in prod.
 - **Walk.**
   1. Deployed Instance `deployedInto` Environment
   2. Deployed Instance `runsOn` Deployed Resource
-  3. Deployed Resource `connectsTo` Deployed Resource
+  3. Deployed Resource `attachedTo` Deployed Resource
   4. Deployed Resource `within` Deployed Resource
 - **Estate returns.** The resource the Instance `runsOn`, or, where that is not known yet, its
-  `deployTarget`; the subnets that resource `connectsTo` and the network each is `within`, or the
-  network it `connectsTo` directly; each step with its citation. Where a step is not known yet, the
-  last one that is.
+  `deployTarget`; the subnets that resource is `attachedTo` and the network each is `within`, or the
+  network it is `attachedTo` directly; each step with its citation. Where a step is not known yet,
+  the last one that is.
 - **Last mile.** None.
 - **Same for everyone.** Placement is a walk over cited references that ends at resources whose
   role is `network`, never a guess from a name or an address range.
 
 ### Which Deployed Instances run in this network?
 
-Terms: `within`, `connectsTo`, `runsOn`, `networkRole`, `deployedInto`; `deployTarget`.
+Terms: `within`, `attachedTo`, `runsOn`, `networkRole`, `deployedInto`; `deployTarget`.
 
 - **Start with.** Deployed Resource: the network.
 - **Walk.**
   1. Deployed Resource `within` Deployed Resource
-  2. Deployed Resource `connectsTo` Deployed Resource
+  2. Deployed Resource `attachedTo` Deployed Resource
   3. Deployed Instance `runsOn` Deployed Resource
   4. Deployed Instance `deployedInto` Environment, Core Infrastructure
-- **Estate returns.** The subnets `within` the network; the resources that `connectsTo` them or the
+- **Estate returns.** The subnets `within` the network; the resources `attachedTo` them or the
   network itself; the Instances that `runsOn` those resources, each with its Scope; and, listed
   apart, the Instances with no `runsOn`, each with its `deployTarget`, because what it names is not
   known yet.
@@ -1051,14 +1050,14 @@ Terms: `within`, `connectsTo`, `runsOn`, `networkRole`, `deployedInto`; `deployT
 ### Which networks are prod's own, and which hold Instances of more than one Environment?
 
 Terms: `networkRole`, `madeBy`, `provisionedFor`, `deployedInto`; the placement walk; `runsOn`,
-`connectsTo`, `within`.
+`attachedTo`, `within`.
 
 - **Start with.** Environment: prod.
 - **Walk.**
   1. State `provisionedFor` Environment; Deployed Resource `provisionedFor` Environment; Deployed
      Instance `deployedInto` Environment
   2. Deployed Resource `madeBy` State; Deployed Instance `runsOn` Deployed Resource
-  3. Deployed Resource `connectsTo` Deployed Resource; Deployed Resource `within` Deployed Resource
+  3. Deployed Resource `attachedTo` Deployed Resource; Deployed Resource `within` Deployed Resource
   4. State `provisionedFor` Core Infrastructure; Deployed Resource `provisionedFor` Core
      Infrastructure
 - **Estate returns.** The networks that are for prod; for each network prod's Instances are placed
@@ -1090,11 +1089,11 @@ Terms: `within`, Cloud Account, `provider`, `region`, `declaredAs`.
 
 ### Which networks is this network directly connected to, and through what?
 
-Terms: `networkRole`, `connectsTo`, `within`, `declaredAs`; one read per connector (tool).
+Terms: `networkRole`, `attachedTo`, `within`, `declaredAs`; one read per connector (tool).
 
 - **Start with.** Deployed Resource: the network.
 - **Walk.**
-  1. Deployed Resource `connectsTo` Deployed Resource; Deployed Resource `within` Deployed Resource
+  1. Deployed Resource `attachedTo` Deployed Resource; Deployed Resource `within` Deployed Resource
   2. Deployed Resource `declaredAs` Declared Resource
 - **Estate returns.** The connectors attached to the network; the connectors chained to them; the
   networks at the other end of each chain; each connector with its declared address or provider id
@@ -1106,11 +1105,11 @@ Terms: `networkRole`, `connectsTo`, `within`, `declaredAs`; one read per connect
 
 ### Is network A connected to network B, and through which connectors?
 
-Terms: `networkRole`, `connectsTo`, `within`, `declaredAs`; route reads and the provider (tool).
+Terms: `networkRole`, `attachedTo`, `within`, `declaredAs`; route reads and the provider (tool).
 
 - **Start with.** Deployed Resource: the two networks.
 - **Walk.**
-  1. Deployed Resource `connectsTo` Deployed Resource; Deployed Resource `within` Deployed Resource
+  1. Deployed Resource `attachedTo` Deployed Resource; Deployed Resource `within` Deployed Resource
 - **Estate returns.** Every chain of connectors that joins A and B without passing through a third
   network; apart from them, the paths that pass through a third network, as candidates.
 - **Last mile.** Nothing more to learn whether they are connected. Whether traffic takes a chain, or
@@ -1121,12 +1120,12 @@ Terms: `networkRole`, `connectsTo`, `within`, `declaredAs`; route reads and the 
 
 ### Which networks are connected to on-premises, and through which hybrid connector?
 
-Terms: `networkRole`, `connectsTo`, External System, `provider`; `within`.
+Terms: `networkRole`, `attachedTo`, External System, `provider`; `within`.
 
 - **Start with.** External System: every one whose provider is `on-premises`.
 - **Walk.**
-  1. Deployed Resource `connectsTo` External System
-  2. Deployed Resource `connectsTo` Deployed Resource; Deployed Resource `within` Deployed Resource
+  1. Deployed Resource `attachedTo` External System
+  2. Deployed Resource `attachedTo` Deployed Resource; Deployed Resource `within` Deployed Resource
 - **Estate returns.** Every chain of connectors that ends at an External System whose provider is
   `on-premises`, and the networks attached to it; apart from them, every connector whose chain ends
   only at another External System, such as an interconnection fabric.
@@ -1138,11 +1137,11 @@ Terms: `networkRole`, `connectsTo`, External System, `provider`; `within`.
 
 ### Which networks are connected to the internet, and through which exit?
 
-Terms: `networkRole`, `connectsTo`, `within`; route reads (tool).
+Terms: `networkRole`, `attachedTo`, `within`; route reads (tool).
 
 - **Start with.** Deployed Resource: every network.
 - **Walk.**
-  1. Deployed Resource `connectsTo` Deployed Resource; Deployed Resource `within` Deployed Resource
+  1. Deployed Resource `attachedTo` Deployed Resource; Deployed Resource `within` Deployed Resource
 - **Estate returns.** Each network's attached resources whose role is `exit`, with their citations.
 - **Last mile.** Which subnets route through which exit: one read of the cited routes.
 - **Same for everyone.** An exit is a resource cited where it is declared or reported, never
@@ -1150,14 +1149,14 @@ Terms: `networkRole`, `connectsTo`, `within`; route reads (tool).
 
 ### Which networks accept connections from the internet, and through which entry?
 
-Terms: `networkRole`, `connectsTo`, `within`, `runsOn`; rule reads (tool).
+Terms: `networkRole`, `attachedTo`, `within`, `runsOn`; rule reads (tool).
 
 - **Start with.** Deployed Resource: every network.
 - **Walk.**
-  1. Deployed Resource `connectsTo` Deployed Resource; Deployed Resource `within` Deployed Resource
+  1. Deployed Resource `attachedTo` Deployed Resource; Deployed Resource `within` Deployed Resource
   2. Deployed Instance `runsOn` Deployed Resource
-- **Estate returns.** Each network's attached resources whose role is `entry`; what each
-  `connectsTo` behind it, and the Instances that `runsOn` those resources; the network's exits,
+- **Estate returns.** Each network's attached resources whose role is `entry`; what each is
+  `attachedTo` behind it, and the Instances that `runsOn` those resources; the network's exits,
   which an entry may depend on.
 - **Last mile.** Whether the cited security rules admit the traffic: one read of each. A machine
   given a public address by a setting on its subnet, rather than by a resource of its own, is found
@@ -1167,11 +1166,11 @@ Terms: `networkRole`, `connectsTo`, `within`, `runsOn`; rule reads (tool).
 
 ### Which connectors are hubs?
 
-Terms: `networkRole`, `connectsTo`, `within`.
+Terms: `networkRole`, `attachedTo`, `within`.
 
 - **Start with.** Deployed Resource: every connector.
 - **Walk.**
-  1. Deployed Resource `connectsTo` Deployed Resource; Deployed Resource `within` Deployed Resource
+  1. Deployed Resource `attachedTo` Deployed Resource; Deployed Resource `within` Deployed Resource
 - **Estate returns.** Every connector, with the number of networks attached to it directly or
   through the connectors chained to it.
 - **Last mile.** None. How many makes a hub is the asker's threshold.
@@ -1180,19 +1179,19 @@ Terms: `networkRole`, `connectsTo`, `within`.
 
 ### What leaves the cloud over this dedicated link, and what is on the other side?
 
-Terms: Deployed Resource, `connectsTo`, `within`, External System, `provider`, `networkRole`,
+Terms: Deployed Resource, `attachedTo`, `within`, External System, `provider`, `networkRole`,
 `runsOn`, `deployTarget`; route reads and the provider (tool).
 
 - **Start with.** Deployed Resource: the link.
 - **Walk.**
-  1. Deployed Resource `within` Cloud Account; Deployed Resource `connectsTo` External System
-  2. Deployed Resource `connectsTo` Deployed Resource
+  1. Deployed Resource `within` Cloud Account; Deployed Resource `attachedTo` External System
+  2. Deployed Resource `attachedTo` Deployed Resource
   3. Deployed Instance `runsOn` Deployed Resource
-- **Estate returns.** The Cloud Account the link is `within`; the External System it `connectsTo`
-  on its far side, and who runs it; the gateways and networks joined to the link by `connectsTo`
-  in either direction, and those joined to them in turn, as candidates; the clusters and machines
-  among them and the Instances that `runsOn` them; and, listed apart, the Instances with no
-  `runsOn`, each with its `deployTarget`, because what it names is not known yet.
+- **Estate returns.** The Cloud Account the link is `within`; the External System it is `attachedTo`
+  on its far side, and who runs it; the gateways and networks joined to the link by `attachedTo` in
+  either direction, and those joined to them in turn, as candidates; the clusters and machines among
+  them and the Instances that `runsOn` them; and, listed apart, the Instances with no `runsOn`, each
+  with its `deployTarget`, because what it names is not known yet.
 - **Last mile.** One read of the cited routes, for which candidates route over the link; routes
   learned over the link from its far side are a query to the provider.
 - **Same for everyone.** Every link that lands on the same far side reaches the same External
@@ -1201,18 +1200,18 @@ Terms: Deployed Resource, `connectsTo`, `within`, External System, `provider`, `
 
 ### Which networks in different accounts or clouds are connected, and through what?
 
-Terms: Declared Resource, Deployed Resource, `declaredAs`, `connectsTo`, `within`, Cloud Account,
+Terms: Declared Resource, Deployed Resource, `declaredAs`, `attachedTo`, `within`, Cloud Account,
 External System, `networkRole`.
 
 - **Start with.** Deployed Resource: every network.
 - **Walk.**
   1. Deployed Resource `within` Cloud Account
-  2. Deployed Resource `connectsTo` Deployed Resource, External System; Deployed Resource `within`
+  2. Deployed Resource `attachedTo` Deployed Resource, External System; Deployed Resource `within`
      Deployed Resource
 - **Estate returns.** The resources whose role is `network`, each `within` its Cloud Account; the
   connectors attached to them, including those whose references reach a network in another account
-  or cloud directly; and every External System that resources in more than one account or cloud
-  `connectsTo`, each a place where those networks meet. Listed apart, each declared network that
+  or cloud directly; and every External System that resources in more than one account or cloud are
+  `attachedTo`, each a place where those networks meet. Listed apart, each declared network that
   nothing reported is `declaredAs`, whose connections are not known yet.
 - **Last mile.** Nothing more to learn which networks are connected and through what. Whether
   traffic between two of them takes a given path is a separate question, answered from the routes
@@ -1243,14 +1242,14 @@ observing tool (tool).
 
 ### Does `checkout`'s connection to `user-svc` cross a network, account, region, zone, or cloud?
 
-Terms: `connectsTo`, `within`, Cloud Account, `provider`, `region`, `zone`, `accountZone`,
-`networkRole`; the placement walk; `runsOn`; route reads and the provider (tool).
+Terms: `connectsTo`, `attachedTo`, `within`, Cloud Account, `provider`, `region`, `zone`,
+`accountZone`, `networkRole`; the placement walk; `runsOn`; route reads and the provider (tool).
 
 - **Start with.** Deployed Instance: `checkout` and `user-svc`.
 - **Walk.**
   1. Deployed Instance `connectsTo` Deployed Instance
   2. Deployed Instance `runsOn` Deployed Resource
-  3. Deployed Resource `connectsTo` Deployed Resource; Deployed Resource `within` Deployed Resource
+  3. Deployed Resource `attachedTo` Deployed Resource; Deployed Resource `within` Deployed Resource
   4. Deployed Resource `within` Cloud Account
 - **Estate returns.** The `connectsTo` between the two Instances; the placement of each, and of a
   target that is a Deployed Resource placed the same way; each side's network, Cloud
@@ -1265,11 +1264,12 @@ Terms: `connectsTo`, `within`, Cloud Account, `provider`, `region`, `zone`, `acc
 
 ### If the `hub` connector is removed, which Instances lose a connection, and to what?
 
-Terms: `networkRole`, `connectsTo`, `within`; the placement walk; `runsOn`; route reads (tool).
+Terms: `networkRole`, `connectsTo`, `attachedTo`, `within`; the placement walk; `runsOn`; route
+reads (tool).
 
 - **Start with.** Deployed Resource: the `hub` connector.
 - **Walk.**
-  1. Deployed Resource `connectsTo` Deployed Resource; Deployed Resource `within` Deployed Resource
+  1. Deployed Resource `attachedTo` Deployed Resource; Deployed Resource `within` Deployed Resource
   2. Deployed Instance `runsOn` Deployed Resource
   3. Deployed Instance `connectsTo` Deployed Instance, Deployed Resource
 - **Estate returns.** The networks joined through `hub`; every `connectsTo` from an Instance placed
@@ -1282,15 +1282,15 @@ Terms: `networkRole`, `connectsTo`, `within`; the placement walk; `runsOn`; rout
 
 ### Which services depend on on-premises systems, and through which hybrid connector?
 
-Terms: `connectsTo`, External System, `provider`, `instantiatedFrom`; the placement walk; `runsOn`,
-`within`; route reads (tool).
+Terms: `connectsTo`, `attachedTo`, External System, `provider`, `instantiatedFrom`; the placement
+walk; `runsOn`, `within`; route reads (tool).
 
 - **Start with.** External System: every one whose provider is `on-premises`.
 - **Walk.**
   1. Deployed Instance `connectsTo` External System
   2. Deployed Instance `instantiatedFrom` Component; Deployed Instance `runsOn` Deployed Resource
-  3. Deployed Resource `connectsTo` Deployed Resource; Deployed Resource `within` Deployed Resource
-  4. Deployed Resource `connectsTo` External System
+  3. Deployed Resource `attachedTo` Deployed Resource; Deployed Resource `within` Deployed Resource
+  4. Deployed Resource `attachedTo` External System
 - **Estate returns.** The Instances that `connectsTo` an External System whose provider is
   `on-premises`, each with the Components it is `instantiatedFrom`; the hybrid connectors attached
   to each Instance's networks.
@@ -1361,14 +1361,14 @@ Terms: `networkRole`, `madeBy`, `provisionedFor`, `declaredAs`.
 
 ### If `checkout` is deployed in another network, what does it need to connect to from there?
 
-Terms: `connectsTo`, `networkRole`, `within`; the placement walk; `runsOn`.
+Terms: `connectsTo`, `attachedTo`, `networkRole`, `within`; the placement walk; `runsOn`.
 
 - **Start with.** Deployed Instance or Deployed Resource: `checkout` where it runs today, and the
   other network.
 - **Walk.**
   1. Deployed Instance `connectsTo` Deployed Instance, Deployed Resource, External System
   2. Deployed Instance `runsOn` Deployed Resource
-  3. Deployed Resource `connectsTo` Deployed Resource; Deployed Resource `within` Deployed Resource
+  3. Deployed Resource `attachedTo` Deployed Resource; Deployed Resource `within` Deployed Resource
 - **Estate returns.** What `checkout`'s Instance `connectsTo`, and the network each target is placed
   in; and the chains of connectors that join the other network to each target's network, or that
   none does, so that target needs a connection.
@@ -1380,12 +1380,12 @@ Terms: `connectsTo`, `networkRole`, `within`; the placement walk; `runsOn`.
 
 ### If `checkout` is no longer in this network, which connectors carry nothing else?
 
-Terms: `connectsTo`, `networkRole`; the placement walk; `within`, `runsOn`.
+Terms: `connectsTo`, `attachedTo`, `networkRole`; the placement walk; `within`, `runsOn`.
 
 - **Start with.** Deployed Resource: every connector in the chains between `checkout`'s network and
   what it `connectsTo`.
 - **Walk.**
-  1. Deployed Resource `connectsTo` Deployed Resource; Deployed Resource `within` Deployed Resource
+  1. Deployed Resource `attachedTo` Deployed Resource; Deployed Resource `within` Deployed Resource
   2. Deployed Instance `runsOn` Deployed Resource
   3. Deployed Instance `connectsTo` Deployed Instance, Deployed Resource
 - **Estate returns.** Each of those connectors, with every other
@@ -1398,12 +1398,12 @@ Terms: `connectsTo`, `networkRole`; the placement walk; `within`, `runsOn`.
 
 ### Which Deployed Instances have no recorded network placement?
 
-Terms: `runsOn`, `connectsTo`, `within`, `networkRole`; the sources a scan read; `deployTarget`.
+Terms: `runsOn`, `attachedTo`, `within`, `networkRole`; the sources a scan read; `deployTarget`.
 
 - **Start with.** Deployed Instance: every one.
 - **Walk.**
   1. Deployed Instance `runsOn` Deployed Resource
-  2. Deployed Resource `connectsTo` Deployed Resource; Deployed Resource `within` Deployed Resource
+  2. Deployed Resource `attachedTo` Deployed Resource; Deployed Resource `within` Deployed Resource
 - **Estate returns.** Every Instance with no placement path; for each, the resource it `runsOn` with
   its citation, or, where that is not known yet, its `deployTarget`; the sources the scan read.
 - **Last mile.** Whether each resource attaches to a network at all: one read of its cited
@@ -1428,13 +1428,14 @@ Terms: Deployed Resource, `networkRole`, `declaredAs`, `within`, Cloud Account; 
 
 ## Backup and recovery
 
-Copy questions walk `copiedTo` from each resource, and from the Declared Resource it is `declaredAs`
-where it has no copy of its own, and filter by the Copy's `copyKind`. A copy of dev's database is
-never counted as a copy of prod's. Backups a provider keeps for a resource have no other holder, so
-they are the resource's `managedBackup`. Which of the resources they reach hold data is a read of
-each one's cited declaration: the estate records copies, not which resources are data stores. A
-resource with no copy recorded is reported apart, as keeping none in the repositories the estate
-read, or not read (specification, section 8).
+Copy questions walk `copiedTo` from each Instance and resource and filter by the Copy's `copyKind`.
+A copy is recorded between the real source and the real holder, cited to the code or the report that
+says so. A copy of dev's database is never counted as a copy of prod's. Backups a provider keeps for
+a resource have no other holder, so they are the resource's `managedBackup`. Which of the resources
+they reach hold data is a read of each one's cited declaration: the estate records copies, not which
+resources are data stores. A resource with no copy recorded is reported apart, as keeping none in
+the repositories the estate read, as having one configured whose holder is not known yet, or as not
+read (specification, section 8).
 
 ### If prod's data is deleted or corrupted, which copies survive it, and where are they?
 
@@ -1504,14 +1505,13 @@ Terms: `copiedTo`, `copyKind`, `region`, `within`, Cloud Account, `connectsTo`, 
 - **Start with.** Deployed Resource: `orders-db`, as deployed for the Environment asked about.
 - **Walk.**
   1. Deployed Resource `copiedTo` Deployed Resource, Deployed Instance
-  2. Deployed Resource `within` Cloud Account; Deployed Instance `connectsTo` Deployed Resource;
-     Deployed Resource `connectsTo` Deployed Resource
+  2. Deployed Resource `within` Cloud Account; Deployed Instance `connectsTo` Deployed Resource
   3. Deployed Instance `deployedInto` Environment, Core Infrastructure; Deployed Instance `runsOn`
      Deployed Resource
-- **Estate returns.** Every holder `orders-db` is
-  `copiedTo` with `copyKind` `replica`, with its region and the Cloud Account it is `within`, an
-  Instance holder's through the resource it `runsOn`; every Instance and resource that `connectsTo`
-  `orders-db`, with its Scope and its own region, an Instance's through the resource it `runsOn`.
+- **Estate returns.** Every holder `orders-db` is `copiedTo` with `copyKind` `replica`, with its
+  region and the Cloud Account it is `within`, an Instance holder's through the resource it
+  `runsOn`; every Instance that `connectsTo` `orders-db`, with its Scope and its region, through the
+  resource it `runsOn`.
 - **Last mile.** How failover promotes the replica and repoints its clients: one read of the cited
   declarations and of the connection configuration each `connectsTo` cites.
 - **Same for everyone.** The replica is the one the declaration names, and the clients are the
@@ -1536,8 +1536,8 @@ Terms: `copiedTo`, `managedBackup`, `restoresFrom`, `restoresCopyOf`, Pipeline, 
   that name none listed as candidates, because the holder keeps copies of more than `orders-db`; and
   every job whose Restore `restoresCopyOf` `orders-db` at a holder with no recorded copy of it, with
   that copy marked not recorded.
-- **Last mile.** One query to the CI system, or the provider for a scheduled job declared as a
-  resource, for the latest run of that job and whether it passed.
+- **Last mile.** One query to the CI system, or the provider for a scheduled job that is a resource,
+  for the latest run of that job and whether it passed.
 - **Same for everyone.** The job is the one whose cited definition restores from the holder, and
   the run is the CI system's, queried by the pipeline and job, never a recollection.
 
@@ -1617,25 +1617,26 @@ Terms: `runsOn`, `deployedInto`, Core Infrastructure, Environment, `placedUnder`
 
 ### What breaks if this cluster is deleted?
 
-Terms: `connectsTo`, `madeBy`, `provisionedFor`, `trusts`, `resolvedFrom`, `runsOn`; Deployed
+Terms: `attachedTo`, `madeBy`, `provisionedFor`, `trusts`, `resolvedFrom`, `runsOn`; Deployed
 Resource, `declaredAs`; `within`, `applies`; `deployTarget`.
 
 - **Start with.** Deployed Resource: the cluster.
 - **Walk.**
   1. Deployed Instance `runsOn` Deployed Resource; Deployed Resource `within` Deployed Resource
-  2. Deployed Resource `connectsTo` Deployed Resource
+  2. Deployed Resource `attachedTo` Deployed Resource
   3. Deployed Resource `madeBy` State
-  4. Identity `trusts` Deployed Resource; Declared Resource `trusts` Deployed Resource
+  4. Identity `trusts` Deployed Resource
   5. Identity `resolvedFrom` Declared Resource
   6. State `provisionedFor` Core Infrastructure; Deployed Resource `provisionedFor` Core
      Infrastructure; Pipeline `applies` State
 - **Estate returns.** The Instances that `runsOn` it or a resource `within` it, and, listed apart,
   the Instances with no `runsOn`, each with its `deployTarget`, because what it names is not known
-  yet; what it `connectsTo`, its subnets and security groups, and whatever else `connectsTo` those;
-  the other resources its State lists, which are applied with it; every declared role or Identity
-  that `trusts` its OIDC provider, and each Identity `resolvedFrom` one of those roles; each one's
-  as-of, with those known only from a declaration listed apart; the Core Infrastructure it is for,
-  the Pipeline job that `applies` that State, and the commit its declaration was read at.
+  yet; what it is `attachedTo`, its subnets and security groups, and whatever else is `attachedTo`
+  those; the other resources its State lists, which are applied with it; every Identity that
+  `trusts` its OIDC provider, with the block each is `resolvedFrom`; the declared roles that no
+  Identity is `resolvedFrom`, listed apart, because their policy may name it; each one's as-of; the
+  Core Infrastructure it is for, the Pipeline job that `applies` that State, and the commit its
+  declaration was read at.
 - **Last mile.** Read the cited declarations for what a shared resource would lose; whether each
   still exists is a query to the cloud. Before any plan or destroy from the declaring job, compare
   the declaration at its commit with the live resource: a resource changed from somewhere else,
