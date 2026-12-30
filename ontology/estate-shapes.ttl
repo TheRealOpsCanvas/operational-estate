@@ -248,6 +248,22 @@ shape:RealPlaceShape
         sh:or ( [ sh:class estate:DeployedResource ] [ sh:class estate:ExternalSystem ] [ sh:class estate:CloudAccount ] ) ;
     ] .
 
+shape:BlockReferenceShape
+    a sh:NodeShape ;
+    rdfs:comment "Only a Declared Resource is joined to a Declared Resource by connectsTo, within, copiedTo, restoresFrom, or trusts, and nothing by readsSecretsFrom, deliversTo, pullsFrom, or actsOn."@en ;
+    sh:targetClass estate:DeclaredResource ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Is a block of code, and {?subject} is joined to it by {?property}." ;
+        sh:prefixes <https://w3id.org/operational-estate/shapes> ;
+        sh:select """
+            SELECT $this ?subject ?property WHERE {
+                ?subject ?property $this .
+                FILTER (?property IN (estate:connectsTo, estate:within, estate:copiedTo, estate:restoresFrom, estate:trusts, estate:readsSecretsFrom, estate:deliversTo, estate:pullsFrom, estate:actsOn))
+                FILTER NOT EXISTS { ?subject a estate:DeclaredResource }
+            }""" ;
+    ] .
+
 shape:RunsOnExternalShape
     a sh:NodeShape ;
     rdfs:comment "runsOn ends at an External System only where its provider is on-premises."@en ;

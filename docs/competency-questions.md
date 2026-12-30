@@ -784,20 +784,19 @@ reads (tool).
      Resource
   2. Deployed Instance `deployedInto` Environment
   3. Deployed Resource `declaredAs` Declared Resource
-  4. Deployed Instance `connectsTo` Declared Resource
 - **Estate returns.** Asked of one deployed cluster: everything that `connectsTo` it, with what each
-  Instance is `deployedInto`; and, listed apart, what `connectsTo` the Declared Resource it is
-  `declaredAs`, where which deployed cluster is meant is not known. Asked of the declaration: the
-  same for every cluster `declaredAs` it.
+  Instance is `deployedInto`; and the sources the scan read. Asked of the declaration: the same for
+  every cluster `declaredAs` it.
 - **Last mile.** Nothing more to learn which workloads depend on it. What a restart does to each is
   a read of its cited manifest.
-- **Same for everyone.** Dependencies are evidence-cited from configuration, never inferred
-  from a name.
+- **Same for everyone.** Dependencies are evidence-cited from configuration, never inferred from a
+  name. One is recorded once both ends are known, so every dependency in the answer is real, and an
+  empty answer says that none is known, never that there is none.
 
 ### If this secret store is down, which workloads and pipelines are affected?
 
 Terms: `readsSecretsFrom`, Secret Read, `secretPath`, Deployed Instance, `deployedInto`, Pipeline,
-`deploys`, `applies`, Declared Resource, Deployed Resource, `declaredAs`, External System; manifest
+`deploys`, `applies`, Deployed Resource, External System; manifest
 and definition reads (tool).
 
 - **Start with.** Deployed Resource or Deployed Instance or External System: the store: a managed
@@ -807,10 +806,10 @@ and definition reads (tool).
      Pipeline `readsSecretsFrom` Deployed Resource, Deployed Instance, External System
   2. Deployed Instance `deployedInto` Environment, Core Infrastructure; Pipeline `deploys` Deployed
      Instance; Pipeline `applies` State, Component
-- **Estate returns.** Every Deployed Instance that `readsSecretsFrom` the store or a secret declared
-  in it, with the path or name it reads and what it is `deployedInto`; every Pipeline that does,
-  with the same, and what it `deploys` and `applies`, which cannot be changed through it while its
-  secrets cannot be read; and the repositories the scan read, so one not read is named as not known.
+- **Estate returns.** Every Deployed Instance that `readsSecretsFrom` the store or a secret in it,
+  with the path or name it reads and what it is `deployedInto`; every Pipeline that does, with the
+  same, and what it `deploys` and `applies`, which cannot be changed through it while its secrets
+  cannot be read; and the repositories the scan read, so one not read is named as not known.
 - **Last mile.** Whether each reads at start, at each run, or keeps a copy that outlasts the outage:
   one read of its cited manifest or definition.
 - **Same for everyone.** The set is a walk back over cited `readsSecretsFrom`, never a search for
@@ -839,7 +838,7 @@ Terms: Deployed Resource, `connectsTo`, `runsOn`, `deployTarget`; route reads (t
 
 ### Which credential on this workstation do I activate to operate this, and with which tool?
 
-Terms: Declared Resource, Deployed Resource, Deployed Instance, `runsOn`, `within`, Cloud Account,
+Terms: Deployed Resource, Deployed Instance, `runsOn`, `within`, Cloud Account,
 Workstation Identity, `actsOn`, `assumes`, Identity, `accessedAs`, `credentialName`; `deployedInto`,
 `provisionedFor`, `madeBy`.
 
@@ -1255,7 +1254,7 @@ Terms: `connectsTo`, `within`, Cloud Account, `provider`, `region`, `zone`, `acc
   3. Deployed Resource `connectsTo` Deployed Resource; Deployed Resource `within` Deployed Resource
   4. Deployed Resource `within` Cloud Account
 - **Estate returns.** The `connectsTo` between the two Instances; the placement of each, and of a
-  target that is a Declared or Deployed Resource placed the same way; each side's network, Cloud
+  target that is a Deployed Resource placed the same way; each side's network, Cloud
   Account and its `provider`, `region`, and `zone` or `accountZone`; the chains of connectors that
   join the two networks.
 - **Last mile.** Which chain the traffic takes: one read of the cited routes. Two `accountZone`

@@ -76,7 +76,7 @@ Environment, or the Core Infrastructure a platform declares. Every other class s
 
 **A role is not a class.** Where what a relation points at crosses classes, the relation carries the
 role. What a workload reads secrets from may be a Deployed Instance (a self-hosted Vault), a
-Declared Resource (a cloud secrets manager), or an External System (a hosted secrets service), so
+Deployed Resource (a cloud secrets manager), or an External System (a hosted secrets service), so
 there is no Secret Store class: the secret stores in an estate are the targets of
 `readsSecretsFrom`. An observability tool is the same, through `observedBy`, and so is a backup
 store: the holders of copies in an estate are the targets of `copiedTo`. The part a resource plays
@@ -404,20 +404,20 @@ asserted too; the annotation syntax does this, and section 7 requires it of ever
 | `deploys` | Pipeline, Deployed Instance | Deployed Instance | job, variables set |
 | `applies` | Pipeline, Deployed Instance | State, Component | job, variables set |
 | `builds` | Pipeline | Component | job, tag scheme |
-| `deliversTo` | Pipeline | Deployed Instance, Declared Resource, Deployed Resource, External System | job |
-| `pullsFrom` | Deployed Instance | Deployed Instance, Declared Resource, Deployed Resource, External System | image reference, pull secret name |
+| `deliversTo` | Pipeline | Deployed Instance, Deployed Resource, External System | job |
+| `pullsFrom` | Deployed Instance | Deployed Instance, Deployed Resource, External System | image reference, pull secret name |
 | `provisionedFor` | State, Declared Resource, Deployed Resource | Environment, Core Infrastructure, Application, Deployed Instance | |
 | `runsOn` | Deployed Instance | Deployed Resource, External System | |
 | `within` | Declared Resource, Deployed Resource, Identity, Cloud Account | Cloud Account, Declared Resource, Deployed Resource | |
 | `connectsTo` | Runtime | Runtime, External System | |
-| `readsSecretsFrom` | Deployed Instance, Pipeline | Deployed Instance, Declared Resource, Deployed Resource, External System | path or name |
+| `readsSecretsFrom` | Deployed Instance, Pipeline | Deployed Instance, Deployed Resource, External System | path or name |
 | `observedBy` | Deployed Instance, Environment, Pipeline, Deployed Resource | Deployed Instance, Deployed Resource, External System | the tool's identifiers |
 | `copiedTo` | Runtime | Runtime, External System | copy kind, configuring resource or job |
 | `restoresFrom` | Pipeline, Runtime | Runtime, External System | job, sources restored |
 | `accessedAs` | Cloud Account | Identity | declared credential name |
 | `runsAs` | Deployed Instance, Pipeline | Identity | job |
 | `assumes` | Workstation Identity | Identity | |
-| `actsOn` | Workstation Identity | Cloud Account, Declared Resource, Deployed Resource | |
+| `actsOn` | Workstation Identity | Cloud Account, Deployed Resource | |
 | `trusts` | Identity, Declared Resource | Pipeline, Repository, Identity, Declared Resource, Deployed Resource | |
 | `ownedBy` | Application, Component, Repository, Core Infrastructure, Cloud Account | Team | |
 
@@ -465,11 +465,15 @@ its State's `provisionedFor`.
 as whatever reported the Deployed Resource says. It is not `declaredIn`, the Repository whose files
 hold a declaration. A Deployed Resource has at most one current `declaredAs`.
 
-`runsOn` and `recordedIn` never end at a Declared Resource: nothing runs on a block of code or is
-kept in one. `connectsTo` ends at the most specific resource known: the Deployed Resource where a
-State or the provider has reported it, and the Declared Resource its configuration names until then.
-`trusts` keeps the same rule at both ends (see *Access*). Any other relation that may end at either
-ends at the one its evidence names.
+**What is real is never joined to a block of code, except to the block it was made from.** An
+Instance connects to a database, not to the code that declares one, and a Pipeline pushes to a
+registry, not to a block. So a relation from anything but a Declared Resource ends at a Declared
+Resource only where it says which code made or configures something: `declaredAs`, `resolvedFrom`,
+and a Copy's `configuredBy`. Where the real thing is not known yet, the relation is not recorded,
+and it is recorded once a State or the provider reports the thing or a practitioner confirms it. The
+estate states what is known to be so, and never holds a relation only because something must be
+there. A relation from one Declared Resource to another is what the code says: one block refers to
+another.
 
 **A walk crosses `declaredAs` in one direction, up or down, and never both.** One block is applied
 for many targets, so the Deployed Resources `declaredAs` it are dev's and prod's alike, and the
@@ -477,10 +481,9 @@ elements of a repeated block or a module call are several within one target. A w
 the block and down again would give one the facts of another.
 
 - **From a Deployed Resource, go up and stop.** Its own facts come first. Where it has none for a
-  relation or a value, the block's stand in. What points to the block is always looked at, because
-  it may mean this one. Each is reported as read from the code, which may not hold for this one.
-  What the walk then reaches is code too: it ends at Declared Resources and never comes down to what
-  they made.
+  relation or a value, the block's stand in. Each is reported as read from the code, which may not
+  hold for this one. What the walk then reaches is code too: it ends at Declared Resources and never
+  comes down to what they made.
 - **From a Declared Resource, go down.** A question about the code, such as what a change to it
   affects, is about everything made from it, for every target.
 
@@ -597,7 +600,7 @@ cited file.
 A registry is where build meets runtime. A Pipeline `deliversTo` the image repository it pushes to,
 and a Deployed Instance `pullsFrom` the one its manifest's image reference names, with that
 reference and the name of any pull secret on the relation. Push and pull meet at the image
-repository, a Declared Resource `within` its registry, or at the Deployed Instance that serves a
+repository, a Deployed Resource `within` its registry, or at the Deployed Instance that serves a
 self-hosted registry. As with secret stores, a registry is a role: the registries in an estate are
 the targets of these two relations. Tags, digests, and what was pushed or pulled when are live and
 the registry's.
@@ -697,11 +700,11 @@ Repository.
 It starts at the Identity once the Identity is known. Until then it starts at the Declared Resource
 that declares the principal, so that a declared role nothing is known to act as still states what it
 trusts, and an answer says it is declared and not confirmed. Only a Declared Resource that declares
-a role, a service account, or another principal has one. The target follows the same rule: an
-Identity or a Deployed Resource where one is known, and the Declared Resource until then. Once each
-target the block is applied for has its Identity, the block's `trusts` is invalidated and each
-Identity states its own, so a dev role and a prod role one block declares are told apart. A part of
-the policy set by a parameter no cited file sets waits for the Identity.
+a role, a service account, or another principal has one. An Identity `trusts` another Identity or a
+Deployed Resource, never a block; a block's policy may name another block. Once each target the
+block is applied for has its Identity, the block's `trusts` is invalidated and each Identity states
+its own, so a dev role and a prod role one block declares are told apart. A part of the policy set
+by a parameter no cited file sets waits for the Identity.
 
 The policy is cited wherever it is written: one declared apart from its principal, as a separate
 binding, is the evidence and not where the relation starts. A question that starts from a role needs
@@ -735,7 +738,7 @@ cluster a context names. A context's namespace is not what it acts on: it is a d
 can override, and the context reaches every namespace in the cluster its principal is allowed into.
 It is read from the credential's own configuration and held only on that workstation, as `assumes`
 is. A credential reaches what it acts on and everything `within` that, so a walk from the thing to
-be operated, a Declared or Deployed Resource or what a Deployed Instance `runsOn`, up its `within`
+be operated, a Deployed Resource or what a Deployed Instance `runsOn`, up its `within`
 chain meets every credential that can be pointed at it, nearest first: a context that acts on a
 cluster comes before a profile that acts on the account the cluster is within, because a workload in
 the cluster is operated through the cluster's own interface. A credential that acts on several, as a
@@ -774,14 +777,15 @@ same for everyone.
 ### Reach
 
 `connectsTo` is what an Instance reaches, read from the connection strings, hostnames, environment
-variables, and service references in its configuration: a Declared Resource such as a Redis cluster,
-or another Instance it calls. Connecting is not membership: what an Instance reaches does not serve
-its Environment for that. A Declared Resource `connectsTo` what its declaration references: a
-cluster its subnets and security groups, a load balancer its target group. A Deployed Resource
-`connectsTo` what is reported as referenced by it, such as the subnet a NAT gateway was deployed
-into, which is how one resource inside a module is reached. That is what deleting a shared resource
-breaks. It is cited, never inferred from a name. What a connection means at runtime, sessions,
-retries, leader election, is a reading of the manifest the relation cites.
+variables, and service references in its configuration: a Deployed Resource such as a Redis cluster,
+or another Instance it calls. Where what the configuration names is not known yet, there is no
+`connectsTo` until it is. Connecting is not membership: what an Instance reaches does not serve its
+Environment for that. A Declared Resource `connectsTo` what its declaration references: a cluster
+its subnets and security groups, a load balancer its target group. A Deployed Resource `connectsTo`
+what is reported as referenced by it, such as the subnet a NAT gateway was deployed into, which is
+how one resource inside a module is reached. That is what deleting a shared resource breaks. It is
+cited, never inferred from a name. What a connection means at runtime, sessions, retries, leader
+election, is a reading of the manifest the relation cites.
 
 What a runtime thing reaches beyond the estate is an External System: a hosted API in a workload's
 configuration, or the interconnection fabric reported as a dedicated link's far side. Resources in
@@ -792,9 +796,9 @@ describe, so `connectsTo` never runs from one.
 
 *Aliases:* "depends on".
 
-`readsSecretsFrom` carries the path or name read, never the value. Where the secret is itself
-declared, the relation targets that Declared Resource; otherwise it targets the store, with the path
-on the relation. What a self-hosted store's outage reaches is a walk back along these relations.
+`readsSecretsFrom` carries the path or name read, never the value. It ends at the secret where that
+is a Deployed Resource of its own, and otherwise at the store, with the path on the relation. What a
+self-hosted store's outage reaches is a walk back along these relations.
 
 ### Copies and restores
 
@@ -1204,6 +1208,8 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
   `appliedFrom` its Component, or from one that `requires` it, is `provisionedFor` something.
 - A Deployed Instance has exactly one `deployTarget` and at most one `runsOn` with no
   `prov:invalidatedAtTime`.
+- Only a Declared Resource is joined to a Declared Resource by `connectsTo`, `within`, `copiedTo`,
+  `restoresFrom`, or `trusts`.
 - `runsOn` ends only at a Deployed Resource or an External System, and at an External System only
   where its provider is `on-premises`. `recordedIn` ends only at a Deployed Resource, an External
   System, or a Cloud Account. A `deployTarget` is a string carried as written.
@@ -1591,6 +1597,13 @@ prod but not the three subnets one block makes.
 is counted once where it is written, never once for every call or target, so no module is evaluated
 and a Deployed Resource names the code closest to what made it. The call is what stands for a module
 the Repository does not hold.
+
+**What is real is joined to what is real.** An Instance on a Terraform block, or a workload reaching
+one, is not something that is so: the block may have made dev's and prod's, one, or none. A relation
+left out until its end is known keeps every relation in the estate true, and what is missing is
+asked for or found. Rejected: ending at the block until the resource is reported, which fills the
+graph with relations a reader has to qualify; and the address a configuration names, carried on the
+Instance until it is matched, which adds a term to hold what is one read of the cited file.
 
 **An Instance runs on a deployed resource, never on a block of code.** A declaration applied for
 several targets is several clusters, and only a deployed one is what an Instance runs on. Until that
