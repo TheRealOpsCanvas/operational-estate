@@ -443,7 +443,7 @@ estate:recordedIn
     rdfs:range [ a owl:Class ; owl:unionOf ( estate:CloudAccount estate:DeclaredResource estate:DeployedResource estate:ExternalSystem ) ] ;
     owl:inverseOf estate:holdsRecordOf ;
     skos:definition "This State's record is kept here now: in this bucket, this hosted service, or this Cloud Account for a stack the provider holds."@en ;
-    skos:scopeNote "It ends at the Deployed Resource where one is reported, and at the Declared Resource until then. A State has at most one current recordedIn. One whose holder is not in the estate has none and keeps its address, and the holder is reported as not read. "@en ;
+    skos:scopeNote "It ends at the Deployed Resource where one is reported, and at the Declared Resource until then. A State has at most one current recordedIn. One whose holder is not in the estate has none and keeps its address, and the holder is reported as not read."@en ;
     estate:maturity "draft" .
 
 estate:holdsRecordOf
@@ -1022,7 +1022,7 @@ estate:recordAddress
     rdfs:domain estate:State ;
     rdfs:range xsd:string ;
     skos:definition "The address of a State's record, one string written the way its tool identifies that record, which is part of the State's key."@en ;
-    skos:scopeNote "Not the place within the holder, which is the Record's recordLocation. "@en ;
+    skos:scopeNote "Not the place within the holder, which is the Record's recordLocation."@en ;
     estate:maturity "draft" .
 
 estate:definitionPath
