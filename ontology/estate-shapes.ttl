@@ -236,6 +236,18 @@ shape:DeploysShape
         sh:or ( [ sh:class estate:State ] [ sh:class estate:Component ] ) ;
     ] .
 
+shape:RealPlaceShape
+    a sh:NodeShape ;
+    rdfs:comment "runsOn ends only at a Deployed Resource or an External System, and recordedIn only at one of those or a Cloud Account. Neither ends at a Declared Resource."@en ;
+    sh:targetSubjectsOf estate:runsOn, estate:recordedIn ;
+    sh:property [
+        sh:path estate:runsOn ;
+        sh:or ( [ sh:class estate:DeployedResource ] [ sh:class estate:ExternalSystem ] ) ;
+    ] , [
+        sh:path estate:recordedIn ;
+        sh:or ( [ sh:class estate:DeployedResource ] [ sh:class estate:ExternalSystem ] [ sh:class estate:CloudAccount ] ) ;
+    ] .
+
 shape:RunsOnExternalShape
     a sh:NodeShape ;
     rdfs:comment "runsOn ends at an External System only where its provider is on-premises."@en ;

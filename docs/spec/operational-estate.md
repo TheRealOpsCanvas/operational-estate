@@ -391,7 +391,7 @@ asserted too; the annotation syntax does this, and section 7 requires it of ever
 | `partOf` | Declared Resource | Component | |
 | `requires` | Component | Component | |
 | `appliedFrom` | State | Component | |
-| `recordedIn` | State | Cloud Account, Declared Resource, Deployed Resource, External System | record location |
+| `recordedIn` | State | Cloud Account, Deployed Resource, External System | record location |
 | `madeBy` | Deployed Resource | State | |
 | `resolvedFrom` | Identity | Declared Resource | |
 | `declaredAs` | Deployed Resource | Declared Resource | |
@@ -407,7 +407,7 @@ asserted too; the annotation syntax does this, and section 7 requires it of ever
 | `deliversTo` | Pipeline | Deployed Instance, Declared Resource, Deployed Resource, External System | job |
 | `pullsFrom` | Deployed Instance | Deployed Instance, Declared Resource, Deployed Resource, External System | image reference, pull secret name |
 | `provisionedFor` | State, Declared Resource, Deployed Resource | Environment, Core Infrastructure, Application, Deployed Instance | |
-| `runsOn` | Deployed Instance | Declared Resource, Deployed Resource, External System | |
+| `runsOn` | Deployed Instance | Deployed Resource, External System | |
 | `within` | Declared Resource, Deployed Resource, Identity, Cloud Account | Cloud Account, Declared Resource, Deployed Resource | |
 | `connectsTo` | Runtime | Runtime, External System | |
 | `readsSecretsFrom` | Deployed Instance, Pipeline | Deployed Instance, Declared Resource, Deployed Resource, External System | path or name |
@@ -465,8 +465,9 @@ its State's `provisionedFor`.
 as whatever reported the Deployed Resource says. It is not `declaredIn`, the Repository whose files
 hold a declaration. A Deployed Resource has at most one current `declaredAs`.
 
-`connectsTo`, `runsOn`, and `recordedIn` end at the most specific resource known: the Deployed
-Resource where a State or the provider has reported it, and the Declared Resource until then.
+`runsOn` and `recordedIn` never end at a Declared Resource: nothing runs on a block of code or is
+kept in one. `connectsTo` ends at the most specific resource known: the Deployed Resource where a
+State or the provider has reported it, and the Declared Resource its configuration names until then.
 `trusts` keeps the same rule at both ends (see *Access*). Any other relation that may end at either
 ends at the one its evidence names.
 
@@ -503,8 +504,8 @@ stack the provider holds. It is how the States kept in a resource are found. Its
 `recordLocation`, the place in that holder as the tool's configuration writes it, exactly as written
 and never normalized. A location assembled from several files cites each. A part no cited file sets
 is not filled in: the State waits, as any value computed from unread variables does, until it is
-read or confirmed. Where the holder is not in the estate, the State has no `recordedIn`, still has
-its `recordAddress`, and the holder is reported as not read.
+read or confirmed. Where the holder is not in the estate, or is known only from its declaration, the
+State has no `recordedIn`, still has its `recordAddress`, and the holder is reported as not read.
 
 A record kept only on whatever machine applies a Component is not a State, and is in no estate
 graph: no other reader can read it, and two machines applying the Component keep two records that
@@ -610,11 +611,12 @@ Instance carries it as its one `deployTarget`, exactly as written and cited. It 
 Instance's key, so an Instance whose target no cited file sets, such as a variable the CI system
 holds, waits until the target is asked and confirmed.
 
-It ends at the Deployed Resource where a State or the provider has reported one. Until then it may
-end at the Declared Resource the deployment names, so an Instance is never shown as running on
-nothing and a declared cluster is never shown as empty, and the answer says it rests on the
-declaration. Once a State lists what that declaration made, `runsOn` ends at that Deployed Resource.
-Either counts the same in deciding what serves an Environment.
+It ends at the Deployed Resource a State or the provider has reported or a practitioner has
+confirmed. Until one is known, the Instance has no `runsOn`, and the answer is its `deployTarget`
+and that what it names is not known yet, never that it runs on nothing. That is a question a
+practitioner can answer: the provider's full name for the target is enough to hold it as a Deployed
+Resource. A question that starts at a resource names the Instances whose target is not known yet,
+because any of them may run on it.
 
 An Instance runs in one place. Software deployed to two clusters in one Environment is two
 Instances, each with its own `deployTarget`, `runsOn`, Declared Version, and what `deploys` it, so
@@ -897,12 +899,13 @@ the resource stays the same.
 
 **Placement.** A Deployed Instance is placed in a network when the resource it `runsOn` `connectsTo`
 a subnet `within` that network, or `connectsTo` the network itself where a resource attaches to a
-network as a whole. Where that resource connects to neither, the walk climbs `within` to the first
-resource that does, such as from a container service to its cluster. Where a step has no fact of its
-own, the walk goes up `declaredAs` and stays in the code (see *Declaration and deployment*), and the
-placement is then the network as declared, with which one it is not known. An Instance with no path
-at all has no recorded placement: its resource attaches to no network, which is one read of the
-resource's cited declaration, or the path has not been read.
+network as a whole. An Instance with no `runsOn` has no placement known yet. Where that resource
+connects to neither, the walk climbs `within` to the first resource that does, such as from a
+container service to its cluster. Where a step has no fact of its own, the walk goes up `declaredAs`
+and stays in the code (see *Declaration and deployment*), and the placement is then the network as
+declared, with which one it is not known. An Instance with no path at all has no recorded placement:
+its resource attaches to no network, which is one read of the resource's cited declaration, or the
+path has not been read.
 
 **Attachment and connection.** A connector, exit, or entry is attached to a network when either
 `connectsTo` the other or something `within` it. Connectors joined by `connectsTo` in either
@@ -1201,8 +1204,9 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
   `appliedFrom` its Component, or from one that `requires` it, is `provisionedFor` something.
 - A Deployed Instance has exactly one `deployTarget` and at most one `runsOn` with no
   `prov:invalidatedAtTime`.
-- `runsOn` ends at an External System only where its provider is `on-premises`. A `deployTarget` is
-  a string carried as written.
+- `runsOn` ends only at a Deployed Resource or an External System, and at an External System only
+  where its provider is `on-premises`. `recordedIn` ends only at a Deployed Resource, an External
+  System, or a Cloud Account. A `deployTarget` is a string carried as written.
 - Nothing is `copiedTo` itself.
 - No Declared Resource is `observedBy` anything, and nothing is `observedBy` one.
 - Only a Declared or Deployed Resource carries `managedBackup`, at most one boolean value.
@@ -1588,14 +1592,14 @@ is counted once where it is written, never once for every call or target, so no 
 and a Deployed Resource names the code closest to what made it. The call is what stands for a module
 the Repository does not hold.
 
-**An Instance runs on a deployed resource, and on its declaration until one is reported.** A
-declaration applied for several targets is several clusters, and only a deployed one is the cluster
-an Instance runs on. But a relation withheld until a record is read shows the Instance running on
-nothing and the cluster as empty, which is wrong and looks right. Ending at the declaration, and
-saying so, is the answer the sources support. The target is carried as written because a deployment
-names it in its tool's form, such as a kube context, which is not always the provider's name for the
-resource. Rejected: a Deployed Resource known only by the name a deployment gives, whose key would
-change once the provider's full name is read.
+**An Instance runs on a deployed resource, never on a block of code.** A declaration applied for
+several targets is several clusters, and only a deployed one is what an Instance runs on. Until that
+one is known, the Instance's `deployTarget` says what the sources support, and the gap is a question
+to ask. Rejected: ending at the declaration until the resource is reported, which states that
+software runs on code and hides that nobody has said which cluster it is. The target is carried as
+written because a deployment names it in its tool's form, such as a kube context, which is not
+always the provider's name for the resource. Rejected: a Deployed Resource known only by the name a
+deployment gives, whose key would change once the provider's full name is read.
 
 **The declared version is on `deployedFrom`, not `deploys`.** Which version is declared is a fact of
 the Repository an Instance is deployed from, whoever applies it. On `deploys` it was missing
