@@ -67,7 +67,7 @@ A grouping is a class only where a relation needs exactly that set of classes.
 | Grouping | Members | Needed by |
 |---|---|---|
 | **Software** | Application, Component | domain of `implementedIn` |
-| **Runtime** | Deployed Instance, Declared Resource, Deployed Resource | domain of `connectsTo` and `copiedTo` |
+| **Runtime** | Deployed Instance, Declared Resource, Deployed Resource | domain of `copiedTo` |
 | **Scope** | Environment, Core Infrastructure | range of `deployedInto` |
 
 Scope is the named unit runtime things are placed in and provisioned for: an Application's
@@ -408,8 +408,8 @@ asserted too; the annotation syntax does this, and section 7 requires it of ever
 | `pullsFrom` | Deployed Instance | Deployed Instance, Deployed Resource, External System | image reference, pull secret name |
 | `provisionedFor` | State, Declared Resource, Deployed Resource | Environment, Core Infrastructure, Application, Deployed Instance | |
 | `runsOn` | Deployed Instance | Deployed Resource, External System | |
-| `within` | Declared Resource, Deployed Resource, Identity, Cloud Account | Cloud Account, Declared Resource, Deployed Resource | |
-| `connectsTo` | Runtime | Runtime, External System | |
+| `within` | Declared Resource, Deployed Resource, Identity, Cloud Account | Cloud Account, Deployed Resource | |
+| `connectsTo` | Deployed Instance, Deployed Resource | Deployed Instance, Deployed Resource, External System | |
 | `readsSecretsFrom` | Deployed Instance, Pipeline | Deployed Instance, Deployed Resource, External System | path or name |
 | `observedBy` | Deployed Instance, Environment, Pipeline, Deployed Resource | Deployed Instance, Deployed Resource, External System | the tool's identifiers |
 | `copiedTo` | Runtime | Runtime, External System | copy kind, configuring resource or job |
@@ -472,18 +472,19 @@ Resource only where it says which code made or configures something: `declaredAs
 and a Copy's `configuredBy`. Where the real thing is not known yet, the relation is not recorded,
 and it is recorded once a State or the provider reports the thing or a practitioner confirms it. The
 estate states what is known to be so, and never holds a relation only because something must be
-there. A relation from one Declared Resource to another is what the code says: one block refers to
-another.
+there. Nor does one block connect to another or sit within it: where a block refers to another, that
+is in the file, and the connection is between what the two made. One block is joined to another only
+by what the code sets up for its data and its principals: `copiedTo`, `restoresFrom`, and `trusts`.
 
 **A walk crosses `declaredAs` in one direction, up or down, and never both.** One block is applied
 for many targets, so the Deployed Resources `declaredAs` it are dev's and prod's alike, and the
 elements of a repeated block or a module call are several within one target. A walk that went up to
 the block and down again would give one the facts of another.
 
-- **From a Deployed Resource, go up and stop.** Its own facts come first. Where it has none for a
-  relation or a value, the block's stand in. Each is reported as read from the code, which may not
-  hold for this one. What the walk then reaches is code too: it ends at Declared Resources and never
-  comes down to what they made.
+- **From a Deployed Resource, go up and stop.** Its own facts come first. Where it has no copy, no
+  account, or no value such as a `region`, the block's stand in. Each is reported as read from the
+  code, which may not hold for this one. What the walk then reaches is code too: it ends at Declared
+  Resources and never comes down to what they made.
 - **From a Declared Resource, go down.** A question about the code, such as what a change to it
   affects, is about everything made from it, for every target.
 
@@ -780,14 +781,13 @@ same for everyone.
 variables, and service references in its configuration: a Deployed Resource such as a Redis cluster,
 or another Instance it calls. Where what the configuration names is not known yet, there is no
 `connectsTo` until it is. Connecting is not membership: what an Instance reaches does not serve its
-Environment for that. A Declared Resource `connectsTo` what its declaration references: a cluster
-its subnets and security groups, a load balancer its target group. A Deployed Resource `connectsTo`
-what is reported as referenced by it, such as the subnet a NAT gateway was deployed into, which is
-how one resource inside a module is reached. That is what deleting a shared resource breaks. It is
-cited, never inferred from a name. What a connection means at runtime, sessions, retries, leader
-election, is a reading of the manifest the relation cites.
+Environment for that. A Deployed Resource `connectsTo` what is reported as referenced by it: a
+cluster its subnets and security groups, a load balancer its target group, a NAT gateway the subnet
+it was deployed into. A Declared Resource connects to nothing. That is what deleting a shared
+resource breaks. It is cited, never inferred from a name. What a connection means at runtime,
+sessions, retries, leader election, is a reading of the manifest the relation cites.
 
-What a runtime thing reaches beyond the estate is an External System: a hosted API in a workload's
+What either reaches beyond the estate is an External System: a hosted API in a workload's
 configuration, or the interconnection fabric reported as a dedicated link's far side. Resources in
 different networks that reach the same External System meet there, which is one way networks in
 different clouds connect; the other is one network's resources referencing the other's directly,
@@ -905,11 +905,9 @@ the resource stays the same.
 a subnet `within` that network, or `connectsTo` the network itself where a resource attaches to a
 network as a whole. An Instance with no `runsOn` has no placement known yet. Where that resource
 connects to neither, the walk climbs `within` to the first resource that does, such as from a
-container service to its cluster. Where a step has no fact of its own, the walk goes up `declaredAs`
-and stays in the code (see *Declaration and deployment*), and the placement is then the network as
-declared, with which one it is not known. An Instance with no path at all has no recorded placement:
-its resource attaches to no network, which is one read of the resource's cited declaration, or the
-path has not been read.
+container service to its cluster. Where a step is not known yet, so is the placement, and the answer
+says at which step it stops: the resource attaches to no network, which is one read of its cited
+declaration, or what it attaches to has not been read.
 
 **Attachment and connection.** A connector, exit, or entry is attached to a network when either
 `connectsTo` the other or something `within` it. Connectors joined by `connectsTo` in either
@@ -1208,8 +1206,9 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
   `appliedFrom` its Component, or from one that `requires` it, is `provisionedFor` something.
 - A Deployed Instance has exactly one `deployTarget` and at most one `runsOn` with no
   `prov:invalidatedAtTime`.
-- Only a Declared Resource is joined to a Declared Resource by `connectsTo`, `within`, `copiedTo`,
-  `restoresFrom`, or `trusts`.
+- No Declared Resource `connectsTo` anything, and nothing `connectsTo` one or is `within` one. A
+  Declared Resource is `within` nothing but a Cloud Account. Only a Declared Resource is joined to a
+  Declared Resource by `copiedTo`, `restoresFrom`, or `trusts`.
 - `runsOn` ends only at a Deployed Resource or an External System, and at an External System only
   where its provider is `on-premises`. `recordedIn` ends only at a Deployed Resource, an External
   System, or a Cloud Account. A `deployTarget` is a string carried as written.
@@ -1604,6 +1603,10 @@ left out until its end is known keeps every relation in the estate true, and wha
 asked for or found. Rejected: ending at the block until the resource is reported, which fills the
 graph with relations a reader has to qualify; and the address a configuration names, carried on the
 Instance until it is matched, which adds a term to hold what is one read of the cited file.
+
+**A block's references to other blocks are not relations.** Each is in the file the block is cited
+in, which a reader opens, and the connection it leads to is reported between the real resources.
+Rejected: `connectsTo` between blocks, which uses for text the word for what reaches what.
 
 **An Instance runs on a deployed resource, never on a block of code.** A declaration applied for
 several targets is several clusters, and only a deployed one is what an Instance runs on. Until that

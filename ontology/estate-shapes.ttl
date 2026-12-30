@@ -250,17 +250,29 @@ shape:RealPlaceShape
 
 shape:BlockReferenceShape
     a sh:NodeShape ;
-    rdfs:comment "Only a Declared Resource is joined to a Declared Resource by connectsTo, within, copiedTo, restoresFrom, or trusts, and nothing by readsSecretsFrom, deliversTo, pullsFrom, or actsOn."@en ;
+    rdfs:comment "No Declared Resource connectsTo anything or is within another resource, and nothing connectsTo one, is within one, or is joined to one by readsSecretsFrom, deliversTo, pullsFrom, or actsOn. Only a Declared Resource is joined to one by copiedTo, restoresFrom, or trusts."@en ;
     sh:targetClass estate:DeclaredResource ;
     sh:sparql [
         a sh:SPARQLConstraint ;
-        sh:message "Is a block of code, and {?subject} is joined to it by {?property}." ;
+        sh:message "Is a block of code, and cannot be joined to {?subject} by {?property}." ;
         sh:prefixes <https://w3id.org/operational-estate/shapes> ;
         sh:select """
             SELECT $this ?subject ?property WHERE {
-                ?subject ?property $this .
-                FILTER (?property IN (estate:connectsTo, estate:within, estate:copiedTo, estate:restoresFrom, estate:trusts, estate:readsSecretsFrom, estate:deliversTo, estate:pullsFrom, estate:actsOn))
-                FILTER NOT EXISTS { ?subject a estate:DeclaredResource }
+                {
+                    ?subject ?property $this .
+                    FILTER (?property IN (estate:connectsTo, estate:within, estate:readsSecretsFrom, estate:deliversTo, estate:pullsFrom, estate:actsOn))
+                } UNION {
+                    ?subject ?property $this .
+                    FILTER (?property IN (estate:copiedTo, estate:restoresFrom, estate:trusts))
+                    FILTER NOT EXISTS { ?subject a estate:DeclaredResource }
+                } UNION {
+                    $this estate:connectsTo ?subject .
+                    BIND (estate:connectsTo AS ?property)
+                } UNION {
+                    $this estate:within ?subject .
+                    ?subject a estate:DeployedResource .
+                    BIND (estate:within AS ?property)
+                }
             }""" ;
     ] .
 

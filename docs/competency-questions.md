@@ -1007,14 +1007,14 @@ Terms: Declared Resource, `resourceType`, `partOf`, Identity, `resolvedFrom`, `r
 
 Network questions use the walks the specification defines under Networks: placement, from an
 Instance through the resource it `runsOn` to a subnet and the network it is `within`; and
-attachment, from a network to the connectors, exits, and entries joined to it. A walk that starts at
-something deployed goes up `declaredAs` only where a step has no fact of its own, and stays in the
-code from there, so dev and prod networks made by one block are never mixed.
+attachment, from a network to the connectors, exits, and entries joined to it. Every step is between
+things reported or confirmed to exist. Where one is not known yet, the answer says at which step the
+walk stops, and never fills it in from the code, so dev and prod networks made by one block are
+never mixed.
 
 ### Which networks does `checkout` in prod run in?
 
-Terms: Environment, `deployedInto`, `runsOn`, `connectsTo`, `within`, `networkRole`, `declaredAs`;
-`deployTarget`.
+Terms: Environment, `deployedInto`, `runsOn`, `connectsTo`, `within`, `networkRole`; `deployTarget`.
 
 - **Start with.** Deployed Instance: `checkout` in prod.
 - **Walk.**
@@ -1022,11 +1022,10 @@ Terms: Environment, `deployedInto`, `runsOn`, `connectsTo`, `within`, `networkRo
   2. Deployed Instance `runsOn` Deployed Resource
   3. Deployed Resource `connectsTo` Deployed Resource
   4. Deployed Resource `within` Deployed Resource
-  5. Deployed Resource `declaredAs` Declared Resource
 - **Estate returns.** The resource the Instance `runsOn`, or, where that is not known yet, its
   `deployTarget`; the subnets that resource `connectsTo` and the network each is `within`, or the
-  network it `connectsTo` directly; each step with its citation. Where a step is known only from the
-  code, the network as declared, with which target's it is reported as not known.
+  network it `connectsTo` directly; each step with its citation. Where a step is not known yet, the
+  last one that is.
 - **Last mile.** None.
 - **Same for everyone.** Placement is a walk over cited references that ends at resources whose
   role is `network`, never a guess from a name or an address range.
@@ -1213,12 +1212,12 @@ External System, `networkRole`.
 - **Estate returns.** The resources whose role is `network`, each `within` its Cloud Account; the
   connectors attached to them, including those whose references reach a network in another account
   or cloud directly; and every External System that resources in more than one account or cloud
-  `connectsTo`, each a place where those networks meet. Networks known only from their declarations
-  are listed apart, once for each declaration and not for each target.
+  `connectsTo`, each a place where those networks meet. Listed apart, each declared network that
+  nothing reported is `declaredAs`, whose connections are not known yet.
 - **Last mile.** Nothing more to learn which networks are connected and through what. Whether
   traffic between two of them takes a given path is a separate question, answered from the routes
   each side cites.
-- **Same for everyone.** The paths are walks over declared and reported references. Two clouds are
+- **Same for everyone.** The paths are walks over reported references. Two clouds are
   connected only where one side's references reach the other directly or both reach the same
   External System, never by a guess from names or regions.
 
@@ -1376,7 +1375,7 @@ Terms: `connectsTo`, `networkRole`, `within`; the placement walk; `runsOn`.
 - **Last mile.** Nothing more to learn what needs a connection.
   Whether an existing chain would carry the traffic is a read of the cited routes.
 - **Same for everyone.** It is answered from the graph as it stands, and no plan is stored. The
-  other network is one the estate holds: where it is not yet declared, every dependency needs a
+  other network is one the estate holds: where it is not known yet, every dependency needs a
   connection, and the answer says so.
 
 ### If `checkout` is no longer in this network, which connectors carry nothing else?
