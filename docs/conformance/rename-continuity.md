@@ -51,8 +51,9 @@ For each case below:
   implementation, and the Instance's reference to it.
 - **Environment:** rename `prod` to `live`. Preserve placement under the Application and the scope
   key embedded in `user-svc-prod`'s established key.
-- **Deployed Instance:** rename `user-svc-prod` to `account-live`. Preserve Scope and Component
-  references. Repeat independently for `gateway-shared` in the Core Infrastructure scope.
+- **Deployed Instance:** rename `user-svc-prod` to `account-live`. Preserve Scope, deploy target,
+  and Component references. Repeat independently for `gateway-shared` in the Core Infrastructure
+  scope.
 - **Core Infrastructure:** add the name `foundation` to the unnamed entity, then rename it to
   `shared-platform`. Preserve its Repository and target name, and scoped Instance keys. No alternate
   name is required for this class. The wire profile maps the initial unknown name to `null` and
@@ -85,7 +86,9 @@ Separately attempt to change each of these identifying inputs:
 
 - A Repository's actual canonical host/path, rather than access spelling for the same remote.
 - A Core Infrastructure's target name.
-- An Instance's Scope, including an Environment-to-Core Infrastructure move.
+- An Instance's Scope, including an Environment-to-Core Infrastructure move, and separately its
+  deploy target. Deploy `user-svc` to a second cluster: a second Instance appears in the same
+  Environment, and the first keeps its key.
 - An Identity's provider identifier, and separately a Cloud Account's.
 - A Component's path. Move `user-svc` from `services/user-svc` to `apps/user-svc` and read again: a
   Component keyed by the new path appears, the old one is invalidated, and `user-svc-prod` keeps its

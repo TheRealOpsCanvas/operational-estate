@@ -166,11 +166,56 @@ shape:EnvironmentTierShape
 # Deployment
 #################################################################
 
-shape:ParametersShape
+shape:DeployTargetShape
     a sh:NodeShape ;
-    rdfs:comment "A parametersFrom never ends at a Pipeline."@en ;
-    sh:targetObjectsOf estate:parametersFrom ;
-    sh:not [ sh:class estate:Pipeline ] .
+    rdfs:comment "A Deployed Instance has exactly one deployTarget. That it has at most one runsOn not invalidated is checked with the facts' provenance, as for declaredAs."@en ;
+    sh:targetClass estate:DeployedInstance ;
+    sh:property [
+        sh:path estate:deployTarget ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+    ] .
+
+shape:PurposeShape
+    a sh:NodeShape ;
+    rdfs:comment "Only a State, a Declared Resource, or a Deployed Resource is provisionedFor anything, and only an Environment, a Core Infrastructure, an Application, or a Deployed Instance."@en ;
+    sh:targetSubjectsOf estate:provisionedFor ;
+    sh:or (
+        [ sh:class estate:State ]
+        [ sh:class estate:DeclaredResource ]
+        [ sh:class estate:DeployedResource ]
+    ) ;
+    sh:property [
+        sh:path estate:provisionedFor ;
+        sh:or (
+            [ sh:class estate:Environment ]
+            [ sh:class estate:CoreInfrastructure ]
+            [ sh:class estate:Application ]
+            [ sh:class estate:DeployedInstance ]
+        ) ;
+    ] .
+
+shape:ResourcePurposeShape
+    a sh:NodeShape ;
+    rdfs:comment "A Deployed Resource is provisionedFor at most one thing, and nothing where the State it is madeBy is provisionedFor one. A Declared Resource is provisionedFor nothing where a State appliedFrom its Component, or from one that requires it, is provisionedFor something."@en ;
+    sh:targetSubjectsOf estate:provisionedFor ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Is provisioned for two things, or for something of its own where its State already says what it is for." ;
+        sh:prefixes <https://w3id.org/operational-estate/shapes> ;
+        sh:select """
+            SELECT $this WHERE {
+                {
+                    $this a estate:DeployedResource ; estate:provisionedFor ?one, ?two .
+                    FILTER (?one != ?two)
+                } UNION {
+                    $this a estate:DeployedResource ; estate:madeBy/estate:provisionedFor ?one .
+                } UNION {
+                    $this a estate:DeclaredResource ; estate:partOf/^estate:requires*/^estate:appliedFrom/estate:provisionedFor ?one .
+                }
+            }""" ;
+    ] .
 
 shape:ObservedShape
     a sh:NodeShape ;
@@ -287,7 +332,7 @@ shape:ComponentShape
 
 shape:StateShape
     a sh:NodeShape ;
-    rdfs:comment "A State has exactly one recordAddress, is provisionedFor at most one Environment, Core Infrastructure, Application, or Deployed Instance, and is appliedFrom at most one Component."@en ;
+    rdfs:comment "A State has exactly one recordAddress, is provisionedFor at most one thing, and is appliedFrom at most one Component."@en ;
     sh:targetClass estate:State ;
     sh:property [
         sh:path estate:recordAddress ;
@@ -297,12 +342,6 @@ shape:StateShape
     ] , [
         sh:path estate:provisionedFor ;
         sh:maxCount 1 ;
-        sh:or (
-            [ sh:class estate:Environment ]
-            [ sh:class estate:CoreInfrastructure ]
-            [ sh:class estate:Application ]
-            [ sh:class estate:DeployedInstance ]
-        ) ;
     ] , [
         sh:path estate:appliedFrom ;
         sh:maxCount 1 ;
@@ -362,15 +401,23 @@ shape:AppliedComponentShape
 
 shape:AppliedKindShape
     a sh:NodeShape ;
-    rdfs:comment "No State or Declared Resource has the kind code."@en ;
+    rdfs:comment "A State's sourceKind is terraform, cloudformation, or pulumi, no Declared Resource's is code, and a State is appliedFrom only a Component of kind terraform, cloudformation, cdk, or pulumi."@en ;
     sh:targetClass estate:State, estate:DeclaredResource ;
     sh:sparql [
         a sh:SPARQLConstraint ;
-        sh:message "Has the kind code, which only a Component has." ;
+        sh:message "Has a kind it cannot have, or is applied from a Component whose kind leaves no State." ;
         sh:prefixes <https://w3id.org/operational-estate/shapes> ;
         sh:select """
             SELECT $this WHERE {
-                $this estate:sourceKind "code" .
+                {
+                    $this estate:sourceKind "code" .
+                } UNION {
+                    $this a estate:State ; estate:sourceKind ?kind .
+                    FILTER (?kind NOT IN ("terraform", "cloudformation", "pulumi"))
+                } UNION {
+                    $this estate:appliedFrom/estate:sourceKind ?kind .
+                    FILTER (?kind NOT IN ("terraform", "cloudformation", "cdk", "pulumi"))
+                }
             }""" ;
     ] .
 

@@ -88,17 +88,17 @@ in a network is not a class either: it is the resource's `networkRole` (section 
 
 A product or capability that delivers value to its users: its Environments, and the Components
 deployed into them or applied for it. Not a single deployable, which is a Component, and not what it
-runs on: its Deployed Instances run on Deployed Resources, listed by States provisioned for its own
-Environments, for Core Infrastructure, for the Application itself, such as one holding its DNS zone,
-or for one Deployed Instance, such as one holding its queue. An Application needs no repository of
-its own: it is named where it is composed and deployed.
+runs on: its Deployed Instances run on Deployed Resources, which are for its own Environments, for
+Core Infrastructure, for the Application itself, such as its DNS zone, or for one Deployed Instance,
+such as its queue. An Application needs no repository of its own: it is named where it is composed
+and deployed.
 
 Which Components an Application is made of is not stated on it. They are those its Environments'
-Instances are `instantiatedFrom`, and those a State provisioned for it, for one of its Environments,
-or for one of its Instances is `appliedFrom`. A library that is never deployed is part of no
-Application, because it would otherwise be part of several; the libraries an Application uses are
-found by following `requires`. Shared infrastructure code, whose States are for a Core
-Infrastructure, is part of none.
+Instances are `instantiatedFrom`, those a State provisioned for it, for one of its Environments, or
+for one of its Instances is `appliedFrom`, and those a Declared Resource provisioned for one of
+these is `partOf`. A library that is never deployed is part of no Application, because it would
+otherwise be part of several; the libraries an Application uses are found by following `requires`.
+Shared infrastructure code, which is for a Core Infrastructure, is part of none.
 
 ### Component
 
@@ -113,18 +113,19 @@ Component. What one path holds for one kind is one Component, so software and a 
 directory are two, and two programs built from one path are one.
 
 The kind says what a Component can have. Only a `code` Component is built. Only a Component of
-another kind has States and Declared Resources. A Deployed Instance is `instantiatedFrom` Components
-of kind `code`, `kubernetes`, and `helm` only.
+another kind has Declared Resources, and only one of kind `terraform`, `cloudformation`, `cdk`, or
+`pulumi` has States. A Deployed Instance is `instantiatedFrom` Components of kind `code`,
+`kubernetes`, and `helm` only.
 
 It carries its `name`, the `componentPath` it is at, and the `packageName` its own manifest
 declares, where it declares one, by which uses of it in other Repositories are matched to it. Code
 that moves to another folder is a new Component there (see *Identity and keys*).
 
-Not a running copy, which is a Deployed Instance. Not what applying it made, which its States
-record. Not a Repository, which may hold several, and not a Pipeline, which builds or applies it.
-Not a values file or a variable file, which only sets what a Component is applied with. Not code no
-Repository in the estate holds, such as a public database image, a public chart, or a package from a
-public registry.
+Not a running copy, which is a Deployed Instance. Not what applying it made, which is Deployed
+Resources and Deployed Instances. Not a Repository, which may hold several, and not a Pipeline,
+which builds or applies it. Not a values file or a variable file, which only sets what a Component
+is applied with. Not code no Repository in the estate holds, such as a public database image, a
+public chart, or a package from a public registry.
 
 ### Environment
 
@@ -133,11 +134,12 @@ across whatever clouds, accounts, and clusters it spans. Nothing structural defi
 Application has its own, so shop dev and checkout dev are two Environments. An Environment does not
 run; its Deployed Instances do.
 
-Two things say a resource serves an Environment: a State applied for the Environment lists it, or
-the Environment's Instances run on it. Connecting is not membership: a resource an Instance only
-`connectsTo` is not the Environment's for that. A Deployed Instance deployed into it has the
-Environment in its key; a file name, a pipeline stage, a tag, or an account name is the evidence for
-which Environment that is, confirmed where that evidence is only a naming convention.
+Two things say a resource serves an Environment: it is `provisionedFor` the Environment, itself or
+through its State, or the Environment's Instances run on it. Connecting is not membership: a
+resource an Instance only `connectsTo` is not the Environment's for that. A Deployed Instance
+deployed into it has the Environment in its key; a file name, a pipeline stage, a tag, or an account
+name is the evidence for which Environment that is, confirmed where that evidence is only a naming
+convention.
 
 Its `environmentTier` says what kind of context it is, one of `production`, `staging`,
 `development`, or `sandbox`, where an agent has confirmed it. It is never read from the
@@ -151,10 +153,11 @@ as proof of it.
 
 ### Deployed Instance
 
-One deployment into one Scope: an Environment, or a Core Infrastructure for software the platform
-installs, such as an ingress controller or a CI runner. `checkout` in prod is one Deployed Instance
-even where it is deployed to two clusters: it `runsOn` each, and each cluster it is applied to
-separately has its own State.
+One deployment into one Scope, in one place. The Scope is an Environment, or a Core Infrastructure
+for software the platform installs, such as an ingress controller or a CI runner. The place is what
+the deployment targets: a cluster, a machine, a function. `checkout` in prod on an east cluster and
+on a west cluster is two Deployed Instances, because each has a version, a job that deploys it, and
+connections of its own. Both are `deployedInto` the one prod, so what is in prod is both.
 
 It is `instantiatedFrom` each Component it is a deployment of, at most one of each kind: its
 software, and the chart or manifests it was deployed with, where a Repository in the estate holds
@@ -198,11 +201,13 @@ its declaration gives, copied exactly.
 
 A program, as with CDK or Pulumi code, and a templated chart have no Declared Resources.
 
-It answers where the code for a thing is and what a change to that code could touch. Not a
-confirmation that anything exists: what was made of it is a Deployed Resource `declaredAs` it. It
-has no cost, no owner of its own, and nothing it is provisioned for: the Team that maintains it is
-the owner of its Component. A role or service account a repository declares is a Declared Resource;
-the principal something acts as is an Identity `resolvedFrom` it.
+It answers where the code for a thing is and what a change to that code could touch. It may be
+`provisionedFor` an Application, one or more Environments, a Core Infrastructure, or a Deployed
+Instance, where no State says so (see *What a resource is for*), so what is declared for prod is
+known before anything is deployed. Not a confirmation that anything exists: what was made of it is a
+Deployed Resource `declaredAs` it. It has no cost and no owner of its own: the Team that maintains
+it is the owner of its Component. A role or service account a repository declares is a Declared
+Resource; the principal something acts as is an Identity `resolvedFrom` it.
 
 ### Deployed Resource
 
@@ -216,11 +221,12 @@ It is `madeBy` the State that lists it, where one does, and `declaredAs` the inn
 Repository holds for it, so what a module from elsewhere made is `declaredAs` the call. One block
 may be deployed as many.
 
-It is provisioned for nothing of its own: it is for what its State is provisioned for, and that
-one's owner is accountable for it. One `declaredAs` nothing is a gap in what the estate has read of
-the code, except where its Component is a program or a templated chart, or its State has no
-Component, where it is normal. One `madeBy` no State is still held, and its cost is reported as
-unattributed, never guessed.
+What it is for is what its State is provisioned for, and that one's owner is accountable for it. One
+no State lists, such as a load balancer a Kubernetes manifest caused, is `provisionedFor` what it
+serves directly (see *What a resource is for*). One `declaredAs` nothing is a gap in what the estate
+has read of the code, except where its Component is a program or a templated chart, or its State has
+no Component, where it is normal. One for nothing the estate can name is still held, and its cost is
+reported as unattributed, never guessed.
 
 Not a confirmation that the thing is running now, which is a query to the provider. Not an entry of
 a State that has no provider id, such as a generated password. Not a replica, pod, or task, a
@@ -231,29 +237,29 @@ Cloud Account, even where a module creates one: those are keyed by their own cla
 
 ### State
 
-The record a Component leaves when it is applied for one target, such as a provisioning tool's state
-file, a stack the provider holds, or a chart's release in a cluster. A later run for the same target
+The record an infrastructure tool keeps of what applying a Component for one target made: a
+provisioning tool's state file, or a stack the provider holds. A later run for the same target
 updates it, so a root applied once for dev and five times for prod has two States.
 
-A State is `appliedFrom` the one Component it was applied from, where one is known. One known before
-its code is read, or left by a chart nobody in the estate holds, has none; the second is normal. It
-is `provisionedFor` at most one Environment, Core Infrastructure, Application, or Deployed Instance,
-and the Deployed Resources it lists are `madeBy` it. Applying a chart or Kubernetes manifests leaves
-a State too, which lists the cloud resources that application caused, such as a load balancer or a
-volume.
+A State is `appliedFrom` the one Component it was applied from, where one is known. It is
+`provisionedFor` at most one Environment, Core Infrastructure, Application, or Deployed Instance,
+and the Deployed Resources it lists are `madeBy` it. It carries a `sourceKind`, the tool that keeps
+the record: `terraform`, `cloudformation`, or `pulumi`. A `cdk` Component's State is
+`cloudformation`, because that is what keeps it.
+
+A chart, a directory of Kubernetes manifests, and what a deployment controller applies leave no
+State. What they put in a cluster is a Deployed Instance, and no record of theirs lists what a
+provider made because of them.
 
 A State exists once the location of its record is known, before its contents are read and whether or
 not what it is for is known: a state file found with no code is one. Until they are, what it made is
-reported as not read, never as nothing. Where no location is known, no State exists, and the
-Component is reported as having no State found, never as not applied; what it is applied into is
-answered from the Pipeline job that applies it.
-
-It holds where the parameters it was applied with come from (see *States and their
-records*), so the settings of two States of one Component can be compared. It holds no parameter's
-name and no value.
+reported as not read, never as nothing. Where no location is known for infrastructure code that
+leaves one, no State exists, and the Component is reported as having no State found, never as not
+applied; what it is applied into is answered from the Pipeline job that applies it.
 
 Not the code, which is a Component. Not a new record for every run. Not a Pipeline, which applies a
-Component. Not Core Infrastructure, which is what shared things are for.
+Component. Not a Deployed Instance, which is software deployed somewhere. Not Core Infrastructure,
+which is what shared things are for.
 
 ### Identity
 
@@ -384,7 +390,6 @@ asserted too; the annotation syntax does this, and section 7 requires it of ever
 | `requires` | Component | Component | |
 | `appliedFrom` | State | Component | |
 | `recordedIn` | State | Cloud Account, Declared Resource, Deployed Resource, External System | record location |
-| `parametersFrom` | State | Repository, Deployed Instance, Declared Resource, Deployed Resource, External System | file path or place in the store |
 | `madeBy` | Deployed Resource | State | |
 | `resolvedFrom` | Identity | Declared Resource | |
 | `declaredAs` | Deployed Resource | Declared Resource | |
@@ -399,7 +404,7 @@ asserted too; the annotation syntax does this, and section 7 requires it of ever
 | `builds` | Pipeline | Component | job, tag scheme |
 | `deliversTo` | Pipeline | Deployed Instance, Declared Resource, Deployed Resource, External System | job |
 | `pullsFrom` | Deployed Instance | Deployed Instance, Declared Resource, Deployed Resource, External System | image reference, pull secret name |
-| `provisionedFor` | State | Environment, Core Infrastructure, Application, Deployed Instance | |
+| `provisionedFor` | State, Declared Resource, Deployed Resource | Environment, Core Infrastructure, Application, Deployed Instance | |
 | `runsOn` | Deployed Instance | Declared Resource, Deployed Resource, External System | |
 | `within` | Declared Resource, Deployed Resource, Identity, Cloud Account | Cloud Account, Declared Resource, Deployed Resource | |
 | `connectsTo` | Runtime | Runtime, External System | |
@@ -487,33 +492,17 @@ code that declares the resource has been read. When a State stops listing a reso
 is invalidated, never deleted, so what it was made by stays known. A Deployed Resource reported only
 by the provider, such as a line in a billing export, has none.
 
-`provisionedFor` runs from a State to the one Environment, Core Infrastructure, Application, or
-Deployed Instance it was applied for. It is the first of these that fits, so that two readers with
-the same evidence name the same one:
-
-1. A **Deployed Instance**, where the State is applied as part of deploying that Instance alone,
-   such as one holding its queue.
-2. A **Core Infrastructure**, where the State's Component is shared infrastructure code, kept for no
-   single Application, however few Environments use what it makes (see *Core Infrastructure*).
-3. An **Environment**, where the State is applied for one Environment of one Application.
-4. An **Application**, where the State is applied once for the whole Application, such as one
-   holding its DNS zone.
-
-Where none fits, or what would say so has not been read, the State has no `provisionedFor` until a
-practitioner confirms one, and what it is for is reported as not known, never guessed from a name,
-an account, or which workloads use what it lists. What it lists is still `madeBy` it, but cost and
-ownership stop at the State. Everything a State lists is for the one thing the State is for: nothing
-in it is for anything narrower. Nothing is provisioned for a Component.
+`provisionedFor` runs from a State to the one thing it was applied for, and everything the State
+lists is for that one: nothing in it is for anything narrower (see *What a resource is for*).
 
 `recordedIn` runs from a State to what holds its record now: the bucket or other resource a state
-file is kept in; an External System, for a hosted service that keeps it; the Cloud Account, for a
-stack the provider holds; or the cluster, for a chart's release or applied manifests. It is how the
-States kept in a resource are found. Its Record carries `recordLocation`, the place in that holder
-as the tool's configuration writes it, exactly as written and never normalized. A location assembled
-from several files cites each. A part no cited file sets is not filled in: the State waits, as any
-value computed from unread variables does, until it is read or confirmed. Where the holder is not in
-the estate, the State has no `recordedIn`, still has its `recordAddress`, and the holder is reported
-as not read.
+file is kept in; an External System, for a hosted service that keeps it; or the Cloud Account, for a
+stack the provider holds. It is how the States kept in a resource are found. Its Record carries
+`recordLocation`, the place in that holder as the tool's configuration writes it, exactly as written
+and never normalized. A location assembled from several files cites each. A part no cited file sets
+is not filled in: the State waits, as any value computed from unread variables does, until it is
+read or confirmed. Where the holder is not in the estate, the State has no `recordedIn`, still has
+its `recordAddress`, and the holder is reported as not read.
 
 A record that moves to another address is a new State there, and the old State is invalidated (see
 *Identity and keys*).
@@ -524,16 +513,42 @@ disagree. Nothing about it is recorded, and the Component is one with no State f
 it made is in the estate only where the provider reports it or a practitioner confirms it, with no
 `madeBy`, and its cost is unattributed. Once the record is kept in a shared place, the State exists.
 
-`parametersFrom` runs from a State to each place outside the job that applies it that its parameters
-come from; its inverse is `parametersTo`. The target says which: a Repository, for a file the State
-was applied with, such as a variable file or a values file; and otherwise a store outside a
-Repository, such as a CI system's variables or a parameter store. Its Parameter Source carries the
-`parameterLocation`: the file's path, or the place in the store. Parameters the applying job passes
-itself are read from that job, which `applies` names. No parameter's name or value is held here:
-they are read from these places when they are needed.
+The settings a State was applied with are read from the job that `applies` it, which names the files
+and stores it takes them from. The settings of a Deployed Instance are read the same way, from what
+`deploys` it.
 
 A record's holder is in the estate as any resource is. A record often holds secret values, so
 whatever can read its holder can read every State `recordedIn` it.
+
+### What a resource is for
+
+`provisionedFor` runs from a State, a Declared Resource, or a Deployed Resource to what it is for.
+It is the first of these that fits, so that two readers with the same evidence name the same one:
+
+1. A **Deployed Instance**, where it is applied as part of deploying that Instance alone, or serves
+   that Instance alone, such as its queue or its load balancer.
+2. A **Core Infrastructure**, where its Component is shared infrastructure code, kept for no single
+   Application, however few Environments use what it makes (see *Core Infrastructure*).
+3. An **Environment**, where it is applied for one Environment of one Application, or serves several
+   of its Instances.
+4. An **Application**, where it is applied once for the whole Application, such as its DNS zone.
+
+A State has at most one, and it covers what it lists and the blocks of the Component it is
+`appliedFrom` and of the modules that Component uses. What a State that is for something covers has
+no `provisionedFor` of its own, so there are never two answers; one asserted before that State was
+known is then invalidated. The others state theirs directly. A Declared Resource may be for several
+Environments, because one block may be applied for each; a Deployed Resource is for at most one
+thing.
+
+What a Deployed Resource is for is read in this order: its own `provisionedFor`; what the State it
+is `madeBy` is `provisionedFor`; and what its declaration is `provisionedFor`, where that is one
+thing. A declaration for dev and prod does not say which of the two one load balancer is in, so the
+load balancer says it itself, from what the provider reports of it, such as the cluster and
+namespace its controller tagged it with.
+
+Where none of these is known, what the thing is for is reported as not known until a practitioner
+confirms it, never guessed from a name, an account, or which workloads use it. Cost and ownership
+stop there. Nothing is provisioned for a Component.
 
 ### Placement
 
@@ -547,22 +562,23 @@ confirmed it.
 
 `deploys` runs from what rolls software out to the Deployed Instance it rolls out: a Pipeline, or a
 deployment controller, which is itself a Deployed Instance that picks up what a Repository declares
-and rolls it out. `applies` runs from the same two to the State they update when they apply a
-Component for a target. A job that installs a chart does both: it `deploys` the Instance and
-`applies` the State the chart's release leaves. So what changes a Deployed Resource is reached
-through the State it is `madeBy`, and two Pipelines that apply two roots for one Core Infrastructure
-are told apart. What deploys an Environment is what `deploys` the Instances `deployedInto` it and
-what `applies` the States `provisionedFor` it.
+and rolls it out. `applies` runs from the same two to what they apply: the State they update when
+they apply infrastructure code for a target, or the `kubernetes` or `helm` Component itself, which
+leaves no State. One job may do both: one that installs a chart `applies` the chart and `deploys`
+the software in it, and one that applies a root which rolls out a function `applies` the State and
+`deploys` the function. So what changes a Deployed Resource is reached through the State it is
+`madeBy`, the Instance it is for, or the Component its declaration is `partOf`, and two Pipelines
+that apply two roots for one Core Infrastructure are told apart. What deploys an Environment is what
+`deploys` the Instances `deployedInto` it and what `applies` the States `provisionedFor` it.
 
-Where no State is found for what a job applies, `applies` ends at the Component, and the target is a
-read of the cited job. Once the State is known, that relation is invalidated and one to the State is
-asserted. Both relations carry, from a Pipeline, the job and the variables the job sets, such as one
-that selects what it deploys.
+Where no State is found for infrastructure code a job applies, `applies` ends at its Component too,
+and the target is a read of the cited job. Once the State is known, that relation is invalidated and
+one to the State is asserted. Both relations carry, from a Pipeline, the job and the variables the
+job sets, such as one that selects what it deploys.
 
 What only reacts to something already applied in a cluster neither `deploys` nor `applies`. A
-controller that makes a load balancer a chart asks for is not its maker, because the load balancer
-is `madeBy` the State the chart left; and an operator that starts a database a chart asks for does
-not deploy it, because whatever applied the chart does.
+controller that makes a load balancer a manifest asks for is not what deploys it, and an operator
+that starts a database a chart asks for does not deploy it: whatever applied the chart does.
 
 `deployedFrom` carries the declared version. Where a file in the Repository states which version to
 deploy, its Declared Version holds the path, the field, the commit it was read at, and the value
@@ -590,9 +606,9 @@ the registry's.
 `runsOn` is what an Instance runs on: a cluster, a virtual machine, a function runtime, or a machine
 the organization runs outside every Cloud Account, an External System whose provider is
 `on-premises`. The deployment names it, as the kube context, cluster, or service it targets, and the
-Instance carries each such target as a `deployTarget`, exactly as written and cited, wherever the
-deployment states it. A target no cited file sets, such as a variable the CI system holds, is asked,
-and the answer is a confirmation.
+Instance carries it as its one `deployTarget`, exactly as written and cited. It is part of the
+Instance's key, so an Instance whose target no cited file sets, such as a variable the CI system
+holds, waits until the target is asked and confirmed.
 
 It ends at the Deployed Resource where a State or the provider has reported one. Until then it may
 end at the Declared Resource the deployment names, so an Instance is never shown as running on
@@ -600,10 +616,9 @@ nothing and a declared cluster is never shown as empty, and the answer says it r
 declaration. Once a State lists what that declaration made, `runsOn` ends at that Deployed Resource.
 Either counts the same in deciding what serves an Environment.
 
-One Instance may run in several places. Deployed to two clusters in one Scope, it has a `runsOn` to
-each and a Declared Version for each file that states one. Where each cluster is applied separately,
-each application is its own State, and the version on a cluster is found from that State and the
-files it was applied with, so two clusters on different versions show as two States of one Instance.
+An Instance runs in one place. Software deployed to two clusters in one Environment is two
+Instances, each with its own `deployTarget`, `runsOn`, Declared Version, and what `deploys` it, so
+two clusters on different versions are two Instances that say so.
 
 Where a deployment names several resources one inside another, `runsOn` ends at the most specific
 among them. A Kubernetes workload `runsOn` its cluster, never its namespace, because neither the
@@ -643,10 +658,10 @@ confirming, never as an owner stated for that Component.
 
 **The Team accountable for what runs** is a separate answer: the owner of the Application a Deployed
 Instance runs in. A Deployed Resource has no owner of its own: the Team accountable for it is the
-owner of what its State is provisioned for, and what a State provisioned for one Deployed Instance
-made has the same owner as that Instance. A Declared Resource has none either: the Team that
-maintains it is the owner of its Component, which may differ from the Team accountable for what it
-made. An Environment's owner and a Pipeline's are derived from their Application and Repository.
+owner of what it is for (see *What a resource is for*), and what is for one Deployed Instance has
+the same owner as that Instance. A Declared Resource has none either: the Team that maintains it is
+the owner of its Component, which may differ from the Team accountable for what it made. An
+Environment's owner and a Pipeline's are derived from their Application and Repository.
 
 ### Access
 
@@ -948,17 +963,17 @@ then what observes the thing is reported as not known.
 
 **A key is what independent readings agree on, and nothing another repository would have to say
 first.** A parent is in a key when two readings of different repositories must agree on it to
-produce the same entity; otherwise it is a relation. Nothing infrastructural is in the key of
-anything practitioners name: a cluster or account name would put "cluster" in identifiers read by
-people who think "prod". A State's key is the address of its record, which may hold both, because
-the record is what its readers agree on.
+produce the same entity; otherwise it is a relation. An Application and an Environment are never
+keyed by where they run: prod is one Environment on however many clusters. A Deployed Instance is,
+because the place is what tells two of them apart, and a State is keyed by the address of its
+record.
 
 | Class | Key |
 |---|---|
 | Application | its identifying name at key establishment |
 | Environment | its asserted Application name and its identifying name at key establishment |
 | Component | the Repository that holds it, its kind, and the path it is at |
-| Deployed Instance | its Scope's established key and its deployed name at key establishment |
+| Deployed Instance | its Scope's established key, its deployed name at key establishment, and its deploy target |
 | Repository | its canonical remote |
 | Pipeline | its Repository and its definition path |
 | Core Infrastructure | its Repository and the name of its target, where it has one |
@@ -981,11 +996,16 @@ the old path, such as an owner, is not carried to the new one: it is confirmed a
 
 **A State is keyed by the address of its record.** The address, its `recordAddress`, is one string,
 written the way the tool that keeps the record identifies it: the location a root's backend names;
-the account, region, and stack name, for a stack the provider holds; the cluster, namespace, and
-release name, for a chart installed as a release; or the cluster, namespace, and the path applied,
-for manifests applied with no release record. No Component is in the key, so it is the same whether
-or not the State's code is known. A record that moves to another address is a new State there. The
-old one is invalidated, and what it listed is `madeBy` the new one once that is read.
+or the account, region, and stack name, for a stack the provider holds. No Component is in the key,
+so it is the same whether or not the State's code is known. A record that moves to another address
+is a new State there. The old one is invalidated, and what it listed is `madeBy` the new one once
+that is read.
+
+**A Deployed Instance is keyed by its Scope, its name, and its target.** The target is the
+`deployTarget`, as the deployment writes it, in the key even where there is only one, so the key
+does not depend on whether a second place has been read. Software deployed to another cluster is
+another Instance there. The provider's name for the cluster is not used, because it is known only
+once a State or the provider reports it.
 
 **A Declared Resource is keyed by its Component and its address within it.** The Component's key
 holds the Repository, the source kind, and the path, so two roots in one Repository never share one.
@@ -1094,17 +1114,17 @@ merging by a matching name or alternate name. Installation-local identifiers and
 are outside the contract.
 
 Changing a Repository's actual canonical location, a Core Infrastructure's target, a Deployed
-Instance's Scope, or an Identity's or Cloud Account's provider identifier is an identifying-input
-change, not a descriptive rename. Where the provider's identifier is built from a name, as a role's
-is, changing that name changes the identifier: what the provider then reports is another Identity,
-and neither is an alias of the other. One deleted and created again under the same identifier has
-the same key, and whether the policies that named it still apply is a read of the provider. So is
-moving a Component to another path or a State's record to another address, for which *Identity and
-keys* gives the treatment: what is at the new place is a new entity, and the old one is invalidated
-or read again. The others require separately specified identity-transition treatment or an explicit
-refusal. They must not silently rekey or merge entities under the rename rule. Changing a
-Repository's access spelling or transport while preserving its canonical remote is not a location
-change. This specification adds no automatic migration for identifying-input changes.
+Instance's Scope or deploy target, or an Identity's or Cloud Account's provider identifier is an
+identifying-input change, not a descriptive rename. Where the provider's identifier is built from a
+name, as a role's is, changing that name changes the identifier: what the provider then reports is
+another Identity, and neither is an alias of the other. One deleted and created again under the same
+identifier has the same key, and whether the policies that named it still apply is a read of the
+provider. So is moving a Component to another path or a State's record to another address, for which
+*Identity and keys* gives the treatment: what is at the new place is a new entity, and the old one
+is invalidated or read again. The others require separately specified identity-transition treatment
+or an explicit refusal. They must not silently rekey or merge entities under the rename rule.
+Changing a Repository's access spelling or transport while preserving its canonical remote is not a
+location change. This specification adds no automatic migration for identifying-input changes.
 
 [Portable rename conformance scenarios](../conformance/rename-continuity.md) specify before/after
 and import/export checks for Application, Component, Environment, Deployed Instance, Repository,
@@ -1115,27 +1135,25 @@ Core Infrastructure, Identity, and Cloud Account.
 **A detail is keyed by the relation it reifies**, meaning its source's key, the relation, and its
 target's key, and, where one relation can have several details, by what tells them apart: the job
 for a `triggers`, `deploys`, `applies`, `builds`, `deliversTo`, `runsAs`, or `restoresFrom`, the
-secret path for a `readsSecretsFrom`, the path and field for a `deployedFrom`, the location for a
-`parametersFrom`, and the copy kind and what configures it, with its job, where it has one, for a
-`copiedTo`. An `observedBy` or `pullsFrom` has at most one detail. A detail is named by an
-identifier derived from its key, never a blank node, so two graphs that say the same thing about one
-relation merge into one detail.
+secret path for a `readsSecretsFrom`, the path and field for a `deployedFrom`, and the copy kind and
+what configures it, with its job, where it has one, for a `copiedTo`. An `observedBy` or `pullsFrom`
+has at most one detail. A detail is named by an identifier derived from its key, never a blank node,
+so two graphs that say the same thing about one relation merge into one detail.
 
 **An individual's identifier is relative: its kind and key, resolved under a base.** For example
-`deployed_instance/shop/prod/user-svc`. A serialization sets `@base`, and how an implementation
-chooses its base is its own. Two graphs of one estate merge by kind and key with no identifier
-rewritten, because keys are derived and the base is a prefix.
+`deployed_instance/shop/prod/user-svc/prod-east`. A serialization sets `@base`, and how an
+implementation chooses its base is its own. Two graphs of one estate merge by kind and key with no
+identifier rewritten, because keys are derived and the base is a prefix.
 
 ## 7. Constraints
 
-**No Deployed Instance or State is for two things, so Environments never overlap.** A
-Deployed Instance is in exactly one Scope, by its key. A State is `provisionedFor` at most one of an
-Environment, a Core Infrastructure, an Application, or a Deployed Instance; one provisioned for an
-Application is in no Environment. What a State lists is for what the State is for, and is
-provisioned for nothing of its own. Use across Environments is `connectsTo`, never shared
-membership, and a `connectsTo` from one Environment into another is a gap worth surfacing. A
-Deployed Resource `madeBy` no State is for nothing the estate can name, which is a gap, not an
-error.
+**No Deployed Instance, State, or Deployed Resource is for two things, so Environments never
+overlap.** A Deployed Instance is in exactly one Scope and one place, by its key. A State, and a
+Deployed Resource no State covers, is `provisionedFor` at most one of an Environment, a Core
+Infrastructure, an Application, or a Deployed Instance; one provisioned for an Application is in no
+Environment. Use across Environments is `connectsTo`, never shared membership, and a `connectsTo`
+from one Environment into another is a gap worth surfacing. A resource for nothing the estate can
+name is a gap, not an error.
 
 Further constraints, each to be stated as a SHACL shape. The ones about details are checked today as
 SPARQL 1.2 queries, until SHACL 1.2 is published:
@@ -1155,8 +1173,10 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
   `code`, `kubernetes`, or `helm`.
 - Every Component has exactly one `sourceKind` and is `implementedIn` exactly one Repository.
 - Only a Component of kind `code` is the target of a `builds`. Only a Component of another kind is
-  the target of an `appliedFrom` or a `partOf`, and no State or Declared Resource has the kind
-  `code`.
+  the target of a `partOf` or an `applies`, and only one of kind `terraform`, `cloudformation`,
+  `cdk`, or `pulumi` of an `appliedFrom`.
+- A State's `sourceKind` is `terraform`, `cloudformation`, or `pulumi`, and no Declared Resource's
+  is `code`.
 - A Declared Resource is `partOf` exactly one Component, whose `sourceKind` it carries and whose
   Repository it is `declaredIn`.
 - A Component has exactly one `componentPath`, and a State exactly one `recordAddress`: each is part
@@ -1166,12 +1186,17 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
 - A Pipeline that `deploys` an Instance is in one of the Repositories the Instance is
   `deployedFrom`, and one that `applies` a State `provisionedFor` an Environment is in one of the
   Repositories the Environment is `deployedFrom`.
-- `applies` never ends at a Component of kind `code`.
+
 - `ownedBy` targets only a Team.
 - A `readsSecretsFrom` carries no secret value, and no key carries one.
 - A Deployed Resource has at most one `declaredAs` with no `prov:invalidatedAtTime`, and at most
   one `madeBy` with no `prov:invalidatedAtTime`.
-- Only a State is `provisionedFor` anything.
+- Only a State, a Declared Resource, or a Deployed Resource is `provisionedFor` anything.
+- A Deployed Resource is `provisionedFor` at most one thing, and nothing where the State it is
+  `madeBy` is `provisionedFor` one. A Declared Resource is `provisionedFor` nothing where a State
+  `appliedFrom` its Component, or from one that `requires` it, is `provisionedFor` something.
+- A Deployed Instance has exactly one `deployTarget` and at most one `runsOn` with no
+  `prov:invalidatedAtTime`.
 - `runsOn` ends at an External System only where its provider is `on-premises`. A `deployTarget` is
   a string carried as written.
 - Nothing is `copiedTo` itself.
@@ -1181,7 +1206,7 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
   Instance. One with none is a gap, not an error.
 - A State has at most one `recordedIn` with no `prov:invalidatedAtTime`.
 - A `recordedIn` has a Record, and the Record carries exactly one `recordLocation`.
-- A `parametersFrom` carries no parameter name and no value, and never ends at a Pipeline.
+
 - A Declared Resource that `trusts` anything declares a principal. No check states this yet, because
   what a block declares is its `resourceType`, as its source spells it.
 - Only an Identity is `resolvedFrom`, its target is a Declared Resource, and it has at most one
@@ -1234,19 +1259,19 @@ says that the estate's sources do not record it.
 ## 9. Cost
 
 Cost adds no terms. Cost rows are not in the estate. A row lands on a Deployed Resource by its
-provider's full name and climbs through the State it is `madeBy` to what that State is provisioned
-for; a charge that belongs to no resource (a commitment, support, a credit, tax) lands on the Cloud
-Account billed for it. A row for a resource no State lists is still a Deployed Resource, reported by
-the provider's billing: its cost stays on the Cloud Account it is `within` and is reported as
-unattributed, never guessed. A row for a resource of a State whose purpose is not known climbs to
-that State and stops there. Cost climbs two ways that answer different questions: by place, Instance
-to Environment to Application, "what does checkout's prod cost", or Instance to Core Infrastructure
-for software the platform installs; by software, Instance to Component, "what does `auth-svc` cost
-everywhere". A resource made by a State provisioned for an Application is in no Environment's cost:
-it joins the climb at the Application. A tag, or a controller's tag, is evidence for a relation the
-model already has. How cost shared through Core Infrastructure is split is decided downstream: the
-estate serves what each thing is provisioned for and its owner. A Deployed Resource `declaredAs`
-nothing still climbs through its State.
+provider's full name and climbs to what the resource is for, through the State it is `madeBy` where
+one lists it; a charge that belongs to no resource (a commitment, support, a credit, tax) lands on
+the Cloud Account billed for it. A row for a resource that is for nothing the estate can name is
+still a Deployed Resource, reported by the provider's billing: its cost stays on the Cloud Account
+it is `within` and is reported as unattributed, never guessed. A row for a resource of a State whose
+purpose is not known climbs to that State and stops there. Cost climbs two ways that answer
+different questions: by place, Instance to Environment to Application, "what does checkout's prod
+cost", or Instance to Core Infrastructure for software the platform installs; by software, Instance
+to Component, "what does `auth-svc` cost everywhere". A resource for an Application is in no
+Environment's cost: it joins the climb at the Application. A tag, or a controller's tag, is evidence
+for a relation the model already has. How cost shared through Core Infrastructure is split is
+decided downstream: the estate serves what each thing is provisioned for and its owner. A Deployed
+Resource `declaredAs` nothing still climbs to what it is for.
 
 `declaredAs` is not how cost is attributed but how a change reaches it: the Declared Resources a
 change to the code touches, and the Deployed Resources `declaredAs` them, are the spend the change
@@ -1343,10 +1368,10 @@ that `checkout` in dev and `checkout` in prod are the same software. Public pack
 because dependency tools already cover them. What is given up is telling apart two programs built
 from one path, such as an API and a worker.
 
-**Infrastructure code is a Component, and what applying it made is a State.** A root, a module, and
-a chart are code like any other, and a change to one is traced the same way. An earlier draft had
-one class for a root applied with one configuration, which joined the code to the applied thing: one
-root applied for two targets was two of them, and the code itself was nowhere. The word it used,
+**Infrastructure code is a Component, and the record of applying it is a State.** A root, a module,
+and a chart are code like any other, and a change to one is traced the same way. An earlier draft
+had one class for a root applied with one configuration, which joined the code to the applied thing:
+one root applied for two targets was two of them, and the code itself was nowhere. The word it used,
 "stack", names the applied thing in more than one tool, so it names neither class here.
 
 **A Component, a State, and a Team are keyed by where or what they are now.** Two readers of one
@@ -1363,8 +1388,8 @@ estate. With the Component in the key, one record would have two identities acro
 code is found.
 
 **Which Components an Application is made of is derived.** They follow from what its Instances are
-instantiated from and what its States were applied from. A stored membership would repeat that and
-could disagree with it.
+instantiated from, what its States were applied from, and what declares the resources that are for
+it. A stored membership would repeat that and could disagree with it.
 
 **The owner a code owners file gives is not stored.** The file is in a known place and is one read,
 so a stored copy is a reading that goes stale. An owner a practitioner or a catalog states is in no
@@ -1525,13 +1550,26 @@ Rejected: a noun for what `provisionedFor` names, such as "home" or "parent", wh
 something else; and usage as what a thing is for, which moves a database's cost to another service
 the day that service first connects to it.
 
-**Only a State is provisioned for something.** A boundary inside a root, such as a module call made
-for one deployable, needs a reading of what that call is for that nothing in the code states, and
-gives a second answer that can disagree with the State's. A team that wants a resource charged to
-one deployable declares it in a root of that deployable's own. Cost then climbs from a Deployed
-Resource through the State that lists it, with no declaration on the way, so it climbs the same
-whether or not the code has been read. Rejected: the innermost boundary, which moves cost by a
-reading of intent; and proposing what a declaration is for from which workloads use it.
+**A State answers for what it lists, and a resource with no State answers for itself.** A boundary
+inside a root, such as a module call made for one deployable, needs a reading of what that call is
+for that nothing in the code states, and gives a second answer that can disagree with the State's. A
+team that wants a resource charged to one deployable declares it in a root of that deployable's own.
+What Kubernetes manifests cause has no such record, so what it is for is stated on it, or on its
+declaration where that is for one thing. Rejected: the innermost boundary inside a State, which
+moves cost by a reading of intent; and a State for each application of a chart or of manifests,
+which has an address and contents nothing keeps, only to carry that one relation.
+
+**A State is infrastructure code's record, and software deployed is an Instance.** The two answer
+different questions: what did this code create, and what is deployed where. A release a cluster
+keeps lists the cluster's own objects, not what a provider made, so it answers the second.
+
+**One deployment in one place is one Instance.** With one Instance on several clusters, a version, a
+connection, and a job could not be said of the cluster they hold for. How many there are in prod is
+still a count of what is `deployedInto` it.
+
+**Where settings come from is read from the job.** The job that deploys an Instance or applies a
+State names the files and stores its settings come from, and the job is already reached. Rejected: a
+relation from a State to each place its parameters came from, which repeats the job's own file.
 
 **A block and what it made are not walked as one thing.** Walking them as one let an answer ignore
 which kind of evidence an estate held, and was safe while each target had a declaration of its own.
@@ -1555,8 +1593,7 @@ change once the provider's full name is read.
 
 **The declared version is on `deployedFrom`, not `deploys`.** Which version is declared is a fact of
 the Repository an Instance is deployed from, whoever applies it. On `deploys` it was missing
-wherever a deployment controller rolls out, and one Instance in several places could not state each
-version.
+wherever a deployment controller rolls out.
 
 **`deploys` and `applies` are two relations.** Rolling software out and applying infrastructure code
 are different acts on different things. An earlier draft had one relation that ended at what the
@@ -1583,9 +1620,9 @@ service in it is a workload, which the Deployed Instance already stands for.
 would remove the hierarchy practitioners work in, and what several Applications' environments share
 is Core Infrastructure, which the model already has.
 
-**Nothing infrastructural in a key.** A key derived from the deploy boundary would put "cluster" in
-every identifier read by people who think "prod". A State is the exception, because it is a tool's
-record and its address is how every reader identifies it.
+**An Environment is not keyed by its cluster, and an Instance is.** A key derived from where it runs
+would make prod a different Environment on each cluster and after each move. An Instance is one copy
+in one place, so the place is part of which one it is.
 
 **A network is a role on a resource, not a class.** A network has the key, the one thing it is
 provisioned for, the declaration, the provider id, and the relations of any other resource, and one
@@ -1625,11 +1662,11 @@ a routing reading true at one moment, which belongs in the query that reads the 
 storing it would store a threshold. Whether a connector is a peering, a transit attachment, a
 tunnel, or a dedicated link is its type, one read of its cited declaration, and no walk turns on it.
 
-**Region is a value on a resource, not part of a key, a class, or a reading of the provider id.**
-Nothing infrastructural is in a key. Some providers write the region into a resource's id and
-others do not, so reading it from the id gives two readers two answers. A Region class would be an
-entity with a name and nothing else. A resource does not change region without being replaced, so
-a copied value does not go stale.
+**Region is a value on a resource, not part of a key, a class, or a reading of the provider id.** A
+region is where a resource is, not which one it is. Some providers write the region into a
+resource's id and others do not, so reading it from the id gives two readers two answers. A Region
+class would be an entity with a name and nothing else. A resource does not change region without
+being replaced, so a copied value does not go stale.
 
 **A resource in several regions carries each, not none.** An earlier draft gave a resource at most
 one region, and none where its declaration placed it in several. A database or bucket configured

@@ -19,28 +19,31 @@ tests it against estates other than the one it was first drawn from.
   region, zone, or environment tier, at most one network role and one tier, from its listed values;
   a Deployed Resource carrying only the values its Declared Resource carries; a subnet within at
   most one network; a warning for an account zone with no Cloud Account; a warning for a restore
-  from something that holds no recorded copy; what each kind of Component can have; and a State
-  provisioned for at most one thing. `check.py` checks that the shapes name only declared terms and
-  the values the vocabulary lists.
+  from something that holds no recorded copy; what each kind of Component can have; a State or a
+  Deployed Resource provisioned for at most one thing, and never both where one made the other; and
+  exactly one deploy target per Deployed Instance. `check.py` checks that the shapes name only
+  declared terms and the values the vocabulary lists.
 - To come in `estate-shapes.ttl`: SHACL for the rest of what OWL cannot state. Key derivation;
   exactly one Scope per Deployed Instance; relation endpoint classes; the rules every detail keeps,
   moved from SPARQL once SHACL 1.2 is published and a validator reads RDF 1.2; no individual
   `prov:Person` and no relation touching one; no value on a `readsSecretsFrom`; at most one current
-  `declaredAs` per Deployed Resource; at most one current `madeBy` per Deployed Resource and
-  `recordedIn` per State; values only from a property's listed set; `ownedBy` targeting only a Team;
-  a warning for a Restore that names a source with no recorded copy at its holder; validating
-  examples against the shapes.
+  `declaredAs` per Deployed Resource; at most one current `madeBy` per Deployed Resource,
+  `recordedIn` per State, and `runsOn` per Deployed Instance; values only from a property's listed
+  set; `ownedBy` targeting only a Team; a warning for a Restore that names a source with no recorded
+  copy at its holder; validating examples against the shapes.
 
 ## Competency questions and worked estates
 
 - A SPARQL query for each competency question, over the pointer set it names.
 - A primary worked estate: an application with a Component built in its own repository and deployed
   from a separate deploy repository, public software deployed from a public chart with the resources
-  its chart provisions, a production environment spanning two cloud accounts, a cluster provisioned
-  for Core Infrastructure, a deploy role and its trust, a secret read, observability identifiers per
-  instance, a shared library two Components require, a root applied for two targets, a database with
-  backups the provider keeps, an export to a bucket in another account, a replica in a second region
-  and a restore job for one backup, and a team that owns the Component.
+  its chart provisions, a production environment spanning two cloud accounts, one application on two
+  clusters in one environment at different versions, a load balancer that Kubernetes manifests
+  cause, a cluster provisioned for Core Infrastructure, a deploy role and its trust, a secret read,
+  observability identifiers per instance, a shared library two Components require, a root applied
+  for two targets, a database with backups the provider keeps, an export to a bucket in another
+  account, a replica in a second region and a restore job for one backup, and a team that owns the
+  Component.
 - Four archetypes: a single serverless function in one account; a large Kubernetes estate with a
   platform team and a service shared across applications; serverless on managed services with no
   cluster; virtual machines deployed by scripts with no pipeline. Any fact that has to be forced in
