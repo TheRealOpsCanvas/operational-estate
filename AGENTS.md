@@ -5,9 +5,10 @@ Instructions for AI agents working in this repository. Humans: see
 
 ## What this repository is
 
-Operational Estate is an open, vendor-neutral specification: an ontology of a software estate. It
-is a standard, not a product. Read [docs/spec/operational-estate.md](docs/spec/operational-estate.md) before
-changing anything, and [docs/competency-questions.md](docs/competency-questions.md) before proposing a term.
+Operational Estate is an open, vendor-neutral specification: an ontology of a software estate. It is
+a standard, not a product. Read [docs/spec/operational-estate.md](docs/spec/operational-estate.md)
+before changing anything, and [docs/competency-questions.md](docs/competency-questions.md) before
+proposing a term.
 
 ## How changes land
 
@@ -28,11 +29,12 @@ changing anything, and [docs/competency-questions.md](docs/competency-questions.
 
 ## Rules for the model
 
-- **Write against the problem, never a product.** No term, definition, example, or rationale names
-  a vendor's product, service, or storage. Examples use neutral names (`shop`, `checkout`,
-  `user-svc`).
+- **Write against the problem, never a product.** No term, definition, example, or rationale refers
+  to OpsCanvas, its products, or its storage. Another vendor's name is fine where it identifies a
+  real format, provider, or tool, such as `terraform`. Examples name an estate's own things
+  neutrally (`shop`, `checkout`, `user-svc`).
 - **A term needs a question.** A new class or relation comes with the competency question it
-  serves, written in the three parts competency-questions.md uses. A term no question needs is not
+  serves, written in the five parts competency-questions.md uses. A term no question needs is not
   added.
 - **State a term completely:** its definition, what it is not, its aliases, its key, its domain
   and range, its direction and inverse.
@@ -48,5 +50,5 @@ changing anything, and [docs/competency-questions.md](docs/competency-questions.
 - Plain declarative prose that states what is true. No narrative of how a decision was reached;
   alternatives considered go in the rationale appendix.
 - Wrap Markdown at 100 columns.
-- Class names are Title Case in prose (Service Instance) and PascalCase in the vocabulary
-  (`estate:ServiceInstance`); relations are camelCase (`runsOn`).
+- Class names are Title Case in prose (Deployed Instance) and PascalCase in the vocabulary
+  (`estate:DeployedInstance`); relations are camelCase (`runsOn`).

@@ -9,7 +9,8 @@ same values for each property that allows only a listed set.
 It parses the SHACL shapes and checks that every estate: term a shape names is in the vocabulary,
 and that every list of values a shape allows is the list the vocabulary declares. Last, it parses
 every Turtle example in the specification as RDF 1.2 and checks the rules every detail keeps, after
-proving on a broken example that each rule still fires.
+proving on a broken example that each rule still fires. It also reads every competency question and
+checks that its walk uses only relations the vocabulary allows and never leaves what it has reached.
 
 Run from the repository root:  python tools/check.py
 Exits non-zero, listing every finding, if anything fails.
@@ -31,6 +32,7 @@ VOCABULARY = ROOT / "ontology" / "estate.ttl"
 SHAPES = ROOT / "ontology" / "estate-shapes.ttl"
 SH = Namespace("http://www.w3.org/ns/shacl#")
 SPEC = ROOT / "docs" / "spec" / "operational-estate.md"
+QUESTIONS = ROOT / "docs" / "competency-questions.md"
 ESTATE = Namespace("https://w3id.org/operational-estate#")
 MATURITIES = {"draft", "stable"}
 
@@ -102,7 +104,7 @@ def main() -> int:
     annotation_properties = {p for p in graph.subjects(RDF.type, OWL.AnnotationProperty) if is_estate(p)}
 
     entity = ESTATE.Entity
-    groupings = {ESTATE.Software, ESTATE.Runtime, ESTATE.Scope}
+    groupings = {ESTATE.Runtime, ESTATE.Scope}
     entity_classes = {c for c in classes if entity in superclasses(graph, c) or c == entity}
 
     # Every term is documented, and every term but an annotation carries a maturity.
@@ -185,6 +187,7 @@ def main() -> int:
     check_against_spec(graph, classes, entity_classes, object_properties, inverses, set(detail_of.values()))
     check_shapes(graph, classes | object_properties | datatype_properties)
     check_examples()
+    check_walks(graph, entity_classes, object_properties)
 
     for message in findings:
         print(message)
@@ -208,7 +211,7 @@ def check_against_spec(
     # Classes: every heading under "## 4. Classes" is a class, and every leaf entity class has one.
     section = text.split("## 4. Classes", 1)[1].split("\n## ", 1)[0]
     headings = set(re.findall(r"^### (.+)$", section, flags=re.MULTILINE))
-    groupings = {ESTATE.Software, ESTATE.Runtime, ESTATE.Scope, ESTATE.Entity}
+    groupings = {ESTATE.Runtime, ESTATE.Scope, ESTATE.Entity}
     leaves = {label_of[c] for c in entity_classes - groupings}
     for heading in sorted(headings - set(class_by_label)):
         finding(f"spec: class '{heading}' has no class in the vocabulary")
@@ -340,14 +343,14 @@ BROKEN = """
 :p1 estate:deploys :i1 {| estate:job "unnamed" |} .
 :unasserted rdf:reifies <<( :p1 estate:deploys :i2 )>> ; estate:job "deploy-dev" .
 :two rdf:reifies <<( :p1 estate:deploys :i1 )>>, <<( :p1 estate:builds :s1 )>> .
-:plain rdf:reifies <<( :i1 estate:inScope :e1 )>> .
+:plain rdf:reifies <<( :i1 estate:deployedInto :e1 )>> .
 :wrong rdf:reifies <<( :i1 estate:readsSecretsFrom :v1 )>> ; estate:job "deploy-prod" .
 :i1 estate:readsSecretsFrom :v1 .
 :p1 estate:builds :s1 .
-:i1 estate:inScope :e1 .
+:i1 estate:deployedInto :e1 .
 :db1 estate:copiedTo :b1 .
 :db2 estate:copiedTo :b2 ~ :db2.b2.backup {| estate:copyKind "backup" |} .
-:db2 estate:copiedTo :b2 ~ :db2.b2.kindless {| estate:copyRegion "region-a" |} .
+:db2 estate:copiedTo :b2 ~ :db2.b2.kindless {| estate:configuredBy :plan1 |} .
 :orphan a estate:Copy .
 :p1 estate:restoresFrom :b2 ~ :p1.b2.restore-db2 {| estate:job "restore-db2" ; estate:restoresCopyOf :db2 |} .
 :pl a estate:Pipeline .
@@ -392,6 +395,57 @@ def check_examples() -> None:
         for rule, count in got.items():
             if count:
                 finding(f"spec: Turtle example {number} breaks '{rule}'")
+
+
+def check_walks(graph: Graph, entity_classes: set[URIRef], object_properties: set[URIRef]) -> None:
+    """Every question starts at a class, and each step of its walk joins on to what is reached."""
+    label_of = {str(graph.value(c, RDFS.label)): c for c in entity_classes}
+
+    def allows(prop: URIRef, axis: URIRef, cls: URIRef) -> bool:
+        named = members(graph, graph.value(prop, axis)) or set()
+        return bool(named & (superclasses(graph, cls) | {cls}))
+
+    text = QUESTIONS.read_text(encoding="utf-8")
+    for title, body in re.findall(r"^### (.+)\n((?:(?!^##).*\n?)*)", text, flags=re.MULTILINE):
+        if "**Estate returns.**" not in body:
+            continue
+        where = f"question '{title}'"
+        parts = {name: " ".join(value.split()) for name, value in re.findall(
+            r"^- \*\*(.+?)\.\*\*(.*?)(?=^- \*\*|\Z)", body, flags=re.MULTILINE | re.DOTALL)}
+        for name in ("Start with", "Walk", "Last mile", "Same for everyone"):
+            if name not in parts:
+                finding(f"{where}: has no '{name}'")
+        walk = parts.get("Walk", "")
+        if walk.startswith("None"):
+            continue
+        reached = {part.strip() for part in parts.get("Start with", "").split(":")[0].split(" or ")}
+        for name in sorted(reached - set(label_of)):
+            finding(f"{where}: starts with '{name}', which is no class's label")
+        steps = [step.strip() for step in re.split(r"(?:^| )\d+\. ", walk) if step.strip()]
+        if not steps:
+            finding(f"{where}: its walk has no steps")
+        for number, step in enumerate(steps, 1):
+            edges = []
+            for clause in step.split("; "):
+                found = re.fullmatch(r"(.+?) `(\w+)` (.+)", clause)
+                if not found:
+                    finding(f"{where}: step {number} '{clause}' is not a class, a relation, and classes")
+                    continue
+                source, relation, targets = found[1], ESTATE[found[2]], found[3].split(", ")
+                for target in targets:
+                    if source not in label_of or target not in label_of or relation not in object_properties:
+                        finding(f"{where}: step {number} names an unknown class or relation in '{clause}'")
+                    elif not (allows(relation, RDFS.domain, label_of[source]) and allows(relation, RDFS.range, label_of[target])):
+                        finding(f"{where}: step {number}: {found[2]} does not run from {source} to {target}")
+                    edges.append({source, target})
+            # Relations of one step may join on to each other, so take them until none is left to join.
+            while joined := [edge for edge in edges if edge & reached]:
+                reached |= set().union(*joined)
+                edges = [edge for edge in edges if not edge <= reached]
+                if not edges:
+                    break
+            for edge in edges:
+                finding(f"{where}: step {number}: {' and '.join(sorted(edge))} join on to nothing reached")
 
 
 if __name__ == "__main__":
