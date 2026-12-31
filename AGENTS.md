@@ -29,9 +29,10 @@ proposing a term.
 
 ## Rules for the model
 
-- **Write against the problem, never a product.** No term, definition, example, or rationale names
-  a vendor's product, service, or storage. Examples use neutral names (`shop`, `checkout`,
-  `user-svc`).
+- **Write against the problem, never a product.** No term, definition, example, or rationale refers
+  to OpsCanvas, its products, or its storage. Another vendor's name is fine where it identifies a
+  real format, provider, or tool, such as `terraform`. Examples name an estate's own things
+  neutrally (`shop`, `checkout`, `user-svc`).
 - **A term needs a question.** A new class or relation comes with the competency question it
   serves, written in the five parts competency-questions.md uses. A term no question needs is not
   added.
