@@ -342,10 +342,10 @@ relations out of a Pipeline.
 
 Something the estate references and nothing in it provisions: a tool a thing is observed by, such as
 Datadog or PagerDuty; a hosted destination a Pipeline delivers to, such as npmjs.org or Docker Hub;
-or something a runtime thing reaches beyond the estate, such as a hosted API a workload calls or
-the interconnection fabric a dedicated link lands on. Anything with a class of its own is not an
+or something a runtime thing reaches beyond the estate, such as a hosted API a workload calls or the
+interconnection fabric a dedicated link lands on. Anything with a class of its own is not an
 External System: a role is an Identity; a cluster, registry repository, or bucket is a Deployed
-Resource; an account is a Cloud Account; a fabric connection the estate declares is a Declared
+Resource; an account is a Cloud Account; a connection to a fabric the estate holds is a Deployed
 Resource; an API another Application in the estate serves is that Deployed Instance.
 
 A system the organization runs outside every Cloud Account, such as a database in its own data
@@ -440,7 +440,7 @@ asserted too; the annotation syntax does this, and section 7 requires it of ever
 | `runsAs` | Deployed Instance, Deployed Resource, Pipeline | Identity | job |
 | `assumes` | Workstation Identity | Identity | |
 | `actsOn` | Workstation Identity | Cloud Account, Deployed Resource | |
-| `trusts` | Identity | Pipeline, Repository, Identity, Deployed Resource | |
+| `trusts` | Identity | Repository, Identity, Deployed Resource | |
 | `ownedBy` | Application, Component, Repository, Core Infrastructure, Cloud Account | Team | |
 
 ### Containment
@@ -541,8 +541,8 @@ it made is in the estate only where the provider reports it or a practitioner co
 `trackedBy`. Once the record is kept in a shared place, the State exists.
 
 The settings a State was applied with are read from the job that `updates` it, which names the files
-and stores it takes them from. The settings of a Deployed Instance are read the same way, from what
-`deploys` it.
+and stores it takes them from. The settings of a Deployed Instance are read from the files it is
+`configuredIn`, and from the job that `deploys` it.
 
 A record's holder is in the estate as any resource is. A record often holds secret values, so
 whatever can read its holder can read every State `recordedIn` it.
@@ -606,11 +606,11 @@ A job that applies infrastructure code whose State is not known has no `updates`
 that State is kept is a question to ask. `updates`, and `deploys` from a Pipeline, carry the job and
 the variables the job sets, such as one that selects what it deploys.
 
-What only reacts to something already applied in a cluster `deploys` nothing for it. A
-controller that makes a load balancer a manifest asks for is not what deploys it, and an operator
-that starts a database a chart asks for does not deploy it: whatever applied the chart does. What a
-controller applies with no software in it, such as manifests that ask only for a load balancer, is
-joined to no controller, and what applied it is reported as not known.
+What only reacts to something already applied in a cluster does not deploy it. A controller that
+makes a load balancer a manifest asks for is not what deploys it, and an operator that starts a
+database a chart asks for does not deploy it: whatever applied the chart does. What a controller
+applies with no software in it, such as manifests that ask only for a load balancer, is joined to no
+controller, and what applied it is reported as not known.
 
 `configuredIn` runs from a Deployed Instance to each Repository its settings are written in, such as
 the values file a chart is deployed with or the manifest a deployment controller picks up. It is not
@@ -736,12 +736,12 @@ carries the job that acts as it, one detail per job, because the jobs of one def
 commonly assume different roles, such as one per Environment, and a question about what a deploy
 reaches has to follow the job that deploys.
 
-`trusts` runs from a principal to what its trust policy allows to assume it: a Pipeline or a
-Repository, as the policy names it, another Identity, or a federation provider, such as a cluster's
-OIDC provider that workloads assume roles through. A policy that names a Repository trusts every
-Pipeline in it, now or later, so it ends at the Repository and never at the Pipelines recorded there
-today. It is not where the principal is declared, which is its `declaredAs`: most roles trust no
-Repository.
+`trusts` runs from a principal to what its trust policy allows to assume it: a Repository, whose
+pipelines may, another Identity, or a federation provider, such as a cluster's OIDC provider that
+workloads assume roles through. A policy that names one definition file in a Repository also ends at
+the Repository, because whoever controls the Repository controls the file; that limit is a read of
+the cited policy. It is not where the principal is declared, which is its `declaredAs`: most roles
+trust no Repository.
 
 It starts at an Identity, never at the block that declares one, so a dev role and a prod role one
 block declares are told apart. A role or service account that is declared and that no Identity is
@@ -1256,6 +1256,8 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
 - Nothing is `copiedTo` itself.
 - Only a Deployed Instance, a Deployed Resource, or a Pipeline `runsAs` anything, and only an
   Identity.
+- Only an Identity `trusts` anything, and only a Repository, another Identity, or a Deployed
+  Resource.
 - Only a Pipeline `runsIn` anything, and no Pipeline is `observedBy` anything.
 - No Declared Resource is `observedBy` anything, and nothing is `observedBy` one.
 - Only a Declared or Deployed Resource carries `managedBackup`, at most one boolean value.

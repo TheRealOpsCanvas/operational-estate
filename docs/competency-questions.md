@@ -916,27 +916,27 @@ Terms: State, `recordedIn`, `recordAddress`, `provisionedFor`, `trackedBy`, Decl
 
 ### If this repository is compromised, what can it reach?
 
-Terms: Pipeline; Identity, Declared Resource, `trusts`, `declaredAs`, `within`; the sources a scan
-read; `declaredIn`; policy reads (tool).
+Terms: Pipeline, `declaredIn`, `runsAs`; Identity, Declared Resource, `trusts`, `declaredAs`,
+`within`; the sources a scan read; policy reads (tool).
 
 - **Start with.** Repository: the compromised one.
 - **Walk.**
   1. Pipeline `declaredIn` Repository
-  2. Identity `trusts` Repository, Pipeline
+  2. Identity `trusts` Repository; Pipeline `runsAs` Identity
   3. Identity `trusts` Identity
   4. Identity `declaredAs` Declared Resource; Identity `within` Cloud Account
-- **Estate returns.** Three groups. First, every Identity that `trusts` the repository, one of its
-  Pipelines, or anything already reached, with the Cloud Account each is `within`, or the cluster
-  its key names, each cited to its trust policy. Second, the roles that might trust it, each with
-  its cited policy: an Identity whose policy covers a pattern of repositories or that has no
-  `trusts` recorded, and every role or service account that is declared in code and that no Identity
-  is `declaredAs`, so not matched to a real one yet. Third, what cannot be said: the repositories
-  and accounts that hold roles and have not been read.
+- **Estate returns.** Three groups. First, every Identity that `trusts` the repository or anything
+  already reached, or that one of its Pipelines `runsAs`, with the Cloud Account each is `within`,
+  or the cluster its key names, each cited to its trust policy or to the job that acts as it.
+  Second, the roles that might trust it, each with its cited policy: an Identity whose policy covers
+  a pattern of repositories or that has no `trusts` recorded, and every role or service account that
+  is declared in code and that no Identity is `declaredAs`, so not matched to a real one yet. Third,
+  what cannot be said: the repositories and accounts that hold roles and have not been read.
 - **Last mile.** Read each cited policy in the second group for whether it covers the repository,
   and in the first for what the role permits.
-- **Same for everyone.** The first group is a walk over recorded trust, never a search across the
-  repositories that declare roles. A role is never reported as not reached because no `trusts` is
-  recorded.
+- **Same for everyone.** The first group is a walk over recorded trust and use, never a search
+  across the repositories that declare roles. A role is never reported as not reached because no
+  `trusts` is recorded.
 
 ### Which pipelines act in this account, and as what?
 

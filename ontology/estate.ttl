@@ -195,7 +195,7 @@ estate:ExternalSystem
     rdfs:subClassOf estate:Entity ;
     rdfs:label "External System"@en ;
     skos:definition "Something the estate references and nothing in it provisions: a tool a thing is observed by, a hosted destination a Pipeline delivers to, or something a runtime thing reaches beyond the estate, such as a hosted API or an interconnection fabric."@en ;
-    skos:scopeNote "Anything with a class of its own is not an External System: a role is an Identity; a cluster, registry repository, or bucket is a Deployed Resource; an account is a Cloud Account; a fabric connection the estate declares is a Declared Resource; an API another Application in the estate serves is that Deployed Instance. Once a source the estate reads reports it as a Deployed Resource, the External System is invalidated, never rewritten."@en ;
+    skos:scopeNote "Anything with a class of its own is not an External System: a role is an Identity; a cluster, registry repository, or bucket is a Deployed Resource; an account is a Cloud Account; a connection to a fabric the estate holds is a Deployed Resource; an API another Application in the estate serves is that Deployed Instance. Once a source the estate reads reports it as a Deployed Resource, the External System is invalidated, never rewritten."@en ;
     estate:keyRule "Its kind and its address, where it is reached at one: the host, or the host and the part of the path that names the system, lowercased and without what names something within it. Its provider is then a value, not part of the key. A system with no address is keyed by its provider, kind, and name. A system the organization runs outside every Cloud Account, in its own building or a colocation facility, has the provider on-premises: the provider names who runs a system, never the facility it sits in."@en ;
     estate:maturity "draft" .
 
@@ -571,10 +571,10 @@ estate:trusts
     a owl:ObjectProperty ;
     rdfs:label "trusts"@en ;
     rdfs:domain estate:Identity ;
-    rdfs:range [ a owl:Class ; owl:unionOf ( estate:Pipeline estate:Repository estate:Identity estate:DeployedResource ) ] ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( estate:Repository estate:Identity estate:DeployedResource ) ] ;
     owl:inverseOf estate:trustedBy ;
-    skos:definition "This principal's trust policy lets that one assume it: any Pipeline in a Repository, one Pipeline, another Identity, or whatever signs in through a federation provider, such as a cluster's OIDC provider. "@en ;
-    skos:scopeNote "Never from or to a Declared Resource: a declared role that no Identity is declaredAs states no trust, and an answer lists it apart. Not where the principal is declared, which is its declaredAs. Not what acts as the Identity, which is runsAs. Not what the Identity is permitted to do, which is a reading of its cited policy, never an effective permission."@en ;
+    skos:definition "This principal's trust policy lets that one assume it: the pipelines of a Repository, another Identity, or whatever signs in through a federation provider, such as a cluster's OIDC provider."@en ;
+    skos:scopeNote "A policy limited to one definition file still ends at the Repository that holds it, because whoever controls the Repository controls the file. Never from or to a Declared Resource: a declared role that no Identity is declaredAs states no trust, and an answer lists it apart. Not where the principal is declared, which is its declaredAs. Not what acts as the Identity, which is runsAs. Not what the Identity is permitted to do, which is a reading of its cited policy, never an effective permission."@en ;
     estate:maturity "draft" .
 
 estate:trustedBy

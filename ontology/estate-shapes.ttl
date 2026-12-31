@@ -235,6 +235,16 @@ shape:RunsAsShape
         sh:class estate:Identity ;
     ] .
 
+shape:TrustsShape
+    a sh:NodeShape ;
+    rdfs:comment "Only an Identity trusts anything, and only a Repository, another Identity, or a Deployed Resource."@en ;
+    sh:targetSubjectsOf estate:trusts ;
+    sh:class estate:Identity ;
+    sh:property [
+        sh:path estate:trusts ;
+        sh:or ( [ sh:class estate:Repository ] [ sh:class estate:Identity ] [ sh:class estate:DeployedResource ] ) ;
+    ] .
+
 shape:RunsInShape
     a sh:NodeShape ;
     rdfs:comment "Only a Pipeline runsIn anything, and no Pipeline is observedBy anything."@en ;
