@@ -26,7 +26,7 @@ tests it against estates other than the one it was first drawn from.
   exactly one Scope per Deployed Instance; relation endpoint classes; the rules every detail keeps,
   moved from SPARQL once SHACL 1.2 is published and a validator reads RDF 1.2; no individual
   `prov:Person` and no relation touching one; no value on a `readsSecretsFrom`; at most one current
-  `declaredAs` per Deployed Resource; at most one current `madeBy` per Deployed Resource,
+  `declaredAs` per Deployed Resource; at most one current `trackedBy` per Deployed Resource,
   `recordedIn` per State, and `runsOn` per Deployed Instance; values only from a property's listed
   set; `ownedBy` targeting only a Team; a warning for a Restore that names a source with no recorded
   copy at its holder; validating examples against the shapes.

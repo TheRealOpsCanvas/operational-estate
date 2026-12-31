@@ -234,7 +234,7 @@ the estate has no categories of its own. A resource a practitioner adds by hand,
 no State or provider has reported, is a Deployed Resource they confirmed, with no State and no
 declaration until one is found.
 
-It is `madeBy` the State that lists it, where one does, and `declaredAs` the innermost block the
+It is `trackedBy` the State that lists it, where one does, and `declaredAs` the innermost block the
 Repository holds for it, so what a module from elsewhere made is `declaredAs` the call. One block
 may be deployed as many.
 
@@ -260,8 +260,8 @@ updates it, so a root applied once for dev and five times for prod has two State
 
 A State joins what is real to the code and the run that made it. It is `appliedFrom` the one
 Component it was applied from, where one is known, which gives its Repository; it is `recordedIn`
-what holds its record; the Deployed Resources it lists are `madeBy` it; and a Pipeline `updates` it.
-It is for nothing itself: each resource it lists says what it is for, and one State may list
+what holds its record; the Deployed Resources it lists are `trackedBy` it; and a Pipeline `updates`
+it. It is for nothing itself: each resource it lists says what it is for, and one State may list
 resources for dev, for prod, and for the platform. It carries a `sourceKind`, the tool that keeps
 the record: `terraform`, `cloudformation`, or `pulumi`. A `cdk` Component's State is
 `cloudformation`, because that is what keeps it.
@@ -412,7 +412,7 @@ asserted too; the annotation syntax does this, and section 7 requires it of ever
 | `requires` | Component | Component | |
 | `appliedFrom` | State | Component | |
 | `recordedIn` | State | Deployed Resource, External System | record location |
-| `madeBy` | Deployed Resource | State | |
+| `trackedBy` | Deployed Resource | State | |
 | `declaredAs` | Deployed Resource, Identity | Declared Resource | |
 | `deployedInto` | Deployed Instance | Scope | |
 | `implementedIn` | Component | Repository | |
@@ -515,10 +515,12 @@ the block and down again would give one the facts of another.
 `appliedAs`. It is absent where the code is not known, or where no Repository in the estate holds
 it.
 
-`madeBy` runs from a Deployed Resource to the State that lists it, so it holds whether or not the
-code that declares the resource has been read. When a State stops listing a resource, its `madeBy`
-is invalidated, never deleted, so what it was made by stays known. A Deployed Resource reported only
-by the provider, such as a line in a billing export, has none.
+`trackedBy` runs from a Deployed Resource to the State that lists it, so it holds whether or not the
+code that declares the resource has been read. When a State stops listing a resource, its
+`trackedBy` is invalidated, never deleted, so which State it was in stays known. It says which State
+tracks the resource now and not what first created it: a resource created by hand and imported is
+tracked the same way. A Deployed Resource reported only by the provider, such as a line in a billing
+export, has none.
 
 `recordedIn` runs from a State to what holds its record now: the bucket or other resource a state
 file is kept in, or an External System, for a hosted service that keeps it. A stack the provider
@@ -534,7 +536,7 @@ A record kept only on whatever machine applies a Component is not a State, and i
 graph: no other reader can read it, and two machines applying the Component keep two records that
 disagree. Nothing about it is recorded, and the Component is one with no State found. What applying
 it made is in the estate only where the provider reports it or a practitioner confirms it, with no
-`madeBy`. Once the record is kept in a shared place, the State exists.
+`trackedBy`. Once the record is kept in a shared place, the State exists.
 
 The settings a State was applied with are read from the job that `updates` it, which names the files
 and stores it takes them from. The settings of a Deployed Instance are read the same way, from what
@@ -593,8 +595,8 @@ controller `deploys` the Instances it holds, and each is `instantiatedFrom` it. 
 as one that applies a root which rolls out a function `updates` the State and `deploys` the
 function.
 
-So what changes a Deployed Resource is reached through the State it is `madeBy` or the Instance it
-is for, and two Pipelines that apply two roots for one Core Infrastructure are told apart. What
+So what changes a Deployed Resource is reached through the State it is `trackedBy` or the Instance
+it is for, and two Pipelines that apply two roots for one Core Infrastructure are told apart. What
 deploys an Environment is what `deploys` the Instances `deployedInto` it and what `updates` the
 States that list the resources `provisionedFor` it.
 
@@ -1232,7 +1234,7 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
 - `ownedBy` targets only a Team.
 - A `readsSecretsFrom` carries no secret value, and no key carries one.
 - A Deployed Resource has at most one `declaredAs` with no `prov:invalidatedAtTime`, and at most
-  one `madeBy` with no `prov:invalidatedAtTime`.
+  one `trackedBy` with no `prov:invalidatedAtTime`.
 - Only a Deployed Resource is `provisionedFor` anything, and at most one thing. Only a Declared
   Resource is `declaredFor` anything, and only an Application, an Environment, or a Core
   Infrastructure.
@@ -1610,6 +1612,9 @@ or a platform and an application. Rejected: a State provisioned for one thing, w
 that one, which is said once for many resources but leaves every resource of a mixed State without
 an answer; and a boundary inside a State, such as a module call, which needs a reading of what that
 call is for.
+
+**A resource is `trackedBy` its State.** An earlier draft said `madeBy`. A State is a record and
+makes nothing: the run that updates it does, and a resource imported into it was made by neither.
 
 **A State is infrastructure code's record, and software deployed is an Instance.** The two answer
 different questions: what did this code create, and what is deployed where. A release a cluster
