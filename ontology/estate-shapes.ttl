@@ -221,6 +221,20 @@ shape:ConfiguredInShape
     sh:targetSubjectsOf estate:configuredIn ;
     sh:class estate:DeployedInstance .
 
+shape:RunsInShape
+    a sh:NodeShape ;
+    rdfs:comment "Only a Pipeline runsIn anything, and no Pipeline is observedBy anything."@en ;
+    sh:targetSubjectsOf estate:runsIn ;
+    sh:targetClass estate:Pipeline ;
+    sh:class estate:Pipeline ;
+    sh:property [
+        sh:path estate:observedBy ;
+        sh:maxCount 0 ;
+    ] , [
+        sh:path estate:runsIn ;
+        sh:or ( [ sh:class estate:DeployedInstance ] [ sh:class estate:DeployedResource ] [ sh:class estate:ExternalSystem ] ) ;
+    ] .
+
 shape:DeploysShape
     a sh:NodeShape ;
     rdfs:comment "deploys ends only at a Deployed Instance, and updates only at a State."@en ;

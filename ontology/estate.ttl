@@ -225,7 +225,7 @@ estate:Identifier
     owl:members ( estate:Entity estate:Identifier estate:Detail ) .
 
 [] a owl:AllDisjointClasses ;
-    owl:members ( estate:Trigger estate:Deployment estate:Update estate:Build estate:Delivery estate:SecretRead estate:Observation estate:Access estate:Pull
+    owl:members ( estate:Trigger estate:Deployment estate:Update estate:Build estate:Delivery estate:SecretRead estate:Observation estate:Listing estate:Access estate:Pull
                   estate:Record estate:Assumption estate:Copy estate:Restore
                   estate:DeclaredVersion ) .
 
@@ -852,11 +852,11 @@ estate:SecretRead
 estate:observedBy
     a owl:ObjectProperty ;
     rdfs:label "observed by"@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:DeployedInstance estate:Environment estate:Pipeline estate:DeployedResource ) ] ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:DeployedInstance estate:Environment estate:DeployedResource ) ] ;
     rdfs:range [ a owl:Class ; owl:unionOf ( estate:DeployedInstance estate:DeployedResource estate:ExternalSystem ) ] ;
     owl:inverseOf estate:observes ;
     skos:definition "This thing is observed by this tool. The relation carries the names the tool knows it by."@en ;
-    skos:scopeNote "Never from or to a Declared Resource: a tool observes what a block made, not the block, and one known only from its declaration observes nothing until it is reported."@en ;
+    skos:scopeNote "Not from a Pipeline, whose CI system runs it, which is runsIn. Never from or to a Declared Resource: a tool observes what a block made, not the block, and one known only from its declaration observes nothing until it is reported."@en ;
     estate:maturity "draft" .
 
 estate:observes
@@ -872,6 +872,32 @@ estate:Observation
     estate:detailOf estate:observedBy ;
     skos:definition "The details of an observedBy: the identifiers the tool knows the thing by, recorded where their evidence is."@en ;
     skos:scopeNote "Identifiers are never normalized across tools."@en ;
+    estate:keyRule "The relation it reifies."@en ;
+    estate:maturity "draft" .
+
+estate:runsIn
+    a owl:ObjectProperty ;
+    rdfs:label "runs in"@en ;
+    rdfs:domain estate:Pipeline ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( estate:DeployedInstance estate:DeployedResource estate:ExternalSystem ) ] ;
+    owl:inverseOf estate:runsPipeline ;
+    skos:definition "This CI system runs this Pipeline. The relation carries the names the CI system knows it by, by which its runs are looked up. The CI system is a Deployed Instance where the organization runs it, a Deployed Resource where a cloud provider supplies it, and an External System where somebody else hosts it."@en ;
+    skos:scopeNote "Present only where the CI system knows the Pipeline by something other than its Repository and path. Not declaredIn, the Repository that holds its definition file. Not observedBy, which is a tool that watches a thing. Not a run or its result, which are the CI system's."@en ;
+    estate:maturity "draft" .
+
+estate:runsPipeline
+    a owl:ObjectProperty ;
+    rdfs:label "runs pipeline"@en ;
+    skos:definition "The inverse of runsIn."@en ;
+    estate:maturity "draft" .
+
+estate:Listing
+    a owl:Class ;
+    rdfs:subClassOf estate:Detail ;
+    rdfs:label "Listing"@en ;
+    estate:detailOf estate:runsIn ;
+    skos:definition "The details of a runsIn: the identifiers the CI system knows the Pipeline by, as it spells them."@en ;
+    skos:scopeNote "Identifiers are never normalized across CI systems."@en ;
     estate:keyRule "The relation it reifies."@en ;
     estate:maturity "draft" .
 
@@ -1223,9 +1249,9 @@ estate:configuredBy
 estate:identifier
     a owl:ObjectProperty ;
     rdfs:label "identifier"@en ;
-    rdfs:domain estate:Observation ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:Observation estate:Listing ) ] ;
     rdfs:range estate:Identifier ;
-    skos:definition "One identifier an Observation's tool knows its source by."@en ;
+    skos:definition "One identifier the tool or CI system at the relation's end knows its source by."@en ;
     estate:maturity "draft" .
 
 estate:identifierName

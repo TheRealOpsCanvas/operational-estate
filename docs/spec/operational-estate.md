@@ -432,7 +432,8 @@ asserted too; the annotation syntax does this, and section 7 requires it of ever
 | `connectsTo` | Deployed Instance | Deployed Instance, Deployed Resource, External System | |
 | `attachedTo` | Deployed Resource | Deployed Resource, External System | |
 | `readsSecretsFrom` | Deployed Instance, Pipeline | Deployed Instance, Deployed Resource, External System | path or name |
-| `observedBy` | Deployed Instance, Environment, Pipeline, Deployed Resource | Deployed Instance, Deployed Resource, External System | the tool's identifiers |
+| `observedBy` | Deployed Instance, Environment, Deployed Resource | Deployed Instance, Deployed Resource, External System | the tool's identifiers |
+| `runsIn` | Pipeline | Deployed Instance, Deployed Resource, External System | the CI system's identifiers |
 | `copiedTo` | Runtime | Runtime, External System | copy kind, configuring resource or job |
 | `restoresFrom` | Pipeline, Runtime | Runtime, External System | job, sources restored |
 | `accessedAs` | Cloud Account | Identity | declared credential name |
@@ -619,6 +620,15 @@ relation's target. The declared value is the one fact on a relation that changes
 so an implementation may hold it as data refreshed at each reading of the pinned location rather
 than as part of the fact it asks a person to review, provided it is the value at the commit the
 location was read at.
+
+`runsIn` runs from a Pipeline to the CI system that runs it, with the identifiers that system knows
+it by, so its runs are looked up there. Runs and their results are the CI system's and are not in
+the estate. The CI system is a Deployed Instance where the organization runs it, a Deployed Resource
+where a cloud provider supplies it, and an External System where somebody else hosts it. A Pipeline
+has the relation only where its CI system knows it by something other than its key: a pipeline in
+GitHub Actions or GitLab is known by its repository and path, which its key holds, while a Jenkins
+job, a CircleCI project, or a Buildkite pipeline has a name of its own. It is not `declaredIn`,
+which is the Repository that holds the definition file, and is where the Pipeline is changed.
 
 `builds` carries the job and the tag scheme, `$CI_COMMIT_SHA` or a version scheme, which links what
 is declared in an Environment to the commit it came from; the artifact itself is not modeled.
@@ -981,17 +991,14 @@ knows the tool and the values and writes the query. Identifiers are recorded whe
 is. Each Instance's relation carries what its own manifest declares, so an inconsistency across one
 Environment's Instances is visible; an identifier declared once for a whole Environment, such as an
 agent's environment tag, sits on the Environment's relation and is not copied onto its Instances. An
-Instance a tool knows by an identifier no file declares is a gap. A Pipeline has the relation only
-where its CI system knows it by something other than its key: a pipeline in GitHub Actions or GitLab
-is known by its repository and path, which its key holds, while a Jenkins job, a CircleCI project,
-or a Buildkite pipeline has a name of its own. A Deployed Resource has the relation where a tool
-measures it, such as the traffic a network link or gateway carries, even when the tool knows it by
-its provider id, because which tool measures it is not in its key; the measurement is live and the
-tool's. A Declared Resource has none, because a tool measures what a block made and never the block:
-identifiers a block states, such as in its tags, are on the relation of each Deployed Resource
-`declaredAs` it, citing the block. Nor does one observe: a tool known only from its declaration
-observes nothing yet, and the relation waits until a State or the provider reports the tool. Until
-then what observes the thing is reported as not known.
+Instance a tool knows by an identifier no file declares is a gap.  A Deployed Resource has the
+relation where a tool measures it, such as the traffic a network link or gateway carries, even when
+the tool knows it by its provider id, because which tool measures it is not in its key; the
+measurement is live and the tool's. A Declared Resource has none, because a tool measures what a
+block made and never the block: identifiers a block states, such as in its tags, are on the relation
+of each Deployed Resource `declaredAs` it, citing the block. Nor does one observe: a tool known only
+from its declaration observes nothing yet, and the relation waits until a State or the provider
+reports the tool. Until then what observes the thing is reported as not known.
 
 ## 6. Identity and keys
 
@@ -1174,9 +1181,9 @@ Core Infrastructure, Identity, and Cloud Account.
 target's key, and, where one relation can have several details, by what tells them apart: the job
 for a `triggers`, `deploys`, `updates`, `builds`, `deliversTo`, `runsAs`, or `restoresFrom`, the
 secret path for a `readsSecretsFrom`, the path and field for a `configuredIn`, and the copy kind and
-what configures it, with its job, where it has one, for a `copiedTo`. An `observedBy` or `pullsFrom`
-has at most one detail. A detail is named by an identifier derived from its key, never a blank node,
-so two graphs that say the same thing about one relation merge into one detail.
+what configures it, with its job, where it has one, for a `copiedTo`. An `observedBy`, `runsIn`, or
+`pullsFrom` has at most one detail. A detail is named by an identifier derived from its key, never a
+blank node, so two graphs that say the same thing about one relation merge into one detail.
 
 **An individual's identifier is relative: its kind and key, resolved under a base.** For example
 `deployed_instance/shop/prod/user-svc/prod-east`. A serialization sets `@base`, and how an
@@ -1240,6 +1247,7 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
   where its provider is `on-premises`. `recordedIn` ends only at a Deployed Resource or an External
   System. A `deployTarget` is a string carried as written.
 - Nothing is `copiedTo` itself.
+- Only a Pipeline `runsIn` anything, and no Pipeline is `observedBy` anything.
 - No Declared Resource is `observedBy` anything, and nothing is `observedBy` one.
 - Only a Declared or Deployed Resource carries `managedBackup`, at most one boolean value.
 - A State has at most one `recordedIn` with no `prov:invalidatedAtTime`.
@@ -1670,8 +1678,12 @@ says it deploys. Rejected: a relation from a Pipeline to the infrastructure code
 the State it updates and that State's `appliedFrom` already give, and which does not say which
 target a job is for.
 
-**`deployedInto` rather than `runsIn`.** Which Scope an Instance belongs to is what its deployment
-says, where "runs" is a live fact, and a name one letter from `runsOn` would be read as it.
+**`deployedInto` rather than a name with "runs".** Which Scope an Instance belongs to is what its
+deployment says, where "runs" is a live fact, and `runsOn` already says where it is.
+
+**A Pipeline `runsIn` its CI system.** An earlier draft used `observedBy`, which is for a tool that
+watches a thing: a CI system runs a Pipeline and does not watch it. Rejected: `declaredIn`, which is
+where its definition is written, is in its key, and is one.
 
 **One relation for where an Instance runs.** An earlier draft had a second, `providedAs`, for an
 Instance that is its resource, such as a serverless function. Every question that used either used

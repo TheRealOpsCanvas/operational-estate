@@ -409,27 +409,27 @@ Terms: Environment, `deployedInto`, `configuredIn`, Declared Version, `writesPat
 
 ### Which pipelines deployed unsuccessfully?
 
-Terms: Pipeline; `observedBy` a CI system; `deploys`, `updates`; CI system (tool).
+Terms: Pipeline; `runsIn` a CI system; `deploys`, `updates`; CI system (tool).
 
 - **Start with.** Pipeline: every one that `deploys` or `updates` anything.
 - **Walk.**
   1. Pipeline `deploys` Deployed Instance; Pipeline `updates` State
-  2. Pipeline `observedBy` External System, Deployed Instance
+  2. Pipeline `runsIn` External System, Deployed Instance, Deployed Resource
 - **Estate returns.** Every Pipeline that `deploys` or `updates` anything, and what its CI system
   knows it by: its repository and path for GitHub Actions or GitLab, which its key already holds, or
-  the job, project, or pipeline name `observedBy` carries for Jenkins, CircleCI, or Buildkite.
+  the job, project, or pipeline name `runsIn` carries for Jenkins, CircleCI, or Buildkite.
 - **Last mile.** One query per CI system for recent runs by those identifiers.
 - **Same for everyone.** The identifiers are the same strings for everyone; the CI system is
   the source of truth for runs. Without them, "ask Jenkins" has nothing to ask with.
 
 ### Which pipeline jobs fail the most, and why?
 
-Terms: Pipeline, jobs on edges; `observedBy` a CI system; `deploys`, `updates`; CI system and
+Terms: Pipeline, jobs on edges; `runsIn` a CI system; `deploys`, `updates`; CI system and
 logs (tool).
 
 - **Start with.** Pipeline: every one.
 - **Walk.**
-  1. Pipeline `observedBy` External System, Deployed Instance
+  1. Pipeline `runsIn` External System, Deployed Instance, Deployed Resource
   2. Pipeline `deploys` Deployed Instance; Pipeline `updates` State
 - **Estate returns.** The Pipelines with their CI identifiers; the job names on each edge.
 - **Last mile.** Run history grouped by job from the CI system; the "why" is reading logs.
@@ -438,7 +438,7 @@ logs (tool).
 ### Show me every app that changed in the last 24 hours, with links to the pipelines.
 
 Terms: Application, Environment, `placedUnder`, `deployedInto`, `instantiatedFrom`, Component,
-`componentPath`, `implementedIn`; Pipeline, `declaredIn`; `observedBy` a CI system; git and CI
+`componentPath`, `implementedIn`; Pipeline, `declaredIn`; `runsIn` a CI system; git and CI
 system (tool).
 
 - **Start with.** Application: every one.
@@ -448,7 +448,7 @@ system (tool).
   3. Deployed Instance `instantiatedFrom` Component
   4. Component `implementedIn` Repository
   5. Pipeline `declaredIn` Repository
-  6. Pipeline `observedBy` External System, Deployed Instance
+  6. Pipeline `runsIn` External System, Deployed Instance, Deployed Resource
 - **Estate returns.** For each Application, the Environments `placedUnder` it, the Instances
   `deployedInto` those, and the Components they are `instantiatedFrom`, each with its path and the
   Repository it is `implementedIn`; and the Pipelines `declaredIn` each Repository, with the
@@ -479,7 +479,7 @@ Declared Resource address; `appliedFrom`, `partOf`, `implementedIn`; git diff (t
 
 ### Who triggered the last rollout of a service? What commit, pipeline, and resources changed?
 
-Terms: Deployed Instance, `deploys`, Pipeline, `job`, `observedBy` a CI system; `configuredIn` and
+Terms: Deployed Instance, `deploys`, Pipeline, `job`, `runsIn` a CI system; `configuredIn` and
 its Declared Version, `instantiatedFrom`, Component, `builds`, `tagScheme`, `implementedIn`,
 Repository; `updates`, State, `madeBy`, Deployed Resource, `provisionedFor`, Declared Resource,
 `partOf`, `declaredAs`; CI system and git (tool).
@@ -487,14 +487,14 @@ Repository; `updates`, State, `madeBy`, Deployed Resource, `provisionedFor`, Dec
 - **Start with.** Deployed Instance: the service that was rolled out, such as `user-svc` in prod.
 - **Walk.**
   1. Pipeline `deploys` Deployed Instance; Deployed Instance `deploys` Deployed Instance
-  2. Pipeline `observedBy` External System, Deployed Instance
+  2. Pipeline `runsIn` External System, Deployed Instance, Deployed Resource
   3. Deployed Instance `configuredIn` Repository; Deployed Instance `instantiatedFrom` Component
   4. Component `implementedIn` Repository; Pipeline `builds` Component
   5. Pipeline `updates` State
   6. Deployed Resource `madeBy` State; Declared Resource `partOf` Component; Deployed Resource
      `declaredAs` Declared Resource; Deployed Resource `provisionedFor` Deployed Instance
 - **Estate returns.** The Pipeline and job that `deploys` the Instance, with the identifiers its CI
-  system knows it by (`observedBy`), which is where the last rollout is looked up. For the commit:
+  system knows it by (`runsIn`), which is where the last rollout is looked up. For the commit:
   the file on the Instance's `configuredIn` that declares its version, the Component it is
   `instantiatedFrom` with the Repository that Component is `implementedIn`, and the tag scheme of
   the Pipeline that `builds` it. For the resources: each State the same job `updates`, with the
@@ -530,14 +530,14 @@ Terms: Environment, `deployedInto`, `observedBy` and its identifiers; monitoring
 
 ### Top three deployments last week that spiked error rates, with links to their pipelines.
 
-Terms: `deploys`, Pipeline; `observedBy` identifiers on both; monitoring tool and CI
+Terms: `deploys`, Pipeline; the identifiers on `observedBy` and `runsIn`; monitoring tool and CI
 system (tool).
 
 - **Start with.** Deployed Instance: every one a tool observes.
 - **Walk.**
   1. Deployed Instance `observedBy` External System, Deployed Instance, Deployed Resource
   2. Pipeline `deploys` Deployed Instance; Deployed Instance `deploys` Deployed Instance
-  3. Pipeline `observedBy` External System, Deployed Instance
+  3. Pipeline `runsIn` External System, Deployed Instance, Deployed Resource
 - **Estate returns.** Instances with monitoring identifiers; their deploy edges; Pipelines with
   CI identifiers.
 - **Last mile.** Error series from the tool, run times from the CI system, correlate, rank.
