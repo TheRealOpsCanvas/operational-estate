@@ -118,7 +118,7 @@ estate:State
     a owl:Class ;
     rdfs:subClassOf estate:Entity ;
     rdfs:label "State"@en ;
-    skos:definition "The record an infrastructure tool keeps of what applying a Component for one target made: a provisioning tool's state file, or a stack the provider holds. A later run for the same target updates it. It joins what is real to the code and the run that made it: the Deployed Resources it lists are madeBy it, it is appliedFrom the one Component it was applied from where one is known, and a Pipeline applies it. It exists once the location of its record is known, whether or not its contents have been read."@en ;
+    skos:definition "The record an infrastructure tool keeps of what applying a Component for one target made: a provisioning tool's state file, or a stack the provider holds. A later run for the same target updates it. It joins what is real to the code and the run that made it: the Deployed Resources it lists are madeBy it, it is appliedFrom the one Component it was applied from where one is known, and a Pipeline updates it. It exists once the location of its record is known, whether or not its contents have been read."@en ;
     skos:scopeNote "Not the code, which is a Component. Not a new record for every run. A chart, a directory of Kubernetes manifests, and what a deployment controller applies leave none: what they put in a cluster is a Deployed Instance. A State with no known Component is normal where nobody in the estate holds the code. Not a record kept only on whatever machine applied it, which no other reader can reach. Where no location is known no State exists, and the Component is reported as having no State found, never as not applied."@en ;
     estate:keyRule "Its kind and the address of its record, one string written the way its tool identifies that record. The key holds no Component."@en ;
     estate:maturity "draft" .
@@ -225,7 +225,7 @@ estate:Identifier
     owl:members ( estate:Entity estate:Identifier estate:Detail ) .
 
 [] a owl:AllDisjointClasses ;
-    owl:members ( estate:Trigger estate:Deployment estate:Apply estate:Build estate:Delivery estate:SecretRead estate:Observation estate:Access estate:Pull
+    owl:members ( estate:Trigger estate:Deployment estate:Update estate:Build estate:Delivery estate:SecretRead estate:Observation estate:Access estate:Pull
                   estate:Record estate:Assumption estate:Copy estate:Restore
                   estate:DeclaredVersion ) .
 
@@ -706,7 +706,7 @@ estate:deploys
     rdfs:range estate:DeployedInstance ;
     owl:inverseOf estate:deployedBy ;
     skos:definition "This Pipeline or deployment controller rolls out this Deployed Instance. A deployment controller is itself a Deployed Instance, one that picks up what a Repository declares and rolls it out."@en ;
-    skos:scopeNote "Not applying infrastructure code, a chart, or manifests, which is applies; one job may do both. Not what only reacts to something already applied in a cluster, such as an operator that starts a database a chart asks for: whatever applied the chart deploys it. States that the deploy is declared, not whether it runs automatically or on which branch: that is a reading of the job's rule in the cited file."@en ;
+    skos:scopeNote "Not applying infrastructure code, which updates a State; one job may do both. Not what only reacts to something already applied in a cluster, such as an operator that starts a database a chart asks for: whatever applied the chart deploys it. States that the deploy is declared, not whether it runs automatically or on which branch: that is a reading of the job's rule in the cited file."@en ;
     estate:maturity "draft" .
 
 estate:deployedBy
@@ -724,28 +724,28 @@ estate:Deployment
     estate:keyRule "The relation it reifies, and its job."@en ;
     estate:maturity "draft" .
 
-estate:applies
+estate:updates
     a owl:ObjectProperty ;
-    rdfs:label "applies"@en ;
+    rdfs:label "updates"@en ;
     rdfs:domain estate:Pipeline ;
-    rdfs:range [ a owl:Class ; owl:unionOf ( estate:State estate:Component ) ] ;
-    owl:inverseOf estate:appliedBy ;
-    skos:definition "This Pipeline applies infrastructure code, a chart, or Kubernetes manifests. It ends at the Component applied, and, for infrastructure code, also at each State the job updates, once that State is known. Both are kept: the first says which Pipeline handles the code, and the second which job is for which target."@en ;
-    skos:scopeNote "Only a Pipeline applies anything: a deployment controller deploys Instances, and the chart it does so with is what each is instantiatedFrom. Not deploys, which ends at the software rolled out; a job that installs a chart does both. Not appliedFrom, which says what code a State came from. Never ends at a code Component, which is built. Where no State is known, the target is a read of the cited job. States that the job is declared, not whether it runs automatically or on which branch."@en ;
+    rdfs:range estate:State ;
+    owl:inverseOf estate:updatedBy ;
+    skos:definition "A job of this Pipeline applies infrastructure code for one target, and this State is the record it updates. Where one root is applied for several targets, it says which job is for which."@en ;
+    skos:scopeNote "The code is what the State is appliedFrom. Not deploys, which ends at the software rolled out; one job may do both. Never for a chart or manifests, which leave no State: what deploys the Instances instantiatedFrom them is what changes them. A job whose State is not known has none for it, which is a question to ask. States that the job is declared, not whether it runs automatically or on which branch."@en ;
     estate:maturity "draft" .
 
-estate:appliedBy
+estate:updatedBy
     a owl:ObjectProperty ;
-    rdfs:label "applied by"@en ;
-    skos:definition "The inverse of applies."@en ;
+    rdfs:label "updated by"@en ;
+    skos:definition "The inverse of updates."@en ;
     estate:maturity "draft" .
 
-estate:Apply
+estate:Update
     a owl:Class ;
     rdfs:subClassOf estate:Detail ;
-    rdfs:label "Apply"@en ;
-    estate:detailOf estate:applies ;
-    skos:definition "The details of an applies: for a Pipeline, the job and the variables it sets. A deployment controller's applies has no job."@en ;
+    rdfs:label "Update"@en ;
+    estate:detailOf estate:updates ;
+    skos:definition "The details of an updates: the job and the variables it sets."@en ;
     estate:keyRule "The relation it reifies, and its job."@en ;
     estate:maturity "draft" .
 
@@ -1105,7 +1105,7 @@ estate:systemKind
 estate:job
     a owl:DatatypeProperty, owl:FunctionalProperty ;
     rdfs:label "job"@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:Trigger estate:Deployment estate:Apply estate:Build estate:Delivery estate:Assumption estate:Restore estate:Copy ) ] ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:Trigger estate:Deployment estate:Update estate:Build estate:Delivery estate:Assumption estate:Restore estate:Copy ) ] ;
     rdfs:range xsd:string ;
     skos:definition "The job in the source Pipeline a relation comes from."@en ;
     estate:maturity "draft" .
@@ -1113,7 +1113,7 @@ estate:job
 estate:variable
     a owl:DatatypeProperty ;
     rdfs:label "variable"@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:Trigger estate:Deployment estate:Apply ) ] ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:Trigger estate:Deployment estate:Update ) ] ;
     rdfs:range xsd:string ;
     skos:definition "A variable a Trigger sends or a Deployment's job sets, as NAME=value."@en ;
     skos:scopeNote "Never a secret's value."@en ;

@@ -260,7 +260,7 @@ updates it, so a root applied once for dev and five times for prod has two State
 
 A State joins what is real to the code and the run that made it. It is `appliedFrom` the one
 Component it was applied from, where one is known, which gives its Repository; it is `recordedIn`
-what holds its record; the Deployed Resources it lists are `madeBy` it; and a Pipeline `applies` it.
+what holds its record; the Deployed Resources it lists are `madeBy` it; and a Pipeline `updates` it.
 It is for nothing itself: each resource it lists says what it is for, and one State may list
 resources for dev, for prod, and for the platform. It carries a `sourceKind`, the tool that keeps
 the record: `terraform`, `cloudformation`, or `pulumi`. A `cdk` Component's State is
@@ -273,8 +273,8 @@ provider made because of them.
 A State exists once the location of its record is known, before its contents are read: a state file
 found with no code is one. Until they are, what it made is reported as not read, never as nothing.
 Where no location is known for infrastructure code that leaves one, no State exists, and the
-Component is reported as having no State found, never as not applied; what it is applied into is
-answered from the Pipeline job that applies it.
+Component is reported as having no State found, never as not applied. Where its record is kept is
+then a question to ask.
 
 Not the code, which is a Component. Not a new record for every run. Not a Pipeline, which applies a
 Component. Not a Deployed Instance, which is software deployed somewhere. Not Core Infrastructure,
@@ -383,7 +383,7 @@ rewritten, and what it owned is read again against the one that stays.
 
 Every relation joins two entities and declares its inverse. Provenance relations read from subject
 to context (`implementedIn`, `configuredIn`, `provisionedFor`, `declaredFor`); causal relations read
-from cause to effect (`triggers`, `deploys`, `applies`, `deliversTo`).
+from cause to effect (`triggers`, `deploys`, `updates`, `deliversTo`).
 
 A relation that carries data of its own, a deployment's job and variables, is stated as the
 relation, and the data is put on a **detail**: an RDF 1.2 reifier of that relation's triple. The
@@ -421,7 +421,7 @@ asserted too; the annotation syntax does this, and section 7 requires it of ever
 | `configuredIn` | Deployed Instance | Repository | path, field, commit, declared value |
 | `triggers` | Pipeline | Pipeline | job, variables sent |
 | `deploys` | Pipeline, Deployed Instance | Deployed Instance | job, variables set |
-| `applies` | Pipeline | State, Component | job, variables set |
+| `updates` | Pipeline | State | job, variables set |
 | `builds` | Pipeline | Component | job, tag scheme |
 | `deliversTo` | Pipeline | Deployed Instance, Deployed Resource, External System | job |
 | `pullsFrom` | Deployed Instance | Deployed Instance, Deployed Resource, External System | image reference, pull secret name |
@@ -535,7 +535,7 @@ disagree. Nothing about it is recorded, and the Component is one with no State f
 it made is in the estate only where the provider reports it or a practitioner confirms it, with no
 `madeBy`. Once the record is kept in a shared place, the State exists.
 
-The settings a State was applied with are read from the job that `applies` it, which names the files
+The settings a State was applied with are read from the job that `updates` it, which names the files
 and stores it takes them from. The settings of a Deployed Instance are read the same way, from what
 `deploys` it.
 
@@ -585,24 +585,23 @@ confirmed it.
 
 `deploys` runs from what rolls software out to the Deployed Instance it rolls out: a Pipeline, or a
 deployment controller, which is itself a Deployed Instance that picks up what a Repository declares
-and rolls it out. `applies` runs only from a Pipeline. It ends at the Component the job applies,
-which the job's own file names, and, for infrastructure code, also at each State the job updates,
-once that State is known. A deployment controller `deploys` the Instances it rolls out, and the
-chart or manifests it rolls them out with are what each is `instantiatedFrom`. One job may do both:
-one that installs a chart `applies` the chart and `deploys` the software in it, and one that applies
-a root which rolls out a function `applies` the root and its State and `deploys` the function. So
-what changes a Deployed Resource is reached through the State it is `madeBy`, the Instance it is
-for, or the Component its declaration is `partOf`, and two Pipelines that apply two roots for one
-Core Infrastructure are told apart. What deploys an Environment is what `deploys` the Instances
-`deployedInto` it and what `applies` the States that list the resources `provisionedFor` it.
+and rolls it out. `updates` runs from a Pipeline to each State one of its jobs updates, so where one
+root is applied for dev and for prod it says which job is prod's. The code is what that State is
+`appliedFrom`. A chart or a directory of manifests leaves no State: a Pipeline or a deployment
+controller `deploys` the Instances it holds, and each is `instantiatedFrom` it. One job may do both,
+as one that applies a root which rolls out a function `updates` the State and `deploys` the
+function.
 
-Both ends are kept, because they answer different questions: the Component says which Pipeline
-handles a piece of code, and the State says which job is prod's where one root is applied for
-several targets. Where no State is known, the target is a read of the cited job. `applies`, and
-`deploys` from a Pipeline, carry the job and the variables the job sets, such as one that selects
-what it deploys.
+So what changes a Deployed Resource is reached through the State it is `madeBy` or the Instance it
+is for, and two Pipelines that apply two roots for one Core Infrastructure are told apart. What
+deploys an Environment is what `deploys` the Instances `deployedInto` it and what `updates` the
+States that list the resources `provisionedFor` it.
 
-What only reacts to something already applied in a cluster neither `deploys` nor `applies`. A
+A job that applies infrastructure code whose State is not known has no `updates` for it, and where
+that State is kept is a question to ask. `updates`, and `deploys` from a Pipeline, carry the job and
+the variables the job sets, such as one that selects what it deploys.
+
+What only reacts to something already applied in a cluster `deploys` nothing for it. A
 controller that makes a load balancer a manifest asks for is not what deploys it, and an operator
 that starts a database a chart asks for does not deploy it: whatever applied the chart does. What a
 controller applies with no software in it, such as manifests that ask only for a load balancer, is
@@ -624,7 +623,7 @@ location was read at.
 `builds` carries the job and the tag scheme, `$CI_COMMIT_SHA` or a version scheme, which links what
 is declared in an Environment to the commit it came from; the artifact itself is not modeled.
 `triggers` carries the variables one Pipeline sends another. None of `triggers`, `deploys`, and
-`applies` says whether it runs automatically or on which branch: that is the job's rule, read in the
+`updates` says whether it runs automatically or on which branch: that is the job's rule, read in the
 cited file.
 
 A registry is where build meets runtime. A Pipeline `deliversTo` the image repository it pushes to,
@@ -1173,7 +1172,7 @@ Core Infrastructure, Identity, and Cloud Account.
 
 **A detail is keyed by the relation it reifies**, meaning its source's key, the relation, and its
 target's key, and, where one relation can have several details, by what tells them apart: the job
-for a `triggers`, `deploys`, `applies`, `builds`, `deliversTo`, `runsAs`, or `restoresFrom`, the
+for a `triggers`, `deploys`, `updates`, `builds`, `deliversTo`, `runsAs`, or `restoresFrom`, the
 secret path for a `readsSecretsFrom`, the path and field for a `configuredIn`, and the copy kind and
 what configures it, with its job, where it has one, for a `copiedTo`. An `observedBy` or `pullsFrom`
 has at most one detail. A detail is named by an identifier derived from its key, never a blank node,
@@ -1199,7 +1198,7 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
 - A detail is named by an identifier derived from its key, never a blank node.
 - A detail reifies exactly one relation, that relation carries data, and it is asserted.
 - A relation's data is on a detail of that relation: a `job` is on a `triggers`, `deploys`,
-  `applies`, `builds`, `deliversTo`, `runsAs`, or `restoresFrom`, or on a `copiedTo` a Pipeline
+  `updates`, `builds`, `deliversTo`, `runsAs`, or `restoresFrom`, or on a `copiedTo` a Pipeline
   configures, never on a `readsSecretsFrom`.
 - Every `copiedTo` has a Copy, and every Copy carries its `copyKind`.
 - A Copy carries a `job` exactly when a Pipeline is what it is `configuredBy`.
@@ -1212,8 +1211,8 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
 - Every Component has exactly one `sourceKind` and is `implementedIn` exactly one
   Repository, and nothing else is `implementedIn` one.
 - Only a Component of kind `code` is the target of a `builds`. Only a Component of another kind is
-  the target of a `partOf` or an `applies`, and only one of kind `terraform`, `cloudformation`,
-  `cdk`, or `pulumi` of an `appliedFrom`.
+  the target of a `partOf`, and only one of kind `terraform`, `cloudformation`, `cdk`, or `pulumi`
+  of an `appliedFrom`.
 - A State's `sourceKind` is `terraform`, `cloudformation`, or `pulumi`, and no Declared Resource's
   is `code`.
 - A Declared Resource is `partOf` exactly one Component, whose `sourceKind` it carries. Only a
@@ -1235,7 +1234,7 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
 - Nothing but a `declaredAs` runs from what is real to a Declared Resource, and no relation joins
   one Declared Resource to another. Beside its Component and what it is `declaredFor`, a Declared
   Resource is joined to nothing, and is `within` nothing.
-- Only a Pipeline `applies` anything.
+- Only a Pipeline `updates` anything, and only a State.
 - `connectsTo` runs only from a Deployed Instance, and `attachedTo` only from a Deployed Resource.
 - `runsOn` ends only at a Deployed Resource or an External System, and at an External System only
   where its provider is `on-premises`. `recordedIn` ends only at a Deployed Resource or an External
@@ -1662,12 +1661,14 @@ because it declares nothing and commonly sets values for several Instances.
 the Repository an Instance's settings are in, whoever applies them. On `deploys` it was missing
 wherever a deployment controller rolls out.
 
-**`deploys` and `applies` are two relations.** Rolling software out and applying infrastructure code
+**`deploys` and `updates` are two relations.** Rolling software out and applying infrastructure code
 are different acts on different things. An earlier draft had one relation that ended at what the
 infrastructure was for, which said a Pipeline deploys an Environment, and named every Pipeline of a
 Core Infrastructure for each of its resources. A deployment controller is no class of its own: it
 has a version, an owner, and a cluster it runs on like any Instance, and a `deploys` from it is what
-says it deploys.
+says it deploys. Rejected: a relation from a Pipeline to the infrastructure code it applies, which
+the State it updates and that State's `appliedFrom` already give, and which does not say which
+target a job is for.
 
 **`deployedInto` rather than `runsIn`.** Which Scope an Instance belongs to is what its deployment
 says, where "runs" is a live fact, and a name one letter from `runsOn` would be read as it.

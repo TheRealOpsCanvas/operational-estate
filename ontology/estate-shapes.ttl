@@ -223,20 +223,20 @@ shape:ConfiguredInShape
 
 shape:DeploysShape
     a sh:NodeShape ;
-    rdfs:comment "deploys ends only at a Deployed Instance, and applies only at a State or a Component."@en ;
-    sh:targetSubjectsOf estate:deploys, estate:applies ;
+    rdfs:comment "deploys ends only at a Deployed Instance, and updates only at a State."@en ;
+    sh:targetSubjectsOf estate:deploys, estate:updates ;
     sh:property [
         sh:path estate:deploys ;
         sh:class estate:DeployedInstance ;
     ] , [
-        sh:path estate:applies ;
-        sh:or ( [ sh:class estate:State ] [ sh:class estate:Component ] ) ;
+        sh:path estate:updates ;
+        sh:class estate:State ;
     ] .
 
-shape:AppliesShape
+shape:UpdatesShape
     a sh:NodeShape ;
-    rdfs:comment "Only a Pipeline applies anything."@en ;
-    sh:targetSubjectsOf estate:applies ;
+    rdfs:comment "Only a Pipeline updates anything."@en ;
+    sh:targetSubjectsOf estate:updates ;
     sh:class estate:Pipeline .
 
 shape:RealPlaceShape
@@ -457,8 +457,8 @@ shape:BuiltComponentShape
 
 shape:AppliedComponentShape
     a sh:NodeShape ;
-    rdfs:comment "Only a Component of a kind other than code is the target of an appliedFrom, a partOf, or an applies."@en ;
-    sh:targetObjectsOf estate:appliedFrom, estate:partOf, estate:applies ;
+    rdfs:comment "Only a Component of a kind other than code is the target of an appliedFrom or a partOf."@en ;
+    sh:targetObjectsOf estate:appliedFrom, estate:partOf ;
     sh:sparql [
         a sh:SPARQLConstraint ;
         sh:message "Is code, which is built and never applied." ;

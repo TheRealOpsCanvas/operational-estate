@@ -63,7 +63,7 @@ live half that belongs to a tool or git.
 ### Which code repositories deploy which application environments?
 
 Terms: Environment, `deployedInto`, `configuredIn`, `instantiatedFrom`; Pipeline, `deploys`,
-`applies`, `declaredIn`; Deployed Resource, `provisionedFor`, `madeBy`, State, `appliedFrom`;
+`updates`, `declaredIn`; Deployed Resource, `provisionedFor`, `madeBy`, State, `appliedFrom`;
 Declared Resource, `declaredFor`, `partOf`; Component, `implementedIn`, Repository.
 
 - **Start with.** Environment: every one.
@@ -75,14 +75,14 @@ Declared Resource, `declaredFor`, `partOf`; Component, `implementedIn`, Reposito
   3. Deployed Instance `configuredIn` Repository; State `appliedFrom` Component; Component
      `implementedIn` Repository
   4. Pipeline `deploys` Deployed Instance; Deployed Instance `deploys` Deployed Instance; Pipeline
-     `applies` State, Component
+     `updates` State
   5. Pipeline `declaredIn` Repository
 - **Estate returns.** For every Environment, each Instance `deployedInto` it with the Repositories
   it is `configuredIn` and the Repositories of the Components it is `instantiatedFrom`, and each
   State that lists a resource for it, or for one of its Instances, and each block `declaredFor` it,
-  with the Repository its code is in; for each, the Pipeline and job that `deploys` or `applies`
-  it, or the deployment controller that `deploys` it, with the Repository a Pipeline is
-  `declaredIn`. The Repositories of an Environment are these, each once.
+  with the Repository its code is in; for each, the Pipeline and job that `deploys` or `updates` it,
+  or the deployment controller that `deploys` it, with the Repository a Pipeline is `declaredIn`.
+  The Repositories of an Environment are these, each once.
 - **Last mile.** None.
 - **Same for everyone.** Committed facts on stable keys with the citation that established each. An
   Environment with nothing deployed into it and nothing for it has no Repository, and the answer
@@ -106,16 +106,16 @@ Terms: Environment, `deployedInto`, `deployTarget`, Pipeline, Deployed Instance,
 
 ### What happens when I merge to `main` in this repository?
 
-Terms: Repository, `declaredIn`, Pipeline, `triggers`, `deploys`, `applies`; one file read (tool).
+Terms: Repository, `declaredIn`, Pipeline, `triggers`, `deploys`, `updates`; one file read (tool).
 
 - **Start with.** Repository: the one merged into.
 - **Walk.**
   1. Pipeline `declaredIn` Repository
   2. Pipeline `triggers` Pipeline
-  3. Pipeline `deploys` Deployed Instance; Pipeline `applies` State, Component
+  3. Pipeline `deploys` Deployed Instance; Pipeline `updates` State
 - **Estate returns.** From the Repository: each Pipeline `declaredIn` it, with each `triggers` edge
   with the variables it sends and the target Pipeline's key. From the target Pipeline: its `deploys`
-  and `applies` edges per job and their targets.
+  and `updates` edges per job and their targets.
 - **Last mile.** Two steps on stable keys, then one read of the cited rule where the question
   turns on a gate.
 - **Same for everyone.** A chain of connections on keys the model can re-resolve, rather than a
@@ -270,14 +270,14 @@ Terms: `key`, `name`, `alternateName`, `componentPath`, `placedUnder`, `deployed
 ### Where is the state of this Component kept, and has it been read?
 
 Terms: Component, `appliedFrom`, State, `recordAddress`, `recordedIn`, Record, `recordLocation`,
-Deployed Resource, `madeBy`, `declaredAs`; `partOf`, `requires`, `applies`, `provisionedFor`.
+Deployed Resource, `madeBy`, `declaredAs`; `partOf`, `requires`, `updates`, `provisionedFor`.
 
 - **Start with.** Component or Declared Resource: a root, a module, or a block of code in one. A
   chart and Kubernetes manifests leave no State, and the answer for one says so. The next question
   asks the reverse, of the place that keeps state.
 - **Walk.**
   1. Declared Resource `partOf` Component; Component `requires` Component
-  2. State `appliedFrom` Component; Pipeline `applies` State, Component
+  2. State `appliedFrom` Component; Pipeline `updates` State
   3. State `recordedIn` Deployed Resource, External System
   4. Deployed Resource `madeBy` State; Deployed Resource `declaredAs` Declared Resource
   5. Deployed Resource `provisionedFor` Application, Environment, Core Infrastructure, Deployed
@@ -289,8 +289,8 @@ Deployed Resource, `madeBy`, `declaredAs`; `partOf`, `requires`, `applies`, `pro
   of dev. A stack the provider holds has no `recordedIn`, and the answer says the provider keeps it,
   in the account and region its address names. Any other State with none is reported as kept
   somewhere the estate does not hold. For infrastructure code with no State, the answer is that no
-  State was found, with each Pipeline job that `applies` the Component. A module is never applied by
-  itself, so for a module the answer is the States and the Pipeline jobs of the roots that
+  State was found, and where it is kept is a question to ask. A module is never applied by
+  itself, so for a module the answer is the States of the roots that
   `requires` it, directly or through others, never that no State was found.
 - **Last mile.** Nothing more to learn where it is kept. To see what is in it, read the record at
   that location, with a credential that can reach it.
@@ -328,23 +328,22 @@ Terms: State, `recordedIn`, `recordLocation`, `appliedFrom`, Component, `impleme
 ### Why is this different in dev and prod?
 
 Terms: Component, `instantiatedFrom`, Deployed Instance, `deployedInto`, `deploys`, `configuredIn`
-and its Declared Version; `appliedFrom`, State, `madeBy`, `provisionedFor`, `applies`, `job`; file
+and its Declared Version; `appliedFrom`, State, `madeBy`, `provisionedFor`, `updates`, `job`; file
 reads (tool).
 
 - **Start with.** Component: the software or the infrastructure code that behaves differently in the
   two.
 - **Walk.**
-  1. Deployed Instance `instantiatedFrom` Component; State `appliedFrom` Component; Pipeline
-     `applies` Component
+  1. Deployed Instance `instantiatedFrom` Component; State `appliedFrom` Component
   2. Deployed Instance `deployedInto` Environment, Core Infrastructure; Deployed Resource `madeBy`
      State
   3. Pipeline `deploys` Deployed Instance; Deployed Instance `deploys` Deployed Instance; Pipeline
-     `applies` State; Deployed Resource `provisionedFor`
-     Application, Environment, Core Infrastructure, Deployed Instance
+     `updates` State; Deployed Resource `provisionedFor` Application, Environment, Core
+     Infrastructure, Deployed Instance
   4. Deployed Instance `configuredIn` Repository
 - **Estate returns.** For software, its Instance in each Environment and on each cluster, with its
   declared version and the job or the deployment controller that `deploys` it. For infrastructure
-  code, the State that lists the resources for each, with the job that `applies` it.
+  code, the State that lists the resources for each, with the job that `updates` it.
   Each job comes with the variables it sets and its definition, pinned to a commit.
 - **Last mile.** Read the two jobs, or the controller's configuration for the two, and the settings
   files they name, and compare them.
@@ -410,13 +409,13 @@ Terms: Environment, `deployedInto`, `configuredIn`, Declared Version, `writesPat
 
 ### Which pipelines deployed unsuccessfully?
 
-Terms: Pipeline; `observedBy` a CI system; `deploys`, `applies`; CI system (tool).
+Terms: Pipeline; `observedBy` a CI system; `deploys`, `updates`; CI system (tool).
 
-- **Start with.** Pipeline: every one that deploys or applies anything.
+- **Start with.** Pipeline: every one that `deploys` or `updates` anything.
 - **Walk.**
-  1. Pipeline `deploys` Deployed Instance; Pipeline `applies` State, Component
+  1. Pipeline `deploys` Deployed Instance; Pipeline `updates` State
   2. Pipeline `observedBy` External System, Deployed Instance
-- **Estate returns.** Every Pipeline that `deploys` or `applies` anything, and what its CI system
+- **Estate returns.** Every Pipeline that `deploys` or `updates` anything, and what its CI system
   knows it by: its repository and path for GitHub Actions or GitLab, which its key already holds, or
   the job, project, or pipeline name `observedBy` carries for Jenkins, CircleCI, or Buildkite.
 - **Last mile.** One query per CI system for recent runs by those identifiers.
@@ -425,13 +424,13 @@ Terms: Pipeline; `observedBy` a CI system; `deploys`, `applies`; CI system (tool
 
 ### Which pipeline jobs fail the most, and why?
 
-Terms: Pipeline, jobs on edges; `observedBy` a CI system; `deploys`, `applies`; CI system and
+Terms: Pipeline, jobs on edges; `observedBy` a CI system; `deploys`, `updates`; CI system and
 logs (tool).
 
 - **Start with.** Pipeline: every one.
 - **Walk.**
   1. Pipeline `observedBy` External System, Deployed Instance
-  2. Pipeline `deploys` Deployed Instance; Pipeline `applies` State, Component
+  2. Pipeline `deploys` Deployed Instance; Pipeline `updates` State
 - **Estate returns.** The Pipelines with their CI identifiers; the job names on each edge.
 - **Last mile.** Run history grouped by job from the CI system; the "why" is reading logs.
 - **Same for everyone.** Job names on edges are the job names the CI system reports.
@@ -462,15 +461,15 @@ system (tool).
 
 ### Which recent deployments changed both infrastructure and application behavior?
 
-Terms: `deploys` and `applies` with their variables; `configuredIn` and its Declared Version;
+Terms: `deploys` and `updates` with their variables; `configuredIn` and its Declared Version;
 Declared Resource address; `appliedFrom`, `partOf`, `implementedIn`; git diff (tool).
 
-- **Start with.** Pipeline: every one that deploys or applies anything.
+- **Start with.** Pipeline: every one that `deploys` or `updates` anything.
 - **Walk.**
-  1. Pipeline `deploys` Deployed Instance; Pipeline `applies` State, Component
+  1. Pipeline `deploys` Deployed Instance; Pipeline `updates` State
   2. Deployed Instance `configuredIn` Repository; State `appliedFrom` Component
   3. Declared Resource `partOf` Component; Component `implementedIn` Repository
-- **Estate returns.** The `deploys` and `applies` edges, the variables each job sets, such as one
+- **Estate returns.** The `deploys` and `updates` edges, the variables each job sets, such as one
   selecting infrastructure or configuration, and the paths that declare each version; every Declared
   Resource's address in the same Repository.
 - **Last mile.** For each run's commit, diff it: did it touch a resource declaration and
@@ -482,7 +481,7 @@ Declared Resource address; `appliedFrom`, `partOf`, `implementedIn`; git diff (t
 
 Terms: Deployed Instance, `deploys`, Pipeline, `job`, `observedBy` a CI system; `configuredIn` and
 its Declared Version, `instantiatedFrom`, Component, `builds`, `tagScheme`, `implementedIn`,
-Repository; `applies`, State, `madeBy`, Deployed Resource, `provisionedFor`, Declared Resource,
+Repository; `updates`, State, `madeBy`, Deployed Resource, `provisionedFor`, Declared Resource,
 `partOf`, `declaredAs`; CI system and git (tool).
 
 - **Start with.** Deployed Instance: the service that was rolled out, such as `user-svc` in prod.
@@ -491,18 +490,18 @@ Repository; `applies`, State, `madeBy`, Deployed Resource, `provisionedFor`, Dec
   2. Pipeline `observedBy` External System, Deployed Instance
   3. Deployed Instance `configuredIn` Repository; Deployed Instance `instantiatedFrom` Component
   4. Component `implementedIn` Repository; Pipeline `builds` Component
-  5. Pipeline `applies` State, Component
+  5. Pipeline `updates` State
   6. Deployed Resource `madeBy` State; Declared Resource `partOf` Component; Deployed Resource
      `declaredAs` Declared Resource; Deployed Resource `provisionedFor` Deployed Instance
 - **Estate returns.** The Pipeline and job that `deploys` the Instance, with the identifiers its CI
   system knows it by (`observedBy`), which is where the last rollout is looked up. For the commit:
   the file on the Instance's `configuredIn` that declares its version, the Component it is
   `instantiatedFrom` with the Repository that Component is `implementedIn`, and the tag scheme of
-  the Pipeline that `builds` it. For the resources: each State the same job `applies`, with the
-  Deployed Resources `madeBy` it; and, for a chart or manifests it `applies`, the Declared Resources
-  in them and the Deployed Resources `provisionedFor` this Instance, such as its load balancer.
-  Where a deployment controller `deploys` the Instance, there is no job, and the rollout is the last
-  change to the file that declares the version.
+  the Pipeline that `builds` it. For the resources: each State the same job `updates`, with the
+  Deployed Resources `madeBy` it; and, for a chart or manifests the Instance is `instantiatedFrom`,
+  the Declared Resources in them and the Deployed Resources `provisionedFor` this Instance, such as
+  its load balancer. Where a deployment controller `deploys` the Instance, there is no job, and the
+  rollout is the last change to the file that declares the version.
 - **Last mile.** Ask the CI system for that job's last run, which says who started it, when, and at
   which commit; for a controller, ask git who merged the last change to the file. Apply the tag
   scheme to the declared version for the commit of the software. Which of those resources that run
@@ -797,7 +796,7 @@ Terms: `connectsTo`, `attachedTo`, `deployedInto`, Declared Resource, Deployed R
 ### If this secret store is down, which workloads and pipelines are affected?
 
 Terms: `readsSecretsFrom`, Secret Read, `secretPath`, Deployed Instance, `deployedInto`, Pipeline,
-`deploys`, `applies`, Deployed Resource, External System; manifest
+`deploys`, `updates`, Deployed Resource, External System; manifest
 and definition reads (tool).
 
 - **Start with.** Deployed Resource or Deployed Instance or External System: the store: a managed
@@ -806,10 +805,10 @@ and definition reads (tool).
   1. Deployed Instance `readsSecretsFrom` Deployed Resource, Deployed Instance, External System;
      Pipeline `readsSecretsFrom` Deployed Resource, Deployed Instance, External System
   2. Deployed Instance `deployedInto` Environment, Core Infrastructure; Pipeline `deploys` Deployed
-     Instance; Pipeline `applies` State, Component
+     Instance; Pipeline `updates` State
 - **Estate returns.** Every Deployed Instance that `readsSecretsFrom` the store or a secret in it,
   with the path or name it reads and what it is `deployedInto`; every Pipeline that does, with the
-  same, and what it `deploys` and `applies`, which cannot be changed through it while its secrets
+  same, and what it `deploys` and `updates`, which cannot be changed through it while its secrets
   cannot be read; and the repositories the scan read, so one not read is named as not known.
 - **Last mile.** Whether each reads at start, at each run, or keeps a copy that outlasts the outage:
   one read of its cited manifest or definition.
@@ -957,22 +956,23 @@ Terms: Pipeline, Identity, `runsAs`, `within`, Cloud Account; policy reads (tool
 ### Where is this identity declared, and what applies its declaration?
 
 Terms: Identity, `declaredAs`, Declared Resource, `partOf`, Component, `implementedIn`,
-`appliedFrom`, State, `declaredFor`, `applies`; Deployed Instance, `instantiatedFrom`, `deploys`.
+`appliedFrom`, State, `declaredFor`, `updates`; Deployed Instance, `instantiatedFrom`, `deploys`.
 
 - **Start with.** Identity: the one asked about.
 - **Walk.**
   1. Identity `declaredAs` Declared Resource
   2. Declared Resource `partOf` Component
-  3. Component `implementedIn` Repository; State `appliedFrom` Component; Pipeline `applies`
-     Component; Deployed Instance `instantiatedFrom` Component
+  3. Component `implementedIn` Repository; State `appliedFrom` Component; Deployed Instance
+     `instantiatedFrom` Component
   4. Declared Resource `declaredFor` Application, Environment, Core Infrastructure; Pipeline
-     `applies` State; Deployed Instance `deploys` Deployed Instance
+     `updates` State; Pipeline `deploys` Deployed Instance; Deployed Instance `deploys` Deployed
+     Instance
 - **Estate returns.** The Declared Resource the Identity is `declaredAs`, with the line that
   declares it, pinned to a commit; the Component that resource is `partOf` and the Repository that
-  Component is `implementedIn`; what the declaration is `declaredFor`; and what `applies` each
-  State, with its job, or, for a service account in a chart or manifests, `applies` the Component,
-  or the deployment controller that `deploys` the Instance `instantiatedFrom` it. For an Identity
-  with no `declaredAs`, no declaration, and the answer says so.
+  Component is `implementedIn`; what the declaration is `declaredFor`; and what `updates` each
+  State, with its job, or, for a service account in a chart or manifests, the Pipeline or deployment
+  controller that `deploys` the Instance `instantiatedFrom` them. For an Identity with no
+  `declaredAs`, no declaration, and the answer says so.
 - **Last mile.** Nothing more to learn where it is declared and what applies it. How it is
   configured is one read of the cited declaration.
 - **Same for everyone.** The declaration is joined by the provider's identifier, never by a matching
@@ -1298,7 +1298,7 @@ walk; `runsOn`, `within`; route reads (tool).
 ### Which declaration declares this resource, and which pipeline applies it?
 
 Terms: `declaredAs`, `partOf`, `implementedIn`, `madeBy`, `provisionedFor`, `declaredFor`,
-`applies`, `instantiatedFrom`, `deploys`.
+`updates`, `instantiatedFrom`, `deploys`.
 
 - **Start with.** Deployed Resource: the one asked about, such as a network, a connector, or a load
   balancer.
@@ -1307,18 +1307,16 @@ Terms: `declaredAs`, `partOf`, `implementedIn`, `madeBy`, `provisionedFor`, `dec
   2. Declared Resource `partOf` Component
   3. Component `implementedIn` Repository; Deployed Resource `provisionedFor` Application,
      Environment, Core Infrastructure, Deployed Instance; Declared Resource `declaredFor`
-     Application, Environment, Core Infrastructure; Pipeline `applies` State, Component; Deployed
+     Application, Environment, Core Infrastructure; Pipeline `updates` State; Deployed
      Instance `instantiatedFrom` Component
-  4. Deployed Instance `deploys` Deployed Instance
+  4. Pipeline `deploys` Deployed Instance; Deployed Instance `deploys` Deployed Instance
 - **Estate returns.** The Declared Resource it is, or is `declaredAs`, with its Repository, address,
   and Component; the State it is `madeBy`, where one lists it; what it is for; and the Pipeline and
-  job that `applies` that State, or, for a chart or manifests, which leave no State, the Pipeline
-  and job that `applies` them or the deployment controller that `deploys` the Instance
-  `instantiatedFrom` them.
+  job that `updates` that State, or, for a chart or manifests, which leave no State, the Pipeline or
+  deployment controller that `deploys` the Instance `instantiatedFrom` them.
 - **Last mile.** None.
-- **Same for everyone.** What applies it is a recorded relation, to its State, to the Component that
-  declares it, or to the Instance deployed with it, never a search for which job applies a
-  directory.
+- **Same for everyone.** What applies it is a recorded relation, to its State or to the Instance
+  deployed with it, never a search for which job applies a directory.
 
 ### Which agent recorded this network fact, and is it older than its declaration's last change?
 
@@ -1611,7 +1609,7 @@ Terms: `runsOn`, `deployedInto`, Core Infrastructure, Environment, `placedUnder`
 ### What breaks if this cluster is deleted?
 
 Terms: `attachedTo`, `madeBy`, `provisionedFor`, `trusts`, `declaredAs`, `runsOn`; Deployed
-Resource, Declared Resource; `within`, `applies`; `deployTarget`.
+Resource, Declared Resource; `within`, `updates`; `deployTarget`.
 
 - **Start with.** Deployed Resource: the cluster.
 - **Walk.**
@@ -1620,14 +1618,14 @@ Resource, Declared Resource; `within`, `applies`; `deployTarget`.
   3. Deployed Resource `madeBy` State
   4. Identity `trusts` Deployed Resource
   5. Identity `declaredAs` Declared Resource
-  6. Deployed Resource `provisionedFor` Core Infrastructure; Pipeline `applies` State
+  6. Deployed Resource `provisionedFor` Core Infrastructure; Pipeline `updates` State
 - **Estate returns.** The Instances that `runsOn` it or a resource `within` it, and, listed apart,
   the Instances with no `runsOn`, each with its `deployTarget`, because what it names is not known
   yet; what it is `attachedTo`, its subnets and security groups, and whatever else is `attachedTo`
   those; the other resources its State lists, which are applied with it; every Identity that
   `trusts` its OIDC provider, with the block each is `declaredAs`; the declared roles that no
   Identity is `declaredAs`, listed apart, because their policy may name it; each one's as-of; the
-  Core Infrastructure it is for, the Pipeline job that `applies` that State, and the commit its
+  Core Infrastructure it is for, the Pipeline job that `updates` that State, and the commit its
   declaration was read at.
 - **Last mile.** Read the cited declarations for what a shared resource would lose; whether each
   still exists is a query to the cloud. Before any plan or destroy from the declaring job, compare
