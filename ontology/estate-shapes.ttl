@@ -233,16 +233,31 @@ shape:DeploysShape
         sh:or ( [ sh:class estate:State ] [ sh:class estate:Component ] ) ;
     ] .
 
+shape:ControllerAppliesShape
+    a sh:NodeShape ;
+    rdfs:comment "Only a Pipeline applies a State. A Deployed Instance applies only a Component of kind kubernetes or helm."@en ;
+    sh:targetClass estate:DeployedInstance ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Applies {?what}, which only a Pipeline applies." ;
+        sh:prefixes <https://w3id.org/operational-estate/shapes> ;
+        sh:select """
+            SELECT $this ?what WHERE {
+                $this estate:applies ?what .
+                FILTER NOT EXISTS { ?what estate:sourceKind ?kind ; a estate:Component . FILTER (?kind IN ("kubernetes", "helm")) }
+            }""" ;
+    ] .
+
 shape:RealPlaceShape
     a sh:NodeShape ;
-    rdfs:comment "runsOn ends only at a Deployed Resource or an External System, and recordedIn only at one of those or a Cloud Account. Neither ends at a Declared Resource."@en ;
+    rdfs:comment "runsOn ends only at a Deployed Resource or an External System, and so does recordedIn. Neither ends at a Declared Resource."@en ;
     sh:targetSubjectsOf estate:runsOn, estate:recordedIn ;
     sh:property [
         sh:path estate:runsOn ;
         sh:or ( [ sh:class estate:DeployedResource ] [ sh:class estate:ExternalSystem ] ) ;
     ] , [
         sh:path estate:recordedIn ;
-        sh:or ( [ sh:class estate:DeployedResource ] [ sh:class estate:ExternalSystem ] [ sh:class estate:CloudAccount ] ) ;
+        sh:or ( [ sh:class estate:DeployedResource ] [ sh:class estate:ExternalSystem ] ) ;
     ] .
 
 shape:BlockReferenceShape

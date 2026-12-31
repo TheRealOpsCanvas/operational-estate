@@ -75,7 +75,7 @@ Deployed Resource, `provisionedFor`, `madeBy`, State, `appliedFrom`; Declared Re
   3. Deployed Instance `deployedFrom` Repository; State `appliedFrom` Component; Component
      `implementedIn` Repository
   4. Pipeline `deploys` Deployed Instance; Deployed Instance `deploys` Deployed Instance; Pipeline
-     `applies` State, Component; Deployed Instance `applies` State, Component
+     `applies` State, Component; Deployed Instance `applies` Component
   5. Pipeline `declaredIn` Repository
 - **Estate returns.** For every Environment, each Instance `deployedInto` it with the Repositories
   it is `deployedFrom`, and each State that lists a resource for it, or for one of its Instances,
@@ -277,19 +277,20 @@ Deployed Resource, `madeBy`, `declaredAs`; `partOf`, `requires`, `applies`, `pro
 - **Walk.**
   1. Declared Resource `partOf` Component; Component `requires` Component
   2. State `appliedFrom` Component; Pipeline `applies` State, Component
-  3. State `recordedIn` Deployed Resource, External System, Cloud Account
+  3. State `recordedIn` Deployed Resource, External System
   4. Deployed Resource `madeBy` State; Deployed Resource `declaredAs` Declared Resource
   5. Deployed Resource `provisionedFor` Application, Environment, Core Infrastructure, Deployed
      Instance
 - **Estate returns.** Each State the Component was applied as; where its record is kept: its
-  `recordAddress`, the bucket, service, or Cloud Account it is `recordedIn`, and the location in it
-  as written, each cited to the lines that set it; whether a scan read the record, and as of when;
-  and the Deployed Resources it lists, with what each is for, which is how the State of prod is told
-  from the State of dev. A State with no `recordedIn` is reported as kept somewhere the estate does
-  not hold. For infrastructure code with no State, the answer is that no State was found, with each
-  Pipeline job that `applies` the Component. A module is never applied by itself, so for a module
-  the answer is the States and the Pipeline jobs of the roots that `requires` it, directly or
-  through others, never that no State was found.
+  `recordAddress`, the bucket or service it is `recordedIn`, and the location in it as written, each
+  cited to the lines that set it; whether a scan read the record, and as of when; and the Deployed
+  Resources it lists, with what each is for, which is how the State of prod is told from the State
+  of dev. A stack the provider holds has no `recordedIn`, and the answer says the provider keeps it,
+  in the account and region its address names. Any other State with none is reported as kept
+  somewhere the estate does not hold. For infrastructure code with no State, the answer is that no
+  State was found, with each Pipeline job that `applies` the Component. A module is never applied by
+  itself, so for a module the answer is the States and the Pipeline jobs of the roots that
+  `requires` it, directly or through others, never that no State was found.
 - **Last mile.** Nothing more to learn where it is kept. To see what is in it, read the record at
   that location, with a credential that can reach it.
 - **Same for everyone.** The location is read from cited files and never guessed. Until the record
@@ -337,12 +338,12 @@ reads (tool).
   2. Deployed Instance `deployedInto` Environment, Core Infrastructure; Deployed Resource `madeBy`
      State
   3. Pipeline `deploys` Deployed Instance; Deployed Instance `deploys` Deployed Instance; Pipeline
-     `applies` State; Deployed Instance `applies` State; Deployed Resource `provisionedFor`
+     `applies` State; Deployed Resource `provisionedFor`
      Application, Environment, Core Infrastructure, Deployed Instance
   4. Deployed Instance `deployedFrom` Repository
 - **Estate returns.** For software, its Instance in each Environment and on each cluster, with its
   declared version and the job or the deployment controller that `deploys` it. For infrastructure
-  code, the State that lists the resources for each, with the job or controller that `applies` it.
+  code, the State that lists the resources for each, with the job that `applies` it.
   Each job comes with the variables it sets and its definition, pinned to a commit.
 - **Last mile.** Read the two jobs, or the controller's configuration for the two, and the settings
   files they name, and compare them.
@@ -489,7 +490,7 @@ Repository; `applies`, State, `madeBy`, Deployed Resource, `provisionedFor`, Dec
   2. Pipeline `observedBy` External System, Deployed Instance
   3. Deployed Instance `deployedFrom` Repository; Deployed Instance `instantiatedFrom` Component
   4. Component `implementedIn` Repository; Pipeline `builds` Component
-  5. Pipeline `applies` State, Component; Deployed Instance `applies` State, Component
+  5. Pipeline `applies` State, Component; Deployed Instance `applies` Component
   6. Deployed Resource `madeBy` State; Declared Resource `partOf` Component; Deployed Resource
      `declaredAs` Declared Resource; Deployed Resource `provisionedFor` Deployed Instance
 - **Estate returns.** The Pipeline and job that `deploys` the Instance, with the identifiers its CI
@@ -964,7 +965,7 @@ Terms: Identity, `declaredAs`, Declared Resource, `declaredIn`, `partOf`, Compon
   3. State `appliedFrom` Component; Pipeline `applies` Component; Deployed Instance `applies`
      Component
   4. Declared Resource `declaredFor` Application, Environment, Core Infrastructure; Pipeline
-     `applies` State; Deployed Instance `applies` State
+     `applies` State
 - **Estate returns.** The Declared Resource the Identity is `declaredAs`, with the line that
   declares it, pinned to a commit; the Repository that resource is `declaredIn` and the Component it
   is `partOf`; what the declaration is `declaredFor`; and what `applies` each State, with its job,
@@ -1303,11 +1304,11 @@ Terms: `declaredAs`, `declaredIn`, `partOf`, `madeBy`, `provisionedFor`, `declar
   2. Declared Resource `declaredIn` Repository; Declared Resource `partOf` Component
   3. Deployed Resource `provisionedFor` Application, Environment, Core Infrastructure, Deployed
      Instance; Declared Resource `declaredFor` Application, Environment, Core Infrastructure;
-     Pipeline `applies` State, Component; Deployed Instance `applies` State, Component
+     Pipeline `applies` State, Component; Deployed Instance `applies` Component
 - **Estate returns.** The Declared Resource it is, or is `declaredAs`, with its Repository, address,
   and Component; the State it is `madeBy`, where one lists it; what it is for; and the Pipeline and
-  job, or the deployment controller, that `applies` that State, or that `applies` the chart or
-  manifests declaring it, which leave no State.
+  job that `applies` that State, or the Pipeline or deployment controller that `applies` the chart
+  or manifests declaring it, which leave no State.
 - **Last mile.** None.
 - **Same for everyone.** What applies it is a recorded relation, to its State or to the Component
   that declares it, never a search for which job applies a directory.

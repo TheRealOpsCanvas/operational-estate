@@ -433,10 +433,10 @@ estate:recordedIn
     a owl:ObjectProperty ;
     rdfs:label "recorded in"@en ;
     rdfs:domain estate:State ;
-    rdfs:range [ a owl:Class ; owl:unionOf ( estate:CloudAccount estate:DeployedResource estate:ExternalSystem ) ] ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( estate:DeployedResource estate:ExternalSystem ) ] ;
     owl:inverseOf estate:holdsRecordOf ;
-    skos:definition "This State's record is kept here now: in this bucket, this hosted service, or this Cloud Account for a stack the provider holds."@en ;
-    skos:scopeNote "Never a Declared Resource, which is a block of code. A State has at most one current recordedIn. One whose holder is not in the estate, or is known only from its declaration, has none and keeps its address, and the holder is reported as not read."@en ;
+    skos:definition "This State's record is kept here now: in this bucket, or in this hosted service."@en ;
+    skos:scopeNote "Never a Declared Resource, which is a block of code. A State has at most one current recordedIn. A stack the provider holds has none, and its recordAddress names the account and region it is in. One whose holder is not in the estate, or is known only from its declaration, has none and keeps its address, and the holder is reported as not read."@en ;
     estate:maturity "draft" .
 
 estate:holdsRecordOf
@@ -730,8 +730,8 @@ estate:applies
     rdfs:domain [ a owl:Class ; owl:unionOf ( estate:Pipeline estate:DeployedInstance ) ] ;
     rdfs:range [ a owl:Class ; owl:unionOf ( estate:State estate:Component ) ] ;
     owl:inverseOf estate:appliedBy ;
-    skos:definition "This Pipeline or deployment controller applies infrastructure code, a chart, or Kubernetes manifests. For infrastructure code it ends at the State that records it, or at the code itself, the Component, until a State is found. For a chart or manifests, which leave no State, it ends at the Component."@en ;
-    skos:scopeNote "Not deploys, which ends at the software rolled out; a job that installs a chart does both. Not appliedFrom, which says what code a State came from. Never ends at a code Component, which is built. Where it ends at a Component, the target is a read of the cited job. States that the job is declared, not whether it runs automatically or on which branch."@en ;
+    skos:definition "This Pipeline applies infrastructure code, a chart, or Kubernetes manifests, or this deployment controller applies a chart or Kubernetes manifests. For infrastructure code it ends at the State that records it, or at the code itself, the Component, until a State is found. For a chart or manifests, which leave no State, it ends at the Component."@en ;
+    skos:scopeNote "Only a Pipeline applies a State. Not deploys, which ends at the software rolled out; a job that installs a chart does both. Not appliedFrom, which says what code a State came from. Never ends at a code Component, which is built. Where it ends at a Component, the target is a read of the cited job. States that the job is declared, not whether it runs automatically or on which branch."@en ;
     estate:maturity "draft" .
 
 estate:appliedBy

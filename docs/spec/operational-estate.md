@@ -411,7 +411,7 @@ asserted too; the annotation syntax does this, and section 7 requires it of ever
 | `partOf` | Declared Resource | Component | |
 | `requires` | Component | Component | |
 | `appliedFrom` | State | Component | |
-| `recordedIn` | State | Cloud Account, Deployed Resource, External System | record location |
+| `recordedIn` | State | Deployed Resource, External System | record location |
 | `madeBy` | Deployed Resource | State | |
 | `declaredAs` | Deployed Resource, Identity | Declared Resource | |
 | `deployedInto` | Deployed Instance | Scope | |
@@ -520,8 +520,9 @@ is invalidated, never deleted, so what it was made by stays known. A Deployed Re
 by the provider, such as a line in a billing export, has none.
 
 `recordedIn` runs from a State to what holds its record now: the bucket or other resource a state
-file is kept in; an External System, for a hosted service that keeps it; or the Cloud Account, for a
-stack the provider holds. It is how the States kept in a resource are found. Its Record carries
+file is kept in, or an External System, for a hosted service that keeps it. A stack the provider
+holds has none: its `recordAddress` names the account and region it is in, and an answer says the
+provider keeps it. It is how the States kept in a resource are found. Its Record carries
 `recordLocation`, the place in that holder as the tool's configuration writes it, exactly as written
 and never normalized. A location assembled from several files cites each. A part no cited file sets
 is not filled in: the State waits, as any value computed from unread variables does, until it is
@@ -585,15 +586,15 @@ confirmed it.
 
 `deploys` runs from what rolls software out to the Deployed Instance it rolls out: a Pipeline, or a
 deployment controller, which is itself a Deployed Instance that picks up what a Repository declares
-and rolls it out. `applies` runs from the same two to what they apply: the State they update when
-they apply infrastructure code for a target, or the `kubernetes` or `helm` Component itself, which
-leaves no State. One job may do both: one that installs a chart `applies` the chart and `deploys`
-the software in it, and one that applies a root which rolls out a function `applies` the State and
-`deploys` the function. So what changes a Deployed Resource is reached through the State it is
-`madeBy`, the Instance it is for, or the Component its declaration is `partOf`, and two Pipelines
-that apply two roots for one Core Infrastructure are told apart. What deploys an Environment is what
-`deploys` the Instances `deployedInto` it and what `applies` the States that list the resources
-`provisionedFor` it.
+and rolls it out. `applies` says what they apply. A Pipeline `applies` the State it updates when it
+applies infrastructure code for a target, and either of them `applies` a `kubernetes` or `helm`
+Component, which leaves no State. One job may do both: one that installs a chart `applies` the chart
+and `deploys` the software in it, and one that applies a root which rolls out a function `applies`
+the State and `deploys` the function. So what changes a Deployed Resource is reached through the
+State it is `madeBy`, the Instance it is for, or the Component its declaration is `partOf`, and two
+Pipelines that apply two roots for one Core Infrastructure are told apart. What deploys an
+Environment is what `deploys` the Instances `deployedInto` it and what `applies` the States that
+list the resources `provisionedFor` it.
 
 Where no State is found for infrastructure code a job applies, `applies` ends at its Component too,
 and the target is a read of the cited job. Once the State is known, that relation is invalidated and
@@ -1229,10 +1230,12 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
 - Nothing but a `declaredAs` runs from what is real to a Declared Resource, and
   no relation joins one Declared Resource to another. Beside its Repository, its Component, and what
   it is `declaredFor`, a Declared Resource is joined to nothing, and is `within` nothing.
+- Only a Pipeline `applies` a State. A Deployed Instance `applies` only a Component of kind
+  `kubernetes` or `helm`.
 - `connectsTo` runs only from a Deployed Instance, and `attachedTo` only from a Deployed Resource.
 - `runsOn` ends only at a Deployed Resource or an External System, and at an External System only
-  where its provider is `on-premises`. `recordedIn` ends only at a Deployed Resource, an External
-  System, or a Cloud Account. A `deployTarget` is a string carried as written.
+  where its provider is `on-premises`. `recordedIn` ends only at a Deployed Resource or an External
+  System. A `deployTarget` is a string carried as written.
 - Nothing is `copiedTo` itself.
 - No Declared Resource is `observedBy` anything, and nothing is `observedBy` one.
 - Only a Declared or Deployed Resource carries `managedBackup`, at most one boolean value.
