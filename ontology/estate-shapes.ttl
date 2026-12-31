@@ -167,15 +167,34 @@ shape:EnvironmentTierShape
 # Deployment
 #################################################################
 
-shape:DeployTargetShape
+shape:DeployedInstanceShape
     a sh:NodeShape ;
-    rdfs:comment "A Deployed Instance has exactly one deployTarget. That it has at most one runsOn not invalidated is checked with the facts' provenance, as for declaredAs."@en ;
+    rdfs:comment "A Deployed Instance is deployedInto exactly one Scope, and each deployTarget is a string. That it has at most one runsOn not invalidated is checked with the facts' provenance, as for declaredAs and trackedBy."@en ;
     sh:targetClass estate:DeployedInstance ;
     sh:property [
-        sh:path estate:deployTarget ;
+        sh:path estate:deployedInto ;
         sh:minCount 1 ;
         sh:maxCount 1 ;
+        sh:or ( [ sh:class estate:Environment ] [ sh:class estate:CoreInfrastructure ] ) ;
+    ] , [
+        sh:path estate:deployTarget ;
         sh:datatype xsd:string ;
+    ] .
+
+shape:SameInstanceShape
+    a sh:NodeShape ;
+    rdfs:comment "No two Deployed Instances with one Scope and one name have the same runsOn."@en ;
+    sh:targetClass estate:DeployedInstance ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Is the same Instance as {?other}: one Scope, one name, and one place." ;
+        sh:prefixes <https://w3id.org/operational-estate/shapes> ;
+        sh:select """
+            SELECT $this ?other WHERE {
+                $this estate:deployedInto ?scope ; estate:deployedName ?name ; estate:runsOn ?place .
+                ?other estate:deployedInto ?scope ; estate:deployedName ?name ; estate:runsOn ?place .
+                FILTER ($this != ?other)
+            }""" ;
     ] .
 
 shape:PurposeShape
@@ -258,6 +277,12 @@ shape:RunsInShape
         sh:path estate:runsIn ;
         sh:or ( [ sh:class estate:DeployedInstance ] [ sh:class estate:DeployedResource ] [ sh:class estate:ExternalSystem ] ) ;
     ] .
+
+shape:DeployerShape
+    a sh:NodeShape ;
+    rdfs:comment "Only a Pipeline or a Deployed Instance deploys anything."@en ;
+    sh:targetSubjectsOf estate:deploys ;
+    sh:or ( [ sh:class estate:Pipeline ] [ sh:class estate:DeployedInstance ] ) .
 
 shape:DeploysShape
     a sh:NodeShape ;
@@ -435,13 +460,17 @@ shape:ImplementedShape
 
 shape:StateShape
     a sh:NodeShape ;
-    rdfs:comment "A State has exactly one recordAddress and is appliedFrom at most one Component."@en ;
+    rdfs:comment "A State has exactly one recordAddress and one sourceKind, both in its key, and is appliedFrom at most one Component."@en ;
     sh:targetClass estate:State ;
     sh:property [
         sh:path estate:recordAddress ;
         sh:minCount 1 ;
         sh:maxCount 1 ;
         sh:datatype xsd:string ;
+    ] , [
+        sh:path estate:sourceKind ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
     ] , [
         sh:path estate:appliedFrom ;
         sh:maxCount 1 ;
@@ -459,13 +488,17 @@ shape:DeclaredInShape
 
 shape:DeclaredResourceComponentShape
     a sh:NodeShape ;
-    rdfs:comment "A Declared Resource is partOf exactly one Component, whose sourceKind it carries."@en ;
+    rdfs:comment "A Declared Resource is partOf exactly one Component, and carries exactly one sourceKind, its Component's."@en ;
     sh:targetClass estate:DeclaredResource ;
     sh:property [
         sh:path estate:partOf ;
         sh:minCount 1 ;
         sh:maxCount 1 ;
         sh:class estate:Component ;
+    ] , [
+        sh:path estate:sourceKind ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
     ] ;
     sh:sparql [
         a sh:SPARQLConstraint ;

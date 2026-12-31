@@ -66,11 +66,10 @@ A grouping is a class only where a relation needs exactly that set of classes.
 
 | Grouping | Members | Needed by |
 |---|---|---|
-
 | **Runtime** | Deployed Instance, Deployed Resource | domain of `copiedTo` |
 | **Scope** | Environment, Core Infrastructure | range of `deployedInto` |
 
-Scope is the named unit runtime things are placed in and provisioned for: an Application's
+Scope is the named unit a Deployed Instance is deployed into: an Application's
 Environment, or the Core Infrastructure a platform declares. Every other class sits directly under
 `estate:Entity`.
 
@@ -453,7 +452,8 @@ an Environment, or the Core Infrastructure that installs it.
 
 `implementedIn` is the Repository that holds a Component's code. A Component has exactly one, which
 is part of its key. `partOf` runs from a Declared Resource to the one Component whose path holds its
-block; its inverse is `hasPart`.
+block, the one with the nearest path where one Component's path is inside another's; its inverse is
+`hasPart`.
 
 ### What a Component uses
 
@@ -461,8 +461,9 @@ block; its inverse is `hasPart`.
 library or a deployable requires the libraries its manifest names, a root the modules it calls, a
 directory of manifests the shared directory it builds on, and a chart the charts it depends on. Both
 ends are in the estate: a public package is never a Component and draws no relation. A use in
-another Repository is matched by the `packageName` the used Component's manifest declares. The
-relation carries no version. What a Component uses indirectly is found by following the chain.
+another Repository is matched by the `packageName` the used Component's manifest declares, or, for a
+module or a chart, by the Repository and path its source names. The relation carries no version.
+What a Component uses indirectly is found by following the chain.
 
 ### Identity declarations
 
@@ -554,10 +555,11 @@ real, and `declaredFor` from a Declared Resource, which is code: nothing is prov
 written. Neither says where the code is, which its `partOf` does. Each ends at the first of these
 that fits, so that two readers with the same evidence name the same one:
 
-1. A **Deployed Instance**, for `provisionedFor` only, where it is applied as part of deploying that
+1. A **Core Infrastructure**, where the code it comes from is shared infrastructure code, kept for
+   no single Application, however few Instances or Environments use what it makes (see *Core
+   Infrastructure*).
+2. A **Deployed Instance**, for `provisionedFor` only, where it is applied as part of deploying that
    Instance alone, or serves that Instance alone, such as its queue or its load balancer.
-2. A **Core Infrastructure**, where the code it comes from is shared infrastructure code, kept for
-   no single Application, however few Environments use what it makes (see *Core Infrastructure*).
 3. An **Environment**, where it is applied for one Environment of one Application, or serves several
    of its Instances.
 4. An **Application**, where it is applied once for the whole Application, such as its DNS zone.
@@ -567,7 +569,10 @@ about a whole State, such as a practitioner's confirmation that all it lists is 
 is asserted on each resource it lists, citing the same evidence. A Declared Resource may be
 `declaredFor` several Environments, because one block may be applied for each, and never for a
 Deployed Instance, because each place the block is applied has an Instance of its own. A Deployed
-Resource is `provisionedFor` at most one thing.
+Resource is `provisionedFor` at most one thing. A queue one Instance uses is for that Instance, and
+once a second Instance of the Environment uses it, it is for the Environment. A resource that an
+Instance of another Application uses is still for its own: that Instance `connectsTo` it. A block of
+shared code may be `declaredFor` several Core Infrastructures, one for each target.
 
 What a Deployed Resource is for is its own `provisionedFor`, and where it has none, what its
 declaration is `declaredFor`, where that is one thing. A declaration for dev and prod does not say
@@ -608,9 +613,9 @@ the variables the job sets, such as one that selects what it deploys.
 
 What only reacts to something already applied in a cluster does not deploy it. A controller that
 makes a load balancer a manifest asks for is not what deploys it, and an operator that starts a
-database a chart asks for does not deploy it: whatever applied the chart does. What a controller
-applies with no software in it, such as manifests that ask only for a load balancer, is joined to no
-controller, and what applied it is reported as not known.
+database a chart asks for does not deploy it: whatever applied the chart does. What is applied with
+no software in it, such as manifests that ask only for a load balancer, is joined to neither the
+Pipeline nor the controller that applies it, and what applied it is reported as not known.
 
 `configuredIn` runs from a Deployed Instance to each Repository its settings are written in, such as
 the values file a chart is deployed with or the manifest a deployment controller picks up. It is not
@@ -653,9 +658,12 @@ the registry's.
 `runsOn` is what an Instance runs on: a cluster, a virtual machine, a function runtime, or a machine
 the organization runs outside every Cloud Account, an External System whose provider is
 `on-premises`. The deployment names it, as the kube context, cluster, or service it targets, and the
-Instance carries it as its one `deployTarget`, exactly as written and cited. It is part of the
-Instance's key, so an Instance whose target no cited file sets, such as a variable the CI system
-holds, waits until the target is asked and confirmed.
+Instance carries it as a `deployTarget`, exactly as written and cited, one for each way its sources
+write it. A `deployTarget` is evidence for what the Instance runs on and never what tells two
+Instances apart: a job may write a context name where a controller's manifest writes an address, and
+two controllers may each write the same address for the cluster they are on. An address that means
+the cluster a controller is on names what that controller `runsOn`. A target no cited file sets,
+such as a variable the CI system holds, is asked.
 
 It ends at the Deployed Resource a State or the provider has reported or a practitioner has
 confirmed. Until one is known, the Instance has no `runsOn`, and the answer is its `deployTarget`
@@ -665,7 +673,7 @@ Resource. A question that starts at a resource names the Instances whose target 
 because any of them may run on it.
 
 An Instance runs in one place. Software deployed to two clusters in one Environment is two
-Instances, each with its own `deployTarget`, `runsOn`, Declared Version, and what `deploys` it, so
+Instances, each with its own `runsOn`, Declared Version, and what `deploys` it, so
 two clusters on different versions are two Instances that say so.
 
 Where a deployment names several resources one inside another, `runsOn` ends at the most specific
@@ -693,10 +701,12 @@ answer is never stale.
 
 **The team that owns a Component** has one answer, found in this order:
 
-1. The Team named by the code owners rule that matches the Component's path.
+1. The Team named by the code owners rule that matches the Component's path and does not match every
+   path.
 2. The owner stated on the Component.
-3. The owner stated on its Repository.
-4. Otherwise no owner is recorded, and the answer says so. It is never filled from commit history or
+3. The Team named by a code owners rule that matches every path.
+4. The owner stated on its Repository.
+5. Otherwise no owner is recorded, and the answer says so. It is never filled from commit history or
    a name.
 
 A rule that names only individuals gives no owner. The answer always says where the owner came from:
@@ -821,10 +831,12 @@ same for everyone.
 variables, and service references in its configuration: a Deployed Resource such as a Redis cluster,
 or another Instance whose endpoint it calls. It always starts at a Deployed Instance, the code in a
 function as much as a server. A resource the provider runs that is set to read another, such as a
-managed data transfer, is `attachedTo` it. Where what the configuration names is not known yet,
-there is no `connectsTo` until it is. Connecting is not membership: what an Instance reaches does
-not serve its Environment for that. It is cited, never inferred from a name. What a connection means
-at runtime, sessions, retries, leader election, is a reading of the manifest the relation cites.
+managed data transfer, is `attachedTo` it. It ends at whatever the address can reach: an address
+that resolves only inside a cluster, at the Instance on the same cluster, and one that several
+Instances serve, at each of them. Where what the configuration names is not known yet, there is no
+`connectsTo` until it is. Connecting is not membership: what an Instance reaches does not serve its
+Environment for that. It is cited, never inferred from a name. What a connection means at runtime,
+sessions, retries, leader election, is a reading of the manifest the relation cites.
 
 `attachedTo` is how resources are wired together: it runs from a Deployed Resource to another that
 its source reports it refers to, a cluster to its subnets and security groups, a load balancer to
@@ -874,16 +886,18 @@ whether a replication is synchronous are reads of the cited declaration.
 **A resource is never `copiedTo` itself.** Backups a provider keeps for a resource, such as a
 managed database's automated backups or a disk's snapshot schedule, are a setting of that resource,
 and the resource carries it as `managedBackup`: `true` where its declaration or the provider says
-the provider keeps backups of it, `false` where one says it keeps none, and absent where neither has
-been read. Absent means not known, never none. A block whose setting is computed from a parameter
-carries no value, and each Deployed Resource `declaredAs` it carries its own. Where the two
-disagree, the Deployed Resource's is what the provider keeps. The value is cited and has an as-of,
-and an answer gives both. How long the backups are kept, where, and whether they outlive the
-deletion of the resource are not recorded: each is a read of the declaration or the provider. They
-are never counted as held outside the account the resource is `within`. A backup that names a
-holder, such as a backup service's vault, is a `copiedTo` that holder, whether or not the resource
-also carries `managedBackup`. A copy within one resource that its declaration places in several
-regions is not a `copiedTo` either: it is that resource's several `region` values.
+the provider keeps backups of it, `false` where one says it keeps none, and absent where neither
+says. A declaration that sets nothing about backups says neither, even where the provider keeps them
+by default, and the provider's report settles it. Absent means not known, never none. A block whose
+setting is computed from a parameter carries no value, and each Deployed Resource `declaredAs` it
+carries its own. Where the two disagree, the Deployed Resource's is what the provider keeps. The
+value is cited and has an as-of, and an answer gives both. How long the backups are kept, where, and
+whether they outlive the deletion of the resource are not recorded: each is a read of the
+declaration or the provider. They are never counted as held outside the account the resource is
+`within`. A backup that names a holder, such as a backup service's vault, is a `copiedTo` that
+holder, whether or not the resource also carries `managedBackup`. A copy within one resource that
+its declaration places in several regions is not a `copiedTo` either: it is that resource's several
+`region` values.
 
 **A missing copy is "not recorded" or "looked and not found", never assumed.** A scan records what
 it read (section 8). A copy may be configured outside the source's own declaration, by a backup plan
@@ -1021,7 +1035,7 @@ record.
 | Application | its identifying name at key establishment |
 | Environment | its asserted Application name and its identifying name at key establishment |
 | Component | the Repository that holds it, its kind, and the path it is at |
-| Deployed Instance | its Scope's established key, its deployed name at key establishment, and its deploy target |
+| Deployed Instance | its Scope's established key, its deployed name at key establishment, and what it `runsOn` |
 | Repository | its canonical remote |
 | Pipeline | its Repository and its definition path |
 | Core Infrastructure | its Repository and the name of its target, where it has one |
@@ -1054,21 +1068,21 @@ or the account, region, and stack name, for a stack the provider holds. No Compo
 so it is the same whether or not the State's code is known. A State whose record is no longer at its
 address is invalidated, and a record at another address is another State.
 
-**A Deployed Instance is keyed by its Scope, its name, and its target.** The target is the
-`deployTarget`, as the deployment writes it, in the key even where there is only one, so the key
-does not depend on whether a second place has been read. Software deployed to another cluster is
-another Instance there. The provider's name for the cluster is not used, because it is known only
-once a State or the provider reports it.
+**A Deployed Instance is told apart by its Scope, its name, and what it runs on.** The same software
+in the same Environment on the same cluster is one Instance, however many sources deploy or describe
+it and whatever each calls the cluster, and on another cluster it is another Instance. Where what it
+runs on is not known yet, an answer says so. How an implementation holds such an Instance until then
+is its own, as long as two found to run on one thing become one, with the facts of both.
 
 **A Declared Resource is keyed by its Component and its address within it.** The Component's key
 holds the Repository, the source kind, and the path, so two roots in one Repository never share one.
-A block in another Component is another Declared Resource. The source kind
-names the address grammar: for `terraform`, the block's address in its root or module, never the
-file it is written in; for `cloudformation`, a template and logical id; for `kubernetes`, the
-object's kind, namespace, and name. A Kubernetes manifest is how controller-created resources are
-declared: a `Service` of type `LoadBalancer` declares a load balancer, and a `PersistentVolumeClaim`
-a volume. Applying the block for another target changes nothing in the key, because each result is a
-Deployed Resource of its own.
+A block in another Component is another Declared Resource. The source kind names the address
+grammar: for `terraform`, the block's address in its root or module, never the file it is written
+in; for `cloudformation`, a template and logical id; for `kubernetes`, the object's kind, namespace,
+and name, with the file where one Component declares the same object in several. A Kubernetes
+manifest is how controller-created resources are declared: a `Service` of type `LoadBalancer`
+declares a load balancer, and a `PersistentVolumeClaim` a volume. Applying the block for another
+target changes nothing in the key, because each result is a Deployed Resource of its own.
 
 **A repeated declaration is one Declared Resource.** Where one block creates several resources, as
 Terraform's `count` and `for_each` do, the block is the Declared Resource, keyed by the block's
@@ -1095,10 +1109,11 @@ until the value is read or confirmed, and is not in the graph until then.
 The identifier is the full one: unique across the provider, so that two readers key one thing the
 same way. A short name that is unique only within an account, a tenant, or a cluster is not an
 identifier by itself. It becomes one where cited evidence says which account, tenant, or cluster it
-is in, and is then written in the provider's full form or, where the provider has none, as a user
-known only inside one cluster has none, together with the identifier of what it is unique within.
-Until then the fact waits like any value not yet read. A display name or an account alias is never
-the identifier. A Cloud Account's is the permanent id its provider gives it.
+is in, and is then written in the provider's full form or, where the provider has none, with the
+identifier of what it is unique within: a service account known only inside one cluster is the
+cluster's full provider name, the namespace, and the account's name. Until then the fact waits like
+any value not yet read. A display name or an account alias is never the identifier. A Cloud
+Account's is the permanent id its provider gives it.
 
 **Where a provider gives a principal more than one full identifier, an Identity is keyed by the one
 the provider's access policies take when they are written.** Where they take more than one, it is
@@ -1165,10 +1180,10 @@ equivalence of entities independently discovered under different identifying nam
 merging by a matching name or alternate name. Installation-local identifiers and storage mechanisms
 are outside the contract.
 
-A Core Infrastructure for another target, a Deployed Instance in another Scope or on another target,
-a State at another address, a Component at another path, and an Identity or Cloud Account with
-another provider identifier are each another entity. One that no longer exists is invalidated, and
-nothing of it is carried to another. Where the provider's identifier is built from a name, as a
+A Core Infrastructure for another target, a Deployed Instance in another Scope or on another
+cluster, a State at another address, a Component at another path, and an Identity or Cloud Account
+with another provider identifier are each another entity. One that no longer exists is invalidated,
+and nothing of it is carried to another. Where the provider's identifier is built from a name, as a
 role's is, changing that name changes the identifier: what the provider then reports is another
 Identity, and neither is an alias of the other. One deleted and created again under the same
 identifier has the same key, and whether the policies that named it still apply is a read of the
@@ -1193,7 +1208,7 @@ what configures it, with its job, where it has one, for a `copiedTo`. An `observ
 blank node, so two graphs that say the same thing about one relation merge into one detail.
 
 **An individual's identifier is relative: its kind and key, resolved under a base.** For example
-`deployed_instance/shop/prod/user-svc/prod-east`. A serialization sets `@base`, and how an
+`environment/shop/prod`. A serialization sets `@base`, and how an
 implementation chooses its base is its own. Two graphs of one estate merge by kind and key with no
 identifier rewritten, because keys are derived and the base is a prefix.
 
@@ -1233,9 +1248,10 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
   Pipeline or a Core Infrastructure is `declaredIn` a Repository.
 - A Component has exactly one `componentPath`, and a State exactly one `recordAddress`: each is part
   of its key.
+- A State and a Declared Resource each have exactly one `sourceKind`.
+- Only a Pipeline or a Deployed Instance `deploys` anything.
 - A State is `appliedFrom` at most one Component; one with none is not an error.
 - An Environment has exactly one asserted Application.
-
 - `ownedBy` targets only a Team.
 - A `readsSecretsFrom` carries no secret value, and no key carries one.
 - A Deployed Resource has at most one `declaredAs` with no `prov:invalidatedAtTime`, and at most
@@ -1243,8 +1259,8 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
 - Only a Deployed Resource is `provisionedFor` anything, and at most one thing. Only a Declared
   Resource is `declaredFor` anything, and only an Application, an Environment, or a Core
   Infrastructure.
-- A Deployed Instance has exactly one `deployTarget` and at most one `runsOn` with no
-  `prov:invalidatedAtTime`.
+- A Deployed Instance is `deployedInto` exactly one Scope and has at most one `runsOn` with no
+  `prov:invalidatedAtTime`. No two with one Scope and one name have the same `runsOn`.
 - Nothing but a `declaredAs` runs from what is real to a Declared Resource, and no relation joins
   one Declared Resource to another. Beside its Component and what it is `declaredFor`, a Declared
   Resource is joined to nothing, and is `within` nothing.
@@ -1262,8 +1278,6 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
 - No Declared Resource is `observedBy` anything, and nothing is `observedBy` one.
 - Only a Declared or Deployed Resource carries `managedBackup`, at most one boolean value.
 - A State has at most one `recordedIn` with no `prov:invalidatedAtTime`.
-
-
 - Only a Deployed Resource or an Identity is `declaredAs` anything, and what it is `declaredAs` is a
   Declared Resource. An Identity has at most one with no `prov:invalidatedAtTime`.
 - A Workstation Identity, an `assumes`, and an `actsOn` are in no graph that leaves the workstation
@@ -1573,16 +1587,17 @@ written in the file, and the tool's own record names each instance it made, as a
 what fails if this subnet goes, names something made, and ends at its Deployed Resource, as any
 reference to what was made does (see *Declaration and deployment*); removing one instance is a
 Deployed Resource no longer reported. A reference from one declaration to one instance of another,
-such as `subnet.private["a"].id`, ends at the block, which loses which instance it names until a
-Deployed Resource is reported. Rejected: the instance address, which makes the estate evaluate
-what the provisioning tool evaluates, for the reasons above; and the instance address where the
-keys are literal in the file, which gives one class two key forms depending on how a block's keys
-are written.
+such as `subnet.private["a"].id`, is in the file and is no relation; the attachment it leads to is
+between the Deployed Resources. Rejected: the instance address, which makes the estate evaluate what
+the provisioning tool evaluates, for the reasons above; and the instance address where the keys are
+literal in the file, which gives one class two key forms depending on how a block's keys are
+written.
 
 **What a resource is for is defined, and how it is found is not.** The four meanings and their order
 are what two implementations must share to put one resource's cost in one place. Which files show
-it, and when to ask, are an implementation's own. Shared code comes before an Environment because
-whom the code is kept for is one fact about the Component, while who uses what it makes changes.
+it, and when to ask, are an implementation's own. Shared code comes first because whom the code is
+kept for is one fact about the Component, so a platform's cluster is not an Application's while only
+that Application runs on it.
 
 **A State is a class, not a role of Core Infrastructure.** Core Infrastructure answers what shared
 infrastructure is for; a State answers what one application of a Component made. Rejected: one Core
@@ -1604,14 +1619,15 @@ Component that its record is kept this way, which is read from the Component's o
 
 **An owner is a Team, and a resource reaches its owner through what it is provisioned for.**
 Practitioners mean a team when they say "owner"; using the word for what `provisionedFor` names
-would answer "who owns this database" with an Environment. What a thing is provisioned for is
-structural and exactly one; an owner is read only from
-evidence that names a Team, and is often missing. Joining them gives every resource an owner
-wherever what it is for has one, without a Team on every resource. Who maintains a declaration is a
-third answer because maintaining a declaration and answering for what it makes are different work.
-Rejected: a noun for what `provisionedFor` names, such as "home" or "parent", which each read as
-something else; and usage as what a thing is for, which moves a database's cost to another service
-the day that service first connects to it.
+would answer "who owns this database" with an Environment. What a thing is provisioned for is at
+most one; an owner is read only from evidence that names a Team, and is often missing. Joining them
+gives every resource an owner wherever what it is for has one, without a Team on every resource. Who
+maintains a declaration is a third answer because maintaining a declaration and answering for what
+it makes are different work. Rejected: a noun for what `provisionedFor` names, such as "home" or
+"parent", which each read as something else; and use by another Application as what a thing is for,
+which moves a database's cost to that Application the day one of its services first connects to it.
+Within one Environment, use by a second Instance does move it, from the one to the Environment,
+because it is then shared.
 
 **Code is declared for something, and a real thing is provisioned for it.** One word for both said
 that a block of code is provisioned, and let a block be for one running Instance when it is applied
@@ -1717,8 +1733,10 @@ would remove the hierarchy practitioners work in, and what several Applications'
 is Core Infrastructure, which the model already has.
 
 **An Environment is not keyed by its cluster, and an Instance is.** A key derived from where it runs
-would make prod a different Environment on each cluster. An Instance is one copy
-in one place, so the place is part of which one it is.
+would make prod a different Environment on each cluster. An Instance is one copy in one place, so
+the place is part of which one it is. Rejected: the target as a deployment writes it in the key,
+which gives one Instance a key for each name its sources use for the cluster, and gives one key to
+two whose controllers write the same address.
 
 **A network is a role on a resource, not a class.** A network has the key, the one thing it is
 provisioned for, the declaration, the provider id, and the relations of any other resource, and one

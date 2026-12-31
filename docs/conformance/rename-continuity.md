@@ -51,7 +51,7 @@ For each case below:
   implementation, and the Instance's reference to it.
 - **Environment:** rename `prod` to `live`. Preserve placement under the Application and the scope
   key embedded in `user-svc-prod`'s established key.
-- **Deployed Instance:** rename `user-svc-prod` to `account-live`. Preserve Scope, deploy target,
+- **Deployed Instance:** rename `user-svc-prod` to `account-live`. Preserve Scope, what it runs on,
   and Component references. Repeat independently for `gateway-shared` in the Core Infrastructure
   scope.
 - **Core Infrastructure:** add the name `foundation` to the unnamed entity, then rename it to
@@ -88,6 +88,10 @@ its relations:
 - `user-svc` deployed to a second cluster in `prod`: a second Instance in the same Environment. Then
   remove the first: it is invalidated, and the second does not change.
 - `user-svc` deployed into another Environment.
+- `user-svc` on one cluster, read from a job that writes the cluster's context name and from a
+  manifest that writes its address: one Instance once both are known to be that cluster, with the
+  facts of both. Two clusters whose controllers write the same address: two Instances.
+- A Team under another name that no source or practitioner says is the first: another Team.
 - A Core Infrastructure of the same Repository for another target name.
 - An Identity, and separately a Cloud Account, with another provider identifier.
 - A State whose record is at another address.

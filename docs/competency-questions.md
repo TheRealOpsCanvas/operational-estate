@@ -37,7 +37,7 @@ Nine rules the questions are written against:
   current file".
 - **Identity is what evidence asserts.** Keys carry what the manifest or repository asserts;
   Application is attached by edges resolved by name. An Environment is never keyed by where it runs,
-  and a Deployed Instance is, by the target its deployment writes.
+  and a Deployed Instance is told apart by what it runs on, whatever each source calls it.
 - **One Instance for each place.** `checkout` in prod on two clusters is two Deployed Instances. A
   question about `checkout` in prod starts from each of them, and gives each its own answer.
 - **Not known yet is a question to ask.** An Instance runs on a real resource, never on a block of
@@ -96,7 +96,7 @@ Terms: Environment, `deployedInto`, `deployTarget`, Pipeline, Deployed Instance,
 - **Walk.**
   1. Deployed Instance `deployedInto` Environment
   2. Pipeline `deploys` Deployed Instance; Deployed Instance `deploys` Deployed Instance
-- **Estate returns.** For each cluster, by its `deployTarget`, the `deploys` edges into the Instance
+- **Estate returns.** For each cluster, the `deploys` edges into the Instance
   there, from the Pipeline and job that deploy it or from the deployment controller, itself a
   Deployed Instance, that rolls it out; the job's rule, cited.
 - **Last mile.** Nothing more to learn what deploys it. Whether the deploy waits for an approval or
@@ -124,8 +124,8 @@ Terms: Repository, `declaredIn`, Pipeline, `triggers`, `deploys`, `updates`; one
 
 ### What is this cloud resource for?
 
-Terms: Deployed Resource, `trackedBy`, State, `provisionedFor`, `declaredFor`, `appliedFrom`;
-Declared Resource, `declaredAs`, `partOf`; `instantiatedFrom`; `deployedInto`.
+Terms: Deployed Resource, `trackedBy`, State, `provisionedFor`, `declaredFor`, `targetName`,
+`appliedFrom`; Declared Resource, `declaredAs`, `partOf`; `instantiatedFrom`; `deployedInto`.
 
 - **Start with.** Deployed Resource or Declared Resource: the cloud resource, by its provider id, or
   the block of code that declares it.
@@ -138,11 +138,11 @@ Declared Resource, `declaredAs`, `partOf`; `instantiatedFrom`; `deployedInto`.
   3. Deployed Instance `instantiatedFrom` Component; Deployed Instance `deployedInto` Environment,
      Core Infrastructure
 - **Estate returns.** The one Instance, Environment, Application, or Core Infrastructure the
-  resource is for, and whether that is stated on it or on its declaration; the State it is
-  `trackedBy`, with the Component that State was `appliedFrom`; from an Instance, the Components it
-  is `instantiatedFrom` and its Scope. Asked of a Declared Resource, what it is `declaredFor`, which
-  may be several Environments, the Component it is `partOf`, and each Deployed Resource `declaredAs`
-  it with the same.
+  resource is for, the last by its Repository and `targetName`, and whether that is stated on it or
+  on its declaration; the State it is `trackedBy`, with the Component that State was `appliedFrom`;
+  from an Instance, the Components it is `instantiatedFrom` and its Scope. Asked of a Declared
+  Resource, what it is `declaredFor`, which may be several Environments, the Component it is
+  `partOf`, and each Deployed Resource `declaredAs` it with the same.
 - **Last mile.** None.
 - **Same for everyone.** What it is for is resolved one way and never matched by name. A State does
   not say it: one State may list things for several Environments. Where nothing says it, the answer
@@ -181,8 +181,9 @@ file (tool).
   2. Component `ownedBy` Team; Repository `ownedBy` Team
 - **Estate returns.** The Component's path and its Repository, whose code owners file is in a known
   place; the owner stated on the Component; the owner stated on the Repository. The answer is the
-  first of these that names a Team: the code owners rule matching the Component's path, the
-  Component's stated owner, the Repository's stated owner. Otherwise no owner is recorded.
+  first of these that names a Team: a code owners rule that matches the Component's path and not
+  every path, the Component's stated owner, a code owners rule that matches every path, the
+  Repository's stated owner. Otherwise no owner is recorded.
 - **Last mile.** One read of the code owners file, for the rule that matches the path.
 - **Same for everyone.** The order is fixed. The answer says where the owner came from: a rule for
   that Component's path, a default, or a practitioner's confirmation. The Repository's owner, and a
@@ -399,7 +400,7 @@ Terms: Environment, `deployedInto`, `configuredIn`, Declared Version, `writesPat
   value there, `main-851dfd9c`; the `code` Component it is `instantiatedFrom`; the Pipeline that
   `builds` that Component, with its tag scheme, `$CI_COMMIT_SHA`; and the Repository the Component
   is `implementedIn`, whose commit the tag names. On two clusters there are two Instances, each with
-  its own Declared Version, so the answer is given for each `deployTarget`.
+  its own Declared Version, so the answer is given for each cluster.
 - **Last mile.** Apply the scheme to the value to get the commit; ask the git host whether that
   commit of the Repository contains the fix, starting from the merge commit of the fix's pull
   request, since a squash merge leaves the fix's own commits out of the default branch.
@@ -569,9 +570,9 @@ and monitoring tool (tool).
 
 ### What is impacted if this Component changes?
 
-Terms: Component, `componentPath`, `requires`, `instantiatedAs`, `deployedInto`, `configuredIn` and
-its Declared Version, `connectsTo`, `runsOn`, `within`, `appliedFrom`, State, `provisionedFor`,
-`declaredFor`, `trackedBy`, Declared Resource, `partOf`, `declaredAs`, `ownedBy`;
+Terms: Component, `componentPath`, `packageName`, `requires`, `instantiatedAs`, `deployedInto`,
+`configuredIn` and its Declared Version, `connectsTo`, `runsOn`, `within`, `appliedFrom`, State,
+`provisionedFor`, `declaredFor`, `trackedBy`, Declared Resource, `partOf`, `declaredAs`, `ownedBy`;
 `instantiatedFrom`, `placedUnder`; git diff and file reads (tool).
 
 - **Start with.** Component: the one that changes.
@@ -591,8 +592,8 @@ its Declared Version, `connectsTo`, `runsOn`, `within`, `appliedFrom`, State, `p
   each of those: its Instances, with their Scope and declared version; what `connectsTo` each of
   those Instances; its States, with the Deployed Resources they list and what each is for; its
   Declared Resources, with what they are `declaredFor` and the Deployed Resources `declaredAs` them;
-  and the one Team that owns it. For each Declared Resource the Component holds and each Deployed
-  Resource its States list, every Instance that `connectsTo` it, or `runsOn` it or something
+  and the one Team that owns it. For each Deployed Resource `declaredAs` a block the Component holds
+  or listed by one of its States, every Instance that `connectsTo` it, or `runsOn` it or something
   `within` it, with its Environment and owner. Beside those, labeled as sharing a resource, every
   other Instance that `connectsTo` a resource one of the Component's Instances `connectsTo`, such as
   the reader of a queue it writes to.
@@ -654,23 +655,25 @@ store (tool).
 
 ### What does a service cost across every environment?
 
-Terms: Component, `instantiatedAs`, State, `provisionedFor`, Deployed Resource, `trackedBy`,
-`runsOn`, `resourceType`; `instantiatedFrom`; cost store (tool).
+Terms: Component, `instantiatedAs`, State, `provisionedFor`, `deployedInto`, `connectsTo`, Deployed
+Resource, `trackedBy`, `runsOn`, `resourceType`; `instantiatedFrom`; cost store (tool).
 
 - **Start with.** Component: the service, as the code that is built.
 - **Walk.**
   1. Deployed Instance `instantiatedFrom` Component
   2. Deployed Resource `provisionedFor` Deployed Instance; Deployed Instance `runsOn` Deployed
-     Resource
-  3. Deployed Resource `trackedBy` State
+     Resource; Deployed Instance `deployedInto` Environment
+  3. Deployed Resource `trackedBy` State; Deployed Resource `provisionedFor` Environment; Deployed
+     Instance `connectsTo` Deployed Resource
 - **Estate returns.** The Component's Instances; the Deployed Resources for those Instances, such as
   a queue or a load balancer; and each resource one of them `runsOn` whose type only ever hosts one
   Instance, such as a function or a container service, never a cluster or a machine. Each resource
-  is there once. Beside them, labeled as shared, everything else that a State listing such a
-  resource lists.
+  is there once. Beside them, each resource for an Environment that only this Component's Instances
+  `connectsTo`, such as a database its Instances on two clusters share; and, labeled as shared,
+  everything else that a State listing such a resource lists.
 - **Last mile.** Sum the rows of the first set, by provider id.
-- **Same for everyone.** Whether a type hosts one Instance is a property of the type, copied exactly
-  from its source. Shared cost is reported beside the sum and never split.
+- **Same for everyone.** Whether a type hosts one Instance is a property of the type, and the type
+  is copied exactly from its source. Shared cost is reported beside the sum and never split.
 
 ### Show me the resources whose cost went up the most in the last 30 days.
 
