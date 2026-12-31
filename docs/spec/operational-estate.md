@@ -400,7 +400,7 @@ asserted too; the annotation syntax does this, and section 7 requires it of ever
 | `implementedIn` | Component | Repository | |
 | `placedUnder` | Environment | Application | |
 | `instantiatedFrom` | Deployed Instance | Component | |
-| `deployedFrom` | Environment, Deployed Instance | Repository | path, field, commit, declared value |
+| `deployedFrom` | Deployed Instance | Repository | path, field, commit, declared value |
 | `triggers` | Pipeline | Pipeline | job, variables sent |
 | `deploys` | Pipeline, Deployed Instance | Deployed Instance | job, variables set |
 | `applies` | Pipeline, Deployed Instance | State, Component | job, variables set |
@@ -592,12 +592,15 @@ What only reacts to something already applied in a cluster neither `deploys` nor
 controller that makes a load balancer a manifest asks for is not what deploys it, and an operator
 that starts a database a chart asks for does not deploy it: whatever applied the chart does.
 
-`deployedFrom` carries the declared version. Where a file in the Repository states which version to
-deploy, its Declared Version holds the path, the field, the commit it was read at, and the value
-there, one for each file that states one. The Repository is the relation's target. The declared
-value is the one fact on a relation that changes with every deploy, so an implementation may hold it
-as data refreshed at each reading of the pinned location rather than as part of the fact it asks a
-person to review, provided it is the value at the commit the location was read at.
+`deployedFrom` runs only from a Deployed Instance. An Environment is deployed into and is not itself
+deployed: the Repositories behind it are those of its Instances and of the code for what is
+`provisionedFor` or `declaredFor` it. The relation carries the declared version. Where a file in the
+Repository states which version to deploy, its Declared Version holds the path, the field, the
+commit it was read at, and the value there, one for each file that states one. The Repository is the
+relation's target. The declared value is the one fact on a relation that changes with every deploy,
+so an implementation may hold it as data refreshed at each reading of the pinned location rather
+than as part of the fact it asks a person to review, provided it is the value at the commit the
+location was read at.
 
 `builds` carries the job and the tag scheme, `$CI_COMMIT_SHA` or a version scheme, which links what
 is declared in an Environment to the commit it came from; the artifact itself is not modeled.
@@ -1203,8 +1206,7 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
 - A State is `appliedFrom` at most one Component; one with none is not an error.
 - An Environment has exactly one asserted Application.
 - A Pipeline that `deploys` an Instance is in one of the Repositories the Instance is
-  `deployedFrom`, and one that `applies` a State `provisionedFor` an Environment is in one of the
-  Repositories the Environment is `deployedFrom`.
+  `deployedFrom`.
 
 - `ownedBy` targets only a Team.
 - A `readsSecretsFrom` carries no secret value, and no key carries one.

@@ -238,6 +238,12 @@ shape:ObservedShape
     sh:targetObjectsOf estate:observedBy ;
     sh:not [ sh:class estate:DeclaredResource ] .
 
+shape:DeployedFromShape
+    a sh:NodeShape ;
+    rdfs:comment "Only a Deployed Instance is deployedFrom a Repository."@en ;
+    sh:targetSubjectsOf estate:deployedFrom ;
+    sh:class estate:DeployedInstance .
+
 shape:DeploysShape
     a sh:NodeShape ;
     rdfs:comment "deploys ends only at a Deployed Instance, and applies only at a State or a Component."@en ;

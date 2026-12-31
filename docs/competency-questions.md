@@ -62,23 +62,29 @@ live half that belongs to a tool or git.
 
 ### Which code repositories deploy which application environments?
 
-Terms: `deployedFrom`, `deployedInto`, `provisionedFor`, `declaredFor`; Pipeline, `deploys`,
-`applies`; `declaredIn`, `partOf`.
-
+Terms: Environment, `deployedInto`, `deployedFrom`; Pipeline, `deploys`, `applies`, `declaredIn`;
+State, `provisionedFor`, `appliedFrom`; Declared Resource, `declaredFor`, `partOf`; Component,
+`implementedIn`, Repository.
 
 - **Start with.** Environment: every one.
 - **Walk.**
-  1. Environment `deployedFrom` Repository
-  2. Pipeline `declaredIn` Repository
-  3. Pipeline `deploys` Deployed Instance; Pipeline `applies` State, Component
-  4. Deployed Instance `deployedInto` Environment; State `provisionedFor` Environment; Declared
-     Resource `partOf` Component; Declared Resource `declaredFor` Environment
-- **Estate returns.** Every Environment's `deployedFrom` Repositories; with pipelines, the Pipelines
-  in those Repositories that `deploys` an Instance `deployedInto` the Environment or `applies` a
-  State `provisionedFor` it or a chart or manifests holding a Declared Resource `declaredFor` it,
-  per job.
+  1. Deployed Instance `deployedInto` Environment; State `provisionedFor` Environment; Declared
+     Resource `declaredFor` Environment
+  2. State `provisionedFor` Deployed Instance; State `appliedFrom` Component; Declared Resource
+     `partOf` Component
+  3. Deployed Instance `deployedFrom` Repository; Component `implementedIn` Repository
+  4. Pipeline `deploys` Deployed Instance; Deployed Instance `deploys` Deployed Instance; Pipeline
+     `applies` State, Component; Deployed Instance `applies` State, Component
+  5. Pipeline `declaredIn` Repository
+- **Estate returns.** For every Environment, each Instance `deployedInto` it with the Repositories
+  it is `deployedFrom`, and each State `provisionedFor` it and block `declaredFor` it with the
+  Repository its code is in; for each, the Pipeline and job, or the deployment controller, that
+  `deploys` or `applies` it, with the Repository a Pipeline is `declaredIn`. The Repositories of an
+  Environment are these, each once.
 - **Last mile.** None.
-- **Same for everyone.** Committed facts on stable keys with the citation that established each.
+- **Same for everyone.** Committed facts on stable keys with the citation that established each. An
+  Environment with nothing deployed into it and nothing for it has no Repository, and the answer
+  says so.
 
 ### What deploys `user-svc` into prod?
 

@@ -285,16 +285,17 @@ estate:hasInstance
 estate:deployedFrom
     a owl:ObjectProperty ;
     rdfs:label "deployed from"@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:Environment estate:DeployedInstance ) ] ;
+    rdfs:domain estate:DeployedInstance ;
     rdfs:range estate:Repository ;
     owl:inverseOf estate:deploymentSourceOf ;
-    skos:definition "This Environment or Deployed Instance is deployed from this Repository. It may have several. Where a file there states the version to deploy, the relation carries the file, the field, the commit, and the value, one detail for each file."@en ;
+    skos:definition "This Deployed Instance is deployed from this Repository. It may have several. Where a file there states the version to deploy, the relation carries the file, the field, the commit, and the value, one detail for each file."@en ;
+    skos:scopeNote "Never from an Environment, which is deployed into and not itself deployed: the Repositories behind it are those of what is in it and for it."@en ;
     estate:maturity "draft" .
 
 estate:deploymentSourceOf
     a owl:ObjectProperty ;
     rdfs:label "deployment source of"@en ;
-    skos:definition "An Environment or Deployed Instance a Repository deploys."@en ;
+    skos:definition "A Deployed Instance deployed from this Repository."@en ;
     estate:maturity "draft" .
 
 estate:DeclaredVersion
