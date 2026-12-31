@@ -779,17 +779,19 @@ Terms: `connectsTo`; `deployedFrom`; manifest reads (tool).
 
 ### Which workloads depend on the Redis cluster, and what happens if it is restarted?
 
-Terms: `connectsTo`, `deployedInto`, Declared Resource, Deployed Resource, `declaredAs`; manifest
-reads (tool).
+Terms: `connectsTo`, `attachedTo`, `deployedInto`, Declared Resource, Deployed Resource,
+`declaredAs`; manifest reads (tool).
 
 - **Start with.** Deployed Resource or Declared Resource: one deployed cluster, or the block of code
   that declares it.
 - **Walk.**
-  1. Deployed Instance `connectsTo` Deployed Resource
+  1. Deployed Instance `connectsTo` Deployed Resource; Deployed Resource `attachedTo` Deployed
+     Resource
   2. Deployed Instance `deployedInto` Environment
   3. Deployed Resource `declaredAs` Declared Resource
 - **Estate returns.** Asked of one deployed cluster: everything that `connectsTo` it, with what each
-  Instance is `deployedInto`; and the sources the scan read. Asked of the declaration: the same for
+  Instance is `deployedInto`; listed apart, the resources `attachedTo` it, such as a managed data
+  transfer that reads it; and the sources the scan read. Asked of the declaration: the same for
   every cluster `declaredAs` it.
 - **Last mile.** Nothing more to learn which workloads depend on it. What a restart does to each is
   a read of its cited manifest.
@@ -1501,19 +1503,21 @@ Terms: `copiedTo`, `copyKind`, `managedBackup`, `region`, `within`; Cloud Accoun
 
 ### If `orders-db`'s region fails, where is its replica, and what connects to the primary today?
 
-Terms: `copiedTo`, `copyKind`, `region`, `within`, Cloud Account, `connectsTo`, `deployedInto`,
-`runsOn`.
+Terms: `copiedTo`, `copyKind`, `region`, `within`, Cloud Account, `connectsTo`, `attachedTo`,
+`deployedInto`, `runsOn`.
 
 - **Start with.** Deployed Resource: `orders-db`, as deployed for the Environment asked about.
 - **Walk.**
   1. Deployed Resource `copiedTo` Deployed Resource, Deployed Instance
-  2. Deployed Resource `within` Cloud Account; Deployed Instance `connectsTo` Deployed Resource
+  2. Deployed Resource `within` Cloud Account; Deployed Instance `connectsTo` Deployed Resource;
+     Deployed Resource `attachedTo` Deployed Resource
   3. Deployed Instance `deployedInto` Environment, Core Infrastructure; Deployed Instance `runsOn`
      Deployed Resource
 - **Estate returns.** Every holder `orders-db` is `copiedTo` with `copyKind` `replica`, with its
   region and the Cloud Account it is `within`, an Instance holder's through the resource it
   `runsOn`; every Instance that `connectsTo` `orders-db`, with its Scope and its region, through the
-  resource it `runsOn`.
+  resource it `runsOn`; and, listed apart, the resources `attachedTo` it, such as a managed data
+  transfer that reads it, with their regions.
 - **Last mile.** How failover promotes the replica and repoints its clients: one read of the cited
   declarations and of the connection configuration each `connectsTo` cites.
 - **Same for everyone.** The replica is the one the declaration names, and the clients are the

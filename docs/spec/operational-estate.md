@@ -154,11 +154,18 @@ as proof of it.
 
 ### Deployed Instance
 
-One deployment into one Scope, in one place. The Scope is an Environment, or a Core Infrastructure
-for software the platform installs, such as an ingress controller or a CI runner. The place is what
-the deployment targets: a cluster, a machine, a function. `checkout` in prod on an east cluster and
-on a west cluster is two Deployed Instances, because each has a version, a job that deploys it, and
-connections of its own. Both are `deployedInto` the one prod, so what is in prod is both.
+Software somebody in the organization put somewhere to run: they choose what runs and roll out each
+new version, whether they wrote it or it is public. What a provider supplies and runs is a Deployed
+Resource. `checkout` on a cluster, a database run from a chart, and the code in a function are
+Deployed Instances; the cluster, a managed database, and the function that code runs on are Deployed
+Resources.
+
+Each is one deployment into one Scope, in one place. The Scope is an Environment, or a Core
+Infrastructure for software the platform installs, such as an ingress controller or a CI runner. The
+place is what the deployment targets: a cluster, a machine, a function. `checkout` in prod on an
+east cluster and on a west cluster is two Deployed Instances, because each has a version, a job that
+deploys it, and connections of its own. Both are `deployedInto` the one prod, so what is in prod is
+both.
 
 It is `instantiatedFrom` each Component it is a deployment of, at most one of each kind: its
 software, and the chart or manifests it was deployed with, where a Repository in the estate holds
@@ -167,8 +174,12 @@ Component, which is normal and not a gap: its image reference says what it is. I
 includes the Kubernetes namespace where it has one, so `cart/api` and `catalog/api` in one
 Environment are two Instances.
 
+It is the software itself, where the chart it came from is a recipe for one in every Environment and
+the cluster it runs on holds many others. So it is what connections, copies, a declared version, and
+a configuration belong to.
+
 Not one replica, pod, or task, which change constantly and are the provider's to count. Not a
-virtual machine, which is a Deployed Resource.
+virtual machine, a managed database, or a managed data transfer, which are Deployed Resources.
 
 ### Core Infrastructure
 
@@ -212,11 +223,16 @@ something acts as is an Identity `declaredAs` it.
 
 ### Deployed Resource
 
-A thing in a cloud or cluster as it is reported to exist, by a State or by the provider itself, such
-as in its billing export, as of when it was reported. It carries the `resourceType` its source
-gives, copied exactly: the estate has no categories of its own. A resource a practitioner adds by
-hand, such as a cluster no State or provider has reported, is a Deployed Resource they confirmed,
-with no State and no declaration until one is found.
+Something a provider supplies and runs, that has the provider's identifier and commonly a cost of
+its own: a cluster, a virtual machine, a managed database, a bucket, a function, a load balancer.
+Software the organization puts on one is a Deployed Instance, so a function is a Deployed Resource
+and the code in it, which has a version and a Pipeline, is a Deployed Instance that `runsOn` it.
+
+It is held as it is reported to exist, by a State or by the provider itself, such as in its billing
+export, as of when it was reported. It carries the `resourceType` its source gives, copied exactly:
+the estate has no categories of its own. A resource a practitioner adds by hand, such as a cluster
+no State or provider has reported, is a Deployed Resource they confirmed, with no State and no
+declaration until one is found.
 
 It is `madeBy` the State that lists it, where one does, and `declaredAs` the innermost block the
 Repository holds for it, so what a module from elsewhere made is `declaredAs` the call. One block
@@ -785,19 +801,19 @@ same for everyone.
 
 `connectsTo` is what an Instance reaches, read from the connection strings, hostnames, environment
 variables, and service references in its configuration: a Deployed Resource such as a Redis cluster,
-or another Instance whose endpoint it calls. It always starts at a Deployed Instance: whatever a
-team deployed that calls something, a scheduled data transfer or a function as much as a server, is
-one. Where what the configuration names is not known yet, there is no `connectsTo` until it is.
-Connecting is not membership: what an Instance reaches does not serve its Environment for that. It
-is cited, never inferred from a name. What a connection means at runtime, sessions, retries, leader
-election, is a reading of the manifest the relation cites.
+or another Instance whose endpoint it calls. It always starts at a Deployed Instance, the code in a
+function as much as a server. A resource the provider runs that is set to read another, such as a
+managed data transfer, is `attachedTo` it. Where what the configuration names is not known yet,
+there is no `connectsTo` until it is. Connecting is not membership: what an Instance reaches does
+not serve its Environment for that. It is cited, never inferred from a name. What a connection means
+at runtime, sessions, retries, leader election, is a reading of the manifest the relation cites.
 
 `attachedTo` is how resources are wired together: it runs from a Deployed Resource to another that
 its source reports it refers to, a cluster to its subnets and security groups, a load balancer to
 its subnets and target group, a NAT gateway to the subnet it was deployed into, a peering to each
-network it joins. Nothing calls anything for that. It is what deleting a shared resource breaks, and
-a walk follows it in either direction. It is not `within`, which holds for a resource that cannot
-exist outside another.
+network it joins, a managed data transfer to the database it reads. Nothing calls anything for that.
+It is what deleting a shared resource breaks, and a walk follows it in either direction. It is not
+`within`, which holds for a resource that cannot exist outside another.
 
 What an Instance calls beyond the estate, such as a hosted API, and what a resource is attached to
 beyond it, such as the interconnection fabric reported as a dedicated link's far side, is an
