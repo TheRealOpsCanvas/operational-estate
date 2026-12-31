@@ -926,12 +926,12 @@ read; `declaredIn`; policy reads (tool).
   3. Identity `trusts` Identity
   4. Identity `declaredAs` Declared Resource; Identity `within` Cloud Account
 - **Estate returns.** Three groups. First, every Identity that `trusts` the repository, one of its
-  Pipelines, or anything already reached, with the Cloud Account or cluster each is `within`, each
-  cited to its trust policy. Second, the roles that might trust it, each with its cited policy: an
-  Identity whose policy covers a pattern of repositories or that has no `trusts` recorded, and every
-  role or service account that is declared in code and that no Identity is `declaredAs`, so not
-  matched to a real one yet. Third, what cannot be said: the repositories and accounts that hold
-  roles and have not been read.
+  Pipelines, or anything already reached, with the Cloud Account each is `within`, or the cluster
+  its key names, each cited to its trust policy. Second, the roles that might trust it, each with
+  its cited policy: an Identity whose policy covers a pattern of repositories or that has no
+  `trusts` recorded, and every role or service account that is declared in code and that no Identity
+  is `declaredAs`, so not matched to a real one yet. Third, what cannot be said: the repositories
+  and accounts that hold roles and have not been read.
 - **Last mile.** Read each cited policy in the second group for whether it covers the repository,
   and in the first for what the role permits.
 - **Same for everyone.** The first group is a walk over recorded trust, never a search across the

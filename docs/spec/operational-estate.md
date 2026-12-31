@@ -344,7 +344,7 @@ Something the estate references and nothing in it provisions: a tool a thing is 
 Datadog or PagerDuty; a hosted destination a Pipeline delivers to, such as npmjs.org or Docker Hub;
 or something a runtime thing reaches beyond the estate, such as a hosted API a workload calls or
 the interconnection fabric a dedicated link lands on. Anything with a class of its own is not an
-External System: a role is an Identity; a cluster, registry repository, or bucket is a Declared
+External System: a role is an Identity; a cluster, registry repository, or bucket is a Deployed
 Resource; an account is a Cloud Account; a fabric connection the estate declares is a Declared
 Resource; an API another Application in the estate serves is that Deployed Instance.
 
@@ -1265,7 +1265,8 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
   and at most one `networkRole`.
 - A Deployed Resource carries only values of those four that the Declared Resource it is
   `declaredAs` carries, where that carries any.
-- A Cloud Account is `within` only a Cloud Account.
+- An Identity or a Cloud Account is `within` only a Cloud Account. An Identity that exists only
+  inside a cluster is `within` nothing, and its key names the cluster.
 - A resource whose role is `subnet` is `within` at most one resource whose role is `network`.
 - A Deployed Resource that carries an `accountZone` is `within` a Cloud Account, directly or through
   what it is `within`; one that is not is a warning, because its zone cannot be compared.

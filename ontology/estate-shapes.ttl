@@ -287,8 +287,8 @@ shape:BlockReferenceShape
 
 shape:AccountWithinShape
     a sh:NodeShape ;
-    rdfs:comment "A Cloud Account is within only a Cloud Account."@en ;
-    sh:targetClass estate:CloudAccount ;
+    rdfs:comment "An Identity or a Cloud Account is within only a Cloud Account."@en ;
+    sh:targetClass estate:CloudAccount, estate:Identity ;
     sh:property [
         sh:path estate:within ;
         sh:class estate:CloudAccount ;
