@@ -62,26 +62,27 @@ live half that belongs to a tool or git.
 
 ### Which code repositories deploy which application environments?
 
-Terms: Environment, `deployedInto`, `deployedFrom`; Pipeline, `deploys`, `applies`, `declaredIn`;
-Deployed Resource, `provisionedFor`, `madeBy`, State, `appliedFrom`; Declared Resource,
-`declaredFor`, `partOf`; Component, `implementedIn`, Repository.
+Terms: Environment, `deployedInto`, `configuredIn`, `instantiatedFrom`; Pipeline, `deploys`,
+`applies`, `declaredIn`; Deployed Resource, `provisionedFor`, `madeBy`, State, `appliedFrom`;
+Declared Resource, `declaredFor`, `partOf`; Component, `implementedIn`, Repository.
 
 - **Start with.** Environment: every one.
 - **Walk.**
   1. Deployed Instance `deployedInto` Environment; Deployed Resource `provisionedFor` Environment;
      Declared Resource `declaredFor` Environment
-  2. Deployed Resource `provisionedFor` Deployed Instance; Deployed Resource `madeBy` State;
-     Declared Resource `partOf` Component
-  3. Deployed Instance `deployedFrom` Repository; State `appliedFrom` Component; Component
+  2. Deployed Instance `instantiatedFrom` Component; Deployed Resource `provisionedFor` Deployed
+     Instance; Deployed Resource `madeBy` State; Declared Resource `partOf` Component
+  3. Deployed Instance `configuredIn` Repository; State `appliedFrom` Component; Component
      `implementedIn` Repository
   4. Pipeline `deploys` Deployed Instance; Deployed Instance `deploys` Deployed Instance; Pipeline
      `applies` State, Component; Deployed Instance `applies` Component
   5. Pipeline `declaredIn` Repository
 - **Estate returns.** For every Environment, each Instance `deployedInto` it with the Repositories
-  it is `deployedFrom`, and each State that lists a resource for it, or for one of its Instances,
-  and each block `declaredFor` it, with the Repository its code is in; for each, the Pipeline and
-  job, or the deployment controller, that `deploys` or `applies` it, with the Repository a Pipeline
-  is `declaredIn`. The Repositories of an Environment are these, each once.
+  it is `configuredIn` and the Repositories of the Components it is `instantiatedFrom`, and each
+  State that lists a resource for it, or for one of its Instances, and each block `declaredFor` it,
+  with the Repository its code is in; for each, the Pipeline and job, or the deployment controller,
+  that `deploys` or `applies` it, with the Repository a Pipeline is `declaredIn`. The Repositories
+  of an Environment are these, each once.
 - **Last mile.** None.
 - **Same for everyone.** Committed facts on stable keys with the citation that established each. An
   Environment with nothing deployed into it and nothing for it has no Repository, and the answer
@@ -326,7 +327,7 @@ Terms: State, `recordedIn`, `recordLocation`, `appliedFrom`, Component, `impleme
 
 ### Why is this different in dev and prod?
 
-Terms: Component, `instantiatedFrom`, Deployed Instance, `deployedInto`, `deploys`, `deployedFrom`
+Terms: Component, `instantiatedFrom`, Deployed Instance, `deployedInto`, `deploys`, `configuredIn`
 and its Declared Version; `appliedFrom`, State, `madeBy`, `provisionedFor`, `applies`, `job`; file
 reads (tool).
 
@@ -340,7 +341,7 @@ reads (tool).
   3. Pipeline `deploys` Deployed Instance; Deployed Instance `deploys` Deployed Instance; Pipeline
      `applies` State; Deployed Resource `provisionedFor`
      Application, Environment, Core Infrastructure, Deployed Instance
-  4. Deployed Instance `deployedFrom` Repository
+  4. Deployed Instance `configuredIn` Repository
 - **Estate returns.** For software, its Instance in each Environment and on each cluster, with its
   declared version and the job or the deployment controller that `deploys` it. For infrastructure
   code, the State that lists the resources for each, with the job that `applies` it.
@@ -383,18 +384,18 @@ Resource, `provisionedFor`, `madeBy`, State, `declaredFor`, `appliedFrom`, Decla
 
 ### What commit of the service is in prod, and does it include my fix?
 
-Terms: Environment, `deployedInto`, `deployedFrom`, Declared Version, `writesPath`, `writesField`,
+Terms: Environment, `deployedInto`, `configuredIn`, Declared Version, `writesPath`, `writesField`,
 `atCommit`, `declaredValue`; `instantiatedFrom`, Component, `builds`, `tagScheme`, `implementedIn`;
 `deployTarget`; git history (tool).
 
 - **Start with.** Deployed Instance: `user-svc` in prod, one for each cluster it is deployed to.
 - **Walk.**
   1. Deployed Instance `deployedInto` Environment
-  2. Deployed Instance `deployedFrom` Repository
+  2. Deployed Instance `configuredIn` Repository
   3. Deployed Instance `instantiatedFrom` Component
   4. Pipeline `builds` Component
   5. Component `implementedIn` Repository
-- **Estate returns.** Each Declared Version on the Instance's `deployedFrom`:
+- **Estate returns.** Each Declared Version on the Instance's `configuredIn`:
   `services/user-svc/values-prod.yaml` at commit `abc123`, field `userServiceImageTag`, and the
   value there, `main-851dfd9c`; the `code` Component it is `instantiatedFrom`; the Pipeline that
   `builds` that Component, with its tag scheme, `$CI_COMMIT_SHA`; and the Repository the Component
@@ -461,13 +462,13 @@ system (tool).
 
 ### Which recent deployments changed both infrastructure and application behavior?
 
-Terms: `deploys` and `applies` with their variables; `deployedFrom` and its Declared Version;
+Terms: `deploys` and `applies` with their variables; `configuredIn` and its Declared Version;
 Declared Resource address; `appliedFrom`, `partOf`, `declaredIn`; git diff (tool).
 
 - **Start with.** Pipeline: every one that deploys or applies anything.
 - **Walk.**
   1. Pipeline `deploys` Deployed Instance; Pipeline `applies` State, Component
-  2. Deployed Instance `deployedFrom` Repository; State `appliedFrom` Component
+  2. Deployed Instance `configuredIn` Repository; State `appliedFrom` Component
   3. Declared Resource `partOf` Component; Declared Resource `declaredIn` Repository
 - **Estate returns.** The `deploys` and `applies` edges, the variables each job sets, such as one
   selecting infrastructure or configuration, and the paths that declare each version; every Declared
@@ -479,7 +480,7 @@ Declared Resource address; `appliedFrom`, `partOf`, `declaredIn`; git diff (tool
 
 ### Who triggered the last rollout of a service? What commit, pipeline, and resources changed?
 
-Terms: Deployed Instance, `deploys`, Pipeline, `job`, `observedBy` a CI system; `deployedFrom` and
+Terms: Deployed Instance, `deploys`, Pipeline, `job`, `observedBy` a CI system; `configuredIn` and
 its Declared Version, `instantiatedFrom`, Component, `builds`, `tagScheme`, `implementedIn`,
 Repository; `applies`, State, `madeBy`, Deployed Resource, `provisionedFor`, Declared Resource,
 `partOf`, `declaredAs`; CI system and git (tool).
@@ -488,14 +489,14 @@ Repository; `applies`, State, `madeBy`, Deployed Resource, `provisionedFor`, Dec
 - **Walk.**
   1. Pipeline `deploys` Deployed Instance; Deployed Instance `deploys` Deployed Instance
   2. Pipeline `observedBy` External System, Deployed Instance
-  3. Deployed Instance `deployedFrom` Repository; Deployed Instance `instantiatedFrom` Component
+  3. Deployed Instance `configuredIn` Repository; Deployed Instance `instantiatedFrom` Component
   4. Component `implementedIn` Repository; Pipeline `builds` Component
   5. Pipeline `applies` State, Component; Deployed Instance `applies` Component
   6. Deployed Resource `madeBy` State; Declared Resource `partOf` Component; Deployed Resource
      `declaredAs` Declared Resource; Deployed Resource `provisionedFor` Deployed Instance
 - **Estate returns.** The Pipeline and job that `deploys` the Instance, with the identifiers its CI
   system knows it by (`observedBy`), which is where the last rollout is looked up. For the commit:
-  the file on the Instance's `deployedFrom` that declares its version, the Component it is
+  the file on the Instance's `configuredIn` that declares its version, the Component it is
   `instantiatedFrom` with the Repository that Component is `implementedIn`, and the tag scheme of
   the Pipeline that `builds` it. For the resources: each State the same job `applies`, with the
   Deployed Resources `madeBy` it; and, for a chart or manifests it `applies`, the Declared Resources
@@ -546,14 +547,14 @@ system (tool).
 
 ### What changed in production since yesterday that explains the latency spike?
 
-Terms: `deployedFrom` and its Declared Version; Declared Resource, `declaredAs`, `runsOn`,
+Terms: `configuredIn` and its Declared Version; Declared Resource, `declaredAs`, `runsOn`,
 `connectsTo`, `provisionedFor`, `declaredFor`, `observedBy` identifiers; `deployedInto`; git diff
 and monitoring tool (tool).
 
 - **Start with.** Environment: prod.
 - **Walk.**
   1. Deployed Instance `deployedInto` Environment
-  2. Deployed Instance `deployedFrom` Repository; Deployed Instance `observedBy` External System,
+  2. Deployed Instance `configuredIn` Repository; Deployed Instance `observedBy` External System,
      Deployed Instance, Deployed Resource
   3. Deployed Instance `runsOn` Deployed Resource; Deployed Instance `connectsTo` Deployed Resource,
      Deployed Instance, External System
@@ -569,7 +570,7 @@ and monitoring tool (tool).
 
 ### What is impacted if this Component changes?
 
-Terms: Component, `componentPath`, `requires`, `instantiatedAs`, `deployedInto`, `deployedFrom` and
+Terms: Component, `componentPath`, `requires`, `instantiatedAs`, `deployedInto`, `configuredIn` and
 its Declared Version, `connectsTo`, `runsOn`, `within`, `appliedFrom`, State, `provisionedFor`,
 `declaredFor`, `madeBy`, Declared Resource, `partOf`, `declaredAs`, `ownedBy`; `instantiatedFrom`,
 `placedUnder`; git diff and file reads (tool).
@@ -580,7 +581,7 @@ its Declared Version, `connectsTo`, `runsOn`, `within`, `appliedFrom`, State, `p
   2. Deployed Instance `instantiatedFrom` Component; State `appliedFrom` Component; Declared
      Resource `partOf` Component
   3. Deployed Instance `deployedInto` Environment, Core Infrastructure; Deployed Instance
-     `deployedFrom` Repository; Deployed Instance `connectsTo` Deployed Instance
+     `configuredIn` Repository; Deployed Instance `connectsTo` Deployed Instance
   4. Deployed Resource `provisionedFor` Application, Environment, Core Infrastructure, Deployed
      Instance; Declared Resource `declaredFor` Application, Environment, Core Infrastructure;
      Deployed Resource `madeBy` State; Deployed Resource `declaredAs` Declared Resource
@@ -609,7 +610,7 @@ its Declared Version, `connectsTo`, `runsOn`, `within`, `appliedFrom`, State, `p
 
 ### Were there config changes in critical components of an app that explain pod thrashing in a cluster?
 
-Terms: Application, `placedUnder`, Environment, `deployedInto`, `deployedFrom`, `connectsTo`,
+Terms: Application, `placedUnder`, Environment, `deployedInto`, `configuredIn`, `connectsTo`,
 `readsSecretsFrom`, `runsOn`; `within`; git diff and cluster events (tool).
 
 - **Start with.** Application or Deployed Resource: the application, and the cluster its pods thrash
@@ -620,10 +621,10 @@ Terms: Application, `placedUnder`, Environment, `deployedInto`, `deployedFrom`, 
   3. Deployed Instance `runsOn` Deployed Resource; Deployed Resource `within` Deployed Resource
   4. Deployed Instance `connectsTo` Deployed Resource, Deployed Instance, External System; Deployed
      Instance `readsSecretsFrom` Deployed Resource, Deployed Instance, External System
-  5. Deployed Instance `deployedFrom` Repository
+  5. Deployed Instance `configuredIn` Repository
 - **Estate returns.** The Instances `deployedInto` the Environments `placedUnder` the Application
   that `runsOn` that cluster or a resource `within` it; what each `connectsTo` and
-  `readsSecretsFrom`, with paths; the paths on each one's `deployedFrom` that declare its version.
+  `readsSecretsFrom`, with paths; the paths on each one's `configuredIn` that declare its version.
 - **Last mile.** Diff those paths; read cluster events from the tool.
 - **Same for everyone.** "Critical" is the practitioner's word: the estate lists, it does not
   rank. Dependencies, what a workload reaches, are what blast radius is made of.
@@ -739,17 +740,17 @@ Terms: Declared Resource, `partOf`, Component, `requires`, `appliedFrom`, State,
 ### Can I upgrade my EKS clusters from 1.28 to 1.32 without issues? Which pods need upgrading?
 
 Terms: Core Infrastructure, `resourceType`, Declared Resource address, `declaredAs`,
-`provisionedFor`, `runsOn`, `within`, `deployedFrom`; file reads (tool).
+`provisionedFor`, `runsOn`, `within`, `configuredIn`; file reads (tool).
 
 - **Start with.** Deployed Resource: every cluster.
 - **Walk.**
   1. Deployed Resource `declaredAs` Declared Resource
   2. Deployed Resource `provisionedFor` Core Infrastructure
   3. Deployed Instance `runsOn` Deployed Resource; Deployed Resource `within` Deployed Resource
-  4. Deployed Instance `deployedFrom` Repository
+  4. Deployed Instance `configuredIn` Repository
 - **Estate returns.** Each cluster, a Deployed Resource with the declared address it is
   `declaredAs`, its `resourceType`, and the Core Infrastructure it is for; every Instance that
-  `runsOn` it or a resource `within` it; the Repository each Instance is `deployedFrom`, with the
+  `runsOn` it or a resource `within` it; the Repository each Instance is `configuredIn`, with the
   path of its manifests.
 - **Last mile.** Read the declared version at the commit; read each manifest for APIs removed
   by 1.32 against the model's own knowledge.
@@ -758,13 +759,13 @@ Terms: Core Infrastructure, `resourceType`, Declared Resource address, `declared
 
 ### Can I scale a service from one pod to two without issues?
 
-Terms: `connectsTo`; `deployedFrom`; manifest reads (tool).
+Terms: `connectsTo`; `configuredIn`; manifest reads (tool).
 
 - **Start with.** Deployed Instance: the service to scale.
 - **Walk.**
-  1. Deployed Instance `deployedFrom` Repository
+  1. Deployed Instance `configuredIn` Repository
   2. Deployed Instance `connectsTo` Deployed Instance, Deployed Resource, External System
-- **Estate returns.** The path of its manifest, on its `deployedFrom`; what it `connectsTo`, and
+- **Estate returns.** The path of its manifest, on its `configuredIn`; what it `connectsTo`, and
   what connects to it.
 - **Last mile.** Read the manifest for state, sessions, leader election; check dependencies
   for connection limits.

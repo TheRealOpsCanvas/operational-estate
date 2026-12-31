@@ -215,10 +215,10 @@ shape:ObservedShape
     sh:targetObjectsOf estate:observedBy ;
     sh:not [ sh:class estate:DeclaredResource ] .
 
-shape:DeployedFromShape
+shape:ConfiguredInShape
     a sh:NodeShape ;
-    rdfs:comment "Only a Deployed Instance is deployedFrom a Repository."@en ;
-    sh:targetSubjectsOf estate:deployedFrom ;
+    rdfs:comment "Only a Deployed Instance is configuredIn a Repository."@en ;
+    sh:targetSubjectsOf estate:configuredIn ;
     sh:class estate:DeployedInstance .
 
 shape:DeploysShape

@@ -382,7 +382,7 @@ rewritten, and what it owned is read again against the one that stays.
 ## 5. Relations
 
 Every relation joins two entities and declares its inverse. Provenance relations read from subject
-to context (`implementedIn`, `deployedFrom`, `provisionedFor`, `declaredFor`); causal relations read
+to context (`implementedIn`, `configuredIn`, `provisionedFor`, `declaredFor`); causal relations read
 from cause to effect (`triggers`, `deploys`, `applies`, `deliversTo`).
 
 A relation that carries data of its own, a deployment's job and variables, is stated as the
@@ -396,8 +396,8 @@ entity. In Turtle the annotation syntax states both at once:
 :deploy-yml estate:deploys :user-svc-prod
     ~ :deploy-yml.deploys.user-svc-prod.deploy-prod
     {| estate:job "deploy-prod" |} .
-:user-svc-prod estate:deployedFrom :shop-deploy
-    ~ :user-svc-prod.deployedFrom.shop-deploy.values-prod
+:user-svc-prod estate:configuredIn :shop-deploy
+    ~ :user-svc-prod.configuredIn.shop-deploy.values-prod
     {| estate:writesPath "values-prod.yaml" ; estate:writesField "image.tag" ;
        estate:atCommit "abc123" ; estate:declaredValue "main-851dfd9c" |} .
 ```
@@ -418,7 +418,7 @@ asserted too; the annotation syntax does this, and section 7 requires it of ever
 | `implementedIn` | Component | Repository | |
 | `placedUnder` | Environment | Application | |
 | `instantiatedFrom` | Deployed Instance | Component | |
-| `deployedFrom` | Deployed Instance | Repository | path, field, commit, declared value |
+| `configuredIn` | Deployed Instance | Repository | path, field, commit, declared value |
 | `triggers` | Pipeline | Pipeline | job, variables sent |
 | `deploys` | Pipeline, Deployed Instance | Deployed Instance | job, variables set |
 | `applies` | Pipeline, Deployed Instance | State, Component | job, variables set |
@@ -605,8 +605,11 @@ What only reacts to something already applied in a cluster neither `deploys` nor
 controller that makes a load balancer a manifest asks for is not what deploys it, and an operator
 that starts a database a chart asks for does not deploy it: whatever applied the chart does.
 
-`deployedFrom` runs only from a Deployed Instance. An Environment is deployed into and is not itself
-deployed: the Repositories behind it are those of its Instances and of the code for what is
+`configuredIn` runs from a Deployed Instance to each Repository its settings are written in, such as
+the values file a chart is deployed with or the manifest a deployment controller picks up. It is not
+what deployed the Instance, which `deploys` says, nor where its code is, which is the Repository of
+the Component it is `instantiatedFrom`: the settings are often in a third place. An Environment has
+none: the Repositories behind it are those of its Instances and of the code for what is
 `provisionedFor` or `declaredFor` it. The relation carries the declared version. Where a file in the
 Repository states which version to deploy, its Declared Version holds the path, the field, the
 commit it was read at, and the value there, one for each file that states one. The Repository is the
@@ -1169,7 +1172,7 @@ Core Infrastructure, Identity, and Cloud Account.
 **A detail is keyed by the relation it reifies**, meaning its source's key, the relation, and its
 target's key, and, where one relation can have several details, by what tells them apart: the job
 for a `triggers`, `deploys`, `applies`, `builds`, `deliversTo`, `runsAs`, or `restoresFrom`, the
-secret path for a `readsSecretsFrom`, the path and field for a `deployedFrom`, and the copy kind and
+secret path for a `readsSecretsFrom`, the path and field for a `configuredIn`, and the copy kind and
 what configures it, with its job, where it has one, for a `copiedTo`. An `observedBy` or `pullsFrom`
 has at most one detail. A detail is named by an identifier derived from its key, never a blank node,
 so two graphs that say the same thing about one relation merge into one detail.
@@ -1644,8 +1647,13 @@ written because a deployment names it in its tool's form, such as a kube context
 always the provider's name for the resource. Rejected: a Deployed Resource known only by the name a
 deployment gives, whose key would change once the provider's full name is read.
 
-**The declared version is on `deployedFrom`, not `deploys`.** Which version is declared is a fact of
-the Repository an Instance is deployed from, whoever applies it. On `deploys` it was missing
+**An Instance is configured in a Repository, not deployed from one.** What is deployed is an
+artifact built earlier, and a Pipeline or a controller deploys it. What the Repository holds is the
+settings, the version among them. Rejected: treating a file of settings as a Declared Resource,
+because it declares nothing and commonly sets values for several Instances.
+
+**The declared version is on `configuredIn`, not `deploys`.** Which version is declared is a fact of
+the Repository an Instance's settings are in, whoever applies them. On `deploys` it was missing
 wherever a deployment controller rolls out.
 
 **`deploys` and `applies` are two relations.** Rolling software out and applying infrastructure code
@@ -1656,8 +1664,7 @@ has a version, an owner, and a cluster it runs on like any Instance, and a `depl
 says it deploys.
 
 **`deployedInto` rather than `runsIn`.** Which Scope an Instance belongs to is what its deployment
-says, where "runs" is a live fact, and a name one letter from `runsOn` would be read as it. It pairs
-with `deployedFrom`.
+says, where "runs" is a live fact, and a name one letter from `runsOn` would be read as it.
 
 **One relation for where an Instance runs.** An earlier draft had a second, `providedAs`, for an
 Instance that is its resource, such as a serverless function. Every question that used either used

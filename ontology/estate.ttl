@@ -282,28 +282,28 @@ estate:hasInstance
     skos:definition "A Deployed Instance deployed into an Environment or a Core Infrastructure."@en ;
     estate:maturity "draft" .
 
-estate:deployedFrom
+estate:configuredIn
     a owl:ObjectProperty ;
-    rdfs:label "deployed from"@en ;
+    rdfs:label "configured in"@en ;
     rdfs:domain estate:DeployedInstance ;
     rdfs:range estate:Repository ;
-    owl:inverseOf estate:deploymentSourceOf ;
-    skos:definition "This Deployed Instance is deployed from this Repository. It may have several. Where a file there states the version to deploy, the relation carries the file, the field, the commit, and the value, one detail for each file."@en ;
-    skos:scopeNote "Never from an Environment, which is deployed into and not itself deployed: the Repositories behind it are those of what is in it and for it."@en ;
+    owl:inverseOf estate:holdsConfigurationOf ;
+    skos:definition "This Deployed Instance's settings are written in this Repository, such as the values file its chart is deployed with or the manifest a deployment controller picks up. It may have several. Where a file there states the version to deploy, the relation carries the file, the field, the commit, and the value, one detail for each file."@en ;
+    skos:scopeNote "Not what deployed the Instance, which is deploys, nor where its code is, which is the Repository its Component is implementedIn. Not declaredIn, which is where a block of code is written. Never from an Environment: the Repositories behind it are those of what is in it and for it."@en ;
     estate:maturity "draft" .
 
-estate:deploymentSourceOf
+estate:holdsConfigurationOf
     a owl:ObjectProperty ;
-    rdfs:label "deployment source of"@en ;
-    skos:definition "A Deployed Instance deployed from this Repository."@en ;
+    rdfs:label "holds configuration of"@en ;
+    skos:definition "A Deployed Instance whose settings are written in this Repository."@en ;
     estate:maturity "draft" .
 
 estate:DeclaredVersion
     a owl:Class ;
     rdfs:subClassOf estate:Detail ;
     rdfs:label "Declared Version"@en ;
-    estate:detailOf estate:deployedFrom ;
-    skos:definition "The details of a deployedFrom: the pinned place in the Repository that states which version is declared, its path, field, and commit, and the value there."@en ;
+    estate:detailOf estate:configuredIn ;
+    skos:definition "The details of a configuredIn: the pinned place in the Repository that states which version is declared, its path, field, and commit, and the value there."@en ;
     skos:scopeNote "What is declared, never what is running."@en ;
     estate:keyRule "The relation it reifies, and its path and field."@en ;
     estate:maturity "draft" .
