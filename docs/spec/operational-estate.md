@@ -421,7 +421,7 @@ asserted too; the annotation syntax does this, and section 7 requires it of ever
 | `configuredIn` | Deployed Instance | Repository | path, field, commit, declared value |
 | `triggers` | Pipeline | Pipeline | job, variables sent |
 | `deploys` | Pipeline, Deployed Instance | Deployed Instance | job, variables set |
-| `applies` | Pipeline, Deployed Instance | State, Component | job, variables set |
+| `applies` | Pipeline | State, Component | job, variables set |
 | `builds` | Pipeline | Component | job, tag scheme |
 | `deliversTo` | Pipeline | Deployed Instance, Deployed Resource, External System | job |
 | `pullsFrom` | Deployed Instance | Deployed Instance, Deployed Resource, External System | image reference, pull secret name |
@@ -586,24 +586,27 @@ confirmed it.
 
 `deploys` runs from what rolls software out to the Deployed Instance it rolls out: a Pipeline, or a
 deployment controller, which is itself a Deployed Instance that picks up what a Repository declares
-and rolls it out. `applies` says what they apply. A Pipeline `applies` the State it updates when it
-applies infrastructure code for a target, and either of them `applies` a `kubernetes` or `helm`
-Component, which leaves no State. One job may do both: one that installs a chart `applies` the chart
-and `deploys` the software in it, and one that applies a root which rolls out a function `applies`
-the State and `deploys` the function. So what changes a Deployed Resource is reached through the
-State it is `madeBy`, the Instance it is for, or the Component its declaration is `partOf`, and two
-Pipelines that apply two roots for one Core Infrastructure are told apart. What deploys an
-Environment is what `deploys` the Instances `deployedInto` it and what `applies` the States that
-list the resources `provisionedFor` it.
+and rolls it out. `applies` runs only from a Pipeline, to what it applies: the State it updates when
+it applies infrastructure code for a target, or a `kubernetes` or `helm` Component, which leaves no
+State. A deployment controller `deploys` the Instances it rolls out, and the chart or manifests it
+rolls them out with are what each is `instantiatedFrom`. One job may do both: one that installs a
+chart `applies` the chart and `deploys` the software in it, and one that applies a root which rolls
+out a function `applies` the State and `deploys` the function. So what changes a Deployed Resource
+is reached through the State it is `madeBy`, the Instance it is for, or the Component its
+declaration is `partOf`, and two Pipelines that apply two roots for one Core Infrastructure are told
+apart. What deploys an Environment is what `deploys` the Instances `deployedInto` it and what
+`applies` the States that list the resources `provisionedFor` it.
 
 Where no State is found for infrastructure code a job applies, `applies` ends at its Component too,
 and the target is a read of the cited job. Once the State is known, that relation is invalidated and
-one to the State is asserted. Both relations carry, from a Pipeline, the job and the variables the
-job sets, such as one that selects what it deploys.
+one to the State is asserted. `applies`, and `deploys` from a Pipeline, carry the job and the
+variables the job sets, such as one that selects what it deploys.
 
 What only reacts to something already applied in a cluster neither `deploys` nor `applies`. A
 controller that makes a load balancer a manifest asks for is not what deploys it, and an operator
-that starts a database a chart asks for does not deploy it: whatever applied the chart does.
+that starts a database a chart asks for does not deploy it: whatever applied the chart does. What a
+controller applies with no software in it, such as manifests that ask only for a load balancer, is
+joined to no controller, and what applied it is reported as not known.
 
 `configuredIn` runs from a Deployed Instance to each Repository its settings are written in, such as
 the values file a chart is deployed with or the manifest a deployment controller picks up. It is not
@@ -1233,8 +1236,7 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
 - Nothing but a `declaredAs` runs from what is real to a Declared Resource, and
   no relation joins one Declared Resource to another. Beside its Repository, its Component, and what
   it is `declaredFor`, a Declared Resource is joined to nothing, and is `within` nothing.
-- Only a Pipeline `applies` a State. A Deployed Instance `applies` only a Component of kind
-  `kubernetes` or `helm`.
+- Only a Pipeline `applies` anything.
 - `connectsTo` runs only from a Deployed Instance, and `attachedTo` only from a Deployed Resource.
 - `runsOn` ends only at a Deployed Resource or an External System, and at an External System only
   where its provider is `on-premises`. `recordedIn` ends only at a Deployed Resource or an External

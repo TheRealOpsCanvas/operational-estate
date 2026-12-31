@@ -75,14 +75,14 @@ Declared Resource, `declaredFor`, `partOf`; Component, `implementedIn`, Reposito
   3. Deployed Instance `configuredIn` Repository; State `appliedFrom` Component; Component
      `implementedIn` Repository
   4. Pipeline `deploys` Deployed Instance; Deployed Instance `deploys` Deployed Instance; Pipeline
-     `applies` State, Component; Deployed Instance `applies` Component
+     `applies` State, Component
   5. Pipeline `declaredIn` Repository
 - **Estate returns.** For every Environment, each Instance `deployedInto` it with the Repositories
   it is `configuredIn` and the Repositories of the Components it is `instantiatedFrom`, and each
   State that lists a resource for it, or for one of its Instances, and each block `declaredFor` it,
-  with the Repository its code is in; for each, the Pipeline and job, or the deployment controller,
-  that `deploys` or `applies` it, with the Repository a Pipeline is `declaredIn`. The Repositories
-  of an Environment are these, each once.
+  with the Repository its code is in; for each, the Pipeline and job that `deploys` or `applies`
+  it, or the deployment controller that `deploys` it, with the Repository a Pipeline is
+  `declaredIn`. The Repositories of an Environment are these, each once.
 - **Last mile.** None.
 - **Same for everyone.** Committed facts on stable keys with the citation that established each. An
   Environment with nothing deployed into it and nothing for it has no Repository, and the answer
@@ -491,7 +491,7 @@ Repository; `applies`, State, `madeBy`, Deployed Resource, `provisionedFor`, Dec
   2. Pipeline `observedBy` External System, Deployed Instance
   3. Deployed Instance `configuredIn` Repository; Deployed Instance `instantiatedFrom` Component
   4. Component `implementedIn` Repository; Pipeline `builds` Component
-  5. Pipeline `applies` State, Component; Deployed Instance `applies` Component
+  5. Pipeline `applies` State, Component
   6. Deployed Resource `madeBy` State; Declared Resource `partOf` Component; Deployed Resource
      `declaredAs` Declared Resource; Deployed Resource `provisionedFor` Deployed Instance
 - **Estate returns.** The Pipeline and job that `deploys` the Instance, with the identifiers its CI
@@ -957,20 +957,21 @@ Terms: Pipeline, Identity, `runsAs`, `within`, Cloud Account; policy reads (tool
 ### Where is this identity declared, and what applies its declaration?
 
 Terms: Identity, `declaredAs`, Declared Resource, `declaredIn`, `partOf`, Component,
-`appliedFrom`, State, `declaredFor`, `applies`.
+`appliedFrom`, State, `declaredFor`, `applies`; Deployed Instance, `instantiatedFrom`, `deploys`.
 
 - **Start with.** Identity: the one asked about.
 - **Walk.**
   1. Identity `declaredAs` Declared Resource
   2. Declared Resource `declaredIn` Repository; Declared Resource `partOf` Component
-  3. State `appliedFrom` Component; Pipeline `applies` Component; Deployed Instance `applies`
-     Component
+  3. State `appliedFrom` Component; Pipeline `applies` Component; Deployed Instance
+     `instantiatedFrom` Component
   4. Declared Resource `declaredFor` Application, Environment, Core Infrastructure; Pipeline
-     `applies` State
+     `applies` State; Deployed Instance `deploys` Deployed Instance
 - **Estate returns.** The Declared Resource the Identity is `declaredAs`, with the line that
   declares it, pinned to a commit; the Repository that resource is `declaredIn` and the Component it
   is `partOf`; what the declaration is `declaredFor`; and what `applies` each State, with its job,
-  or `applies` the Component, for a service account in a chart or manifests. For an Identity with no
+  or, for a service account in a chart or manifests, `applies` the Component, or the deployment
+  controller that `deploys` the Instance `instantiatedFrom` it. For an Identity with no
   `declaredAs`, no declaration, and the answer says so.
 - **Last mile.** Nothing more to learn where it is declared and what applies it. How it is
   configured is one read of the cited declaration.
@@ -1296,7 +1297,8 @@ walk; `runsOn`, `within`; route reads (tool).
 
 ### Which declaration declares this resource, and which pipeline applies it?
 
-Terms: `declaredAs`, `declaredIn`, `partOf`, `madeBy`, `provisionedFor`, `declaredFor`, `applies`.
+Terms: `declaredAs`, `declaredIn`, `partOf`, `madeBy`, `provisionedFor`, `declaredFor`, `applies`,
+`instantiatedFrom`, `deploys`.
 
 - **Start with.** Deployed Resource: the one asked about, such as a network, a connector, or a load
   balancer.
@@ -1305,14 +1307,17 @@ Terms: `declaredAs`, `declaredIn`, `partOf`, `madeBy`, `provisionedFor`, `declar
   2. Declared Resource `declaredIn` Repository; Declared Resource `partOf` Component
   3. Deployed Resource `provisionedFor` Application, Environment, Core Infrastructure, Deployed
      Instance; Declared Resource `declaredFor` Application, Environment, Core Infrastructure;
-     Pipeline `applies` State, Component; Deployed Instance `applies` Component
+     Pipeline `applies` State, Component; Deployed Instance `instantiatedFrom` Component
+  4. Deployed Instance `deploys` Deployed Instance
 - **Estate returns.** The Declared Resource it is, or is `declaredAs`, with its Repository, address,
   and Component; the State it is `madeBy`, where one lists it; what it is for; and the Pipeline and
-  job that `applies` that State, or the Pipeline or deployment controller that `applies` the chart
-  or manifests declaring it, which leave no State.
+  job that `applies` that State, or, for a chart or manifests, which leave no State, the Pipeline
+  and job that `applies` them or the deployment controller that `deploys` the Instance
+  `instantiatedFrom` them.
 - **Last mile.** None.
-- **Same for everyone.** What applies it is a recorded relation, to its State or to the Component
-  that declares it, never a search for which job applies a directory.
+- **Same for everyone.** What applies it is a recorded relation, to its State, to the Component that
+  declares it, or to the Instance deployed with it, never a search for which job applies a
+  directory.
 
 ### Which agent recorded this network fact, and is it older than its declaration's last change?
 

@@ -727,11 +727,11 @@ estate:Deployment
 estate:applies
     a owl:ObjectProperty ;
     rdfs:label "applies"@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:Pipeline estate:DeployedInstance ) ] ;
+    rdfs:domain estate:Pipeline ;
     rdfs:range [ a owl:Class ; owl:unionOf ( estate:State estate:Component ) ] ;
     owl:inverseOf estate:appliedBy ;
-    skos:definition "This Pipeline applies infrastructure code, a chart, or Kubernetes manifests, or this deployment controller applies a chart or Kubernetes manifests. For infrastructure code it ends at the State that records it, or at the code itself, the Component, until a State is found. For a chart or manifests, which leave no State, it ends at the Component."@en ;
-    skos:scopeNote "Only a Pipeline applies a State. Not deploys, which ends at the software rolled out; a job that installs a chart does both. Not appliedFrom, which says what code a State came from. Never ends at a code Component, which is built. Where it ends at a Component, the target is a read of the cited job. States that the job is declared, not whether it runs automatically or on which branch."@en ;
+    skos:definition "This Pipeline applies infrastructure code, a chart, or Kubernetes manifests. For infrastructure code it ends at the State that records it, or at the code itself, the Component, until a State is found. For a chart or manifests, which leave no State, it ends at the Component."@en ;
+    skos:scopeNote "Only a Pipeline applies anything: a deployment controller deploys Instances, and the chart it does so with is what each is instantiatedFrom. Not deploys, which ends at the software rolled out; a job that installs a chart does both. Not appliedFrom, which says what code a State came from. Never ends at a code Component, which is built. Where it ends at a Component, the target is a read of the cited job. States that the job is declared, not whether it runs automatically or on which branch."@en ;
     estate:maturity "draft" .
 
 estate:appliedBy

@@ -233,20 +233,11 @@ shape:DeploysShape
         sh:or ( [ sh:class estate:State ] [ sh:class estate:Component ] ) ;
     ] .
 
-shape:ControllerAppliesShape
+shape:AppliesShape
     a sh:NodeShape ;
-    rdfs:comment "Only a Pipeline applies a State. A Deployed Instance applies only a Component of kind kubernetes or helm."@en ;
-    sh:targetClass estate:DeployedInstance ;
-    sh:sparql [
-        a sh:SPARQLConstraint ;
-        sh:message "Applies {?what}, which only a Pipeline applies." ;
-        sh:prefixes <https://w3id.org/operational-estate/shapes> ;
-        sh:select """
-            SELECT $this ?what WHERE {
-                $this estate:applies ?what .
-                FILTER NOT EXISTS { ?what estate:sourceKind ?kind ; a estate:Component . FILTER (?kind IN ("kubernetes", "helm")) }
-            }""" ;
-    ] .
+    rdfs:comment "Only a Pipeline applies anything."@en ;
+    sh:targetSubjectsOf estate:applies ;
+    sh:class estate:Pipeline .
 
 shape:RealPlaceShape
     a sh:NodeShape ;
