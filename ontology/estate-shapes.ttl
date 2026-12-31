@@ -221,6 +221,20 @@ shape:ConfiguredInShape
     sh:targetSubjectsOf estate:configuredIn ;
     sh:class estate:DeployedInstance .
 
+shape:RunsAsShape
+    a sh:NodeShape ;
+    rdfs:comment "Only a Deployed Instance, a Deployed Resource, or a Pipeline runsAs anything, and only an Identity."@en ;
+    sh:targetSubjectsOf estate:runsAs ;
+    sh:or (
+        [ sh:class estate:DeployedInstance ]
+        [ sh:class estate:DeployedResource ]
+        [ sh:class estate:Pipeline ]
+    ) ;
+    sh:property [
+        sh:path estate:runsAs ;
+        sh:class estate:Identity ;
+    ] .
+
 shape:RunsInShape
     a sh:NodeShape ;
     rdfs:comment "Only a Pipeline runsIn anything, and no Pipeline is observedBy anything."@en ;

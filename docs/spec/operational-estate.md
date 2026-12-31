@@ -283,15 +283,15 @@ which is what shared things are for.
 ### Identity
 
 Something that acts: the role a deploy job assumes, the role a workload runs as, a service
-principal, a managed identity, a permission set people assume, a Kubernetes user. A workload or a
-pipeline `runsAs` it; a practitioner operates what is in a Cloud Account through one the account is
-`accessedAs`. Not a Declared or Deployed Resource: many identities are provisioned for nothing in
-the estate and have no declaration, such as a permission set created in a console, and that is
-normal rather than a gap; and some live in no cloud account, such as an identity provider's group or
-the OIDC subject a role trusts. The role or service account a repository's files declare is a
-Declared Resource, and the Identity is `declaredAs` it. Not a Workstation Identity, the credential
-one workstation holds for it. Never a human principal: a user account named after a person stays
-out.
+principal, a managed identity, a permission set people assume, a Kubernetes user. A workload, a
+pipeline, or a resource `runsAs` it; a practitioner operates what is in a Cloud Account through one
+the account is `accessedAs`. Not a Declared or Deployed Resource: many identities are provisioned
+for nothing in the estate and have no declaration, such as a permission set created in a console,
+and that is normal rather than a gap; and some live in no cloud account, such as an identity
+provider's group or the OIDC subject a role trusts. The role or service account a repository's files
+declare is a Declared Resource, and the Identity is `declaredAs` it. Not a Workstation Identity, the
+credential one workstation holds for it. Never a human principal: a user account named after a
+person stays out.
 
 ### Workstation Identity
 
@@ -437,7 +437,7 @@ asserted too; the annotation syntax does this, and section 7 requires it of ever
 | `copiedTo` | Runtime | Runtime, External System | copy kind, configuring resource or job |
 | `restoresFrom` | Pipeline, Runtime | Runtime, External System | job, sources restored |
 | `accessedAs` | Cloud Account | Identity | declared credential name |
-| `runsAs` | Deployed Instance, Pipeline | Identity | job |
+| `runsAs` | Deployed Instance, Deployed Resource, Pipeline | Identity | job |
 | `assumes` | Workstation Identity | Identity | |
 | `actsOn` | Workstation Identity | Cloud Account, Deployed Resource | |
 | `trusts` | Identity | Pipeline, Repository, Identity, Deployed Resource | |
@@ -472,14 +472,15 @@ is by the provider's identifier: a declaration is an Identity's when the identif
 with every file it is computed from cited, is the Identity's key. A declaration whose identifier
 still names a variable no cited file sets draws no `declaredAs` until the value is read, and its
 Declared Resource is in the graph meanwhile. A declaration alone establishes no Identity: what
-establishes one is a workload or pipeline that acts as it, a Cloud Account operated through it, a
-trust policy that names it by its provider identifier, as a role's policy names an identity
-provider's group or an OIDC subject, or a report of it, such as a provisioning tool's record, which
-gives the identifier and the declaration together. It is not `declaredIn`: an Identity is keyed by
-its provider's identifier, so no Repository is part of its key, and an Identity that comes to be
-declared in another Repository is the same Identity, its earlier `declaredAs` invalidated and never
-rewritten, `declaredAs` another Declared Resource. The Repository that declares it and what it is
-for are the Declared Resource's: its Component's Repository, and its `declaredFor`.
+establishes one is a workload, a pipeline, or a resource that acts as it, a Cloud Account operated
+through it, a trust policy that names it by its provider identifier, as a role's policy names an
+identity provider's group or an OIDC subject, or a report of it, such as a provisioning tool's
+record, which gives the identifier and the declaration together. It is not `declaredIn`: an Identity
+is keyed by its provider's identifier, so no Repository is part of its key, and an Identity that
+comes to be declared in another Repository is the same Identity, its earlier `declaredAs`
+invalidated and never rewritten, `declaredAs` another Declared Resource. The Repository that
+declares it and what it is for are the Declared Resource's: its Component's Repository, and its
+`declaredFor`.
 
 ### Declaration and deployment
 
@@ -727,10 +728,13 @@ for the Identity. A name or an account a repository states with no Identity it m
 Identity whose account is not known, is not in the graph: as with an identifier that still names a
 variable, the fact waits until it is read or confirmed.
 
-`runsAs` is the Identity a workload or a pipeline acts as. A Pipeline's carries the job that acts
-as it, one detail per job, because the jobs of one definition file commonly assume different roles,
-such as one per Environment, and a question about what a deploy reaches has to follow the job that
-deploys.
+`runsAs` is the Identity a workload, a pipeline, or a resource acts as. A Deployed Resource has one
+where the provider gives it a role of its own, such as the role a cluster's machines pull images
+with or the role a managed data transfer reads a database as. It is not a role that `trusts` the
+resource: a cluster hands that one out to what runs on it and does not act as it. A Pipeline's
+carries the job that acts as it, one detail per job, because the jobs of one definition file
+commonly assume different roles, such as one per Environment, and a question about what a deploy
+reaches has to follow the job that deploys.
 
 `trusts` runs from a principal to what its trust policy allows to assume it: a Pipeline or a
 Repository, as the policy names it, another Identity, or a federation provider, such as a cluster's
@@ -763,10 +767,10 @@ each link is read from a configuration on the workstation, and the tool makes th
 credential is activated. A command that gives no principal and names no credential the workstation
 holds establishes nothing. A name that matches an Access's credential name is a candidate and never
 the relation, because one name may lead to different principals on different workstations. It is not
-`runsAs`, whose subject is a workload or a pipeline, and not `accessedAs`, which is read from a
-repository and says which Identity a Cloud Account is operated through. Only a source the estate
-shares establishes an Identity, so a Workstation Identity whose configuration neither names a
-principal nor hands authentication off to a credential that does, such as a sign-in as the
+`runsAs`, whose subject is a workload, a pipeline, or a resource, and not `accessedAs`, which is
+read from a repository and says which Identity a Cloud Account is operated through. Only a source
+the estate shares establishes an Identity, so a Workstation Identity whose configuration neither
+names a principal nor hands authentication off to a credential that does, such as a sign-in as the
 practitioner's own user account, or whose Identity is not in the estate, assumes nothing, and is
 reached by what it `actsOn`.
 
@@ -1250,6 +1254,8 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
   where its provider is `on-premises`. `recordedIn` ends only at a Deployed Resource or an External
   System. A `deployTarget` is a string carried as written.
 - Nothing is `copiedTo` itself.
+- Only a Deployed Instance, a Deployed Resource, or a Pipeline `runsAs` anything, and only an
+  Identity.
 - Only a Pipeline `runsIn` anything, and no Pipeline is `observedBy` anything.
 - No Declared Resource is `observedBy` anything, and nothing is `observedBy` one.
 - Only a Declared or Deployed Resource carries `managedBackup`, at most one boolean value.

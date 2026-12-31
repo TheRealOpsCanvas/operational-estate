@@ -987,12 +987,12 @@ Terms: Declared Resource, `resourceType`, `partOf`, Identity, `declaredAs`, `run
 - **Start with.** Declared Resource: every one that declares a role or a service account.
 - **Walk.**
   1. Identity `declaredAs` Declared Resource
-  2. Deployed Instance `runsAs` Identity; Pipeline `runsAs` Identity; Cloud Account `accessedAs`
-     Identity
+  2. Deployed Instance `runsAs` Identity; Deployed Resource `runsAs` Identity; Pipeline `runsAs`
+     Identity; Cloud Account `accessedAs` Identity
   3. Declared Resource `partOf` Component
 - **Estate returns.** The Declared Resources whose `resourceType` is a role's or a service
-  account's, in two lists. First, those an Identity is `declaredAs` that no workload or pipeline
-  `runsAs` and no Cloud Account is `accessedAs`. Second, those no Identity is `declaredAs`,
+  account's, in two lists. First, those an Identity is `declaredAs` that no workload, resource, or
+  pipeline `runsAs` and no Cloud Account is `accessedAs`. Second, those no Identity is `declaredAs`,
   reported as unresolved, not as unused: the identifier may be unread, or what acts as the role may
   be. Each comes with its declaring line and its Component. Components that are programs or
   templated charts declare no resources the estate holds, and are named as not covered.
