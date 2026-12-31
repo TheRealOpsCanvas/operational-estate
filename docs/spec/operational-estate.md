@@ -586,21 +586,22 @@ confirmed it.
 
 `deploys` runs from what rolls software out to the Deployed Instance it rolls out: a Pipeline, or a
 deployment controller, which is itself a Deployed Instance that picks up what a Repository declares
-and rolls it out. `applies` runs only from a Pipeline, to what it applies: the State it updates when
-it applies infrastructure code for a target, or a `kubernetes` or `helm` Component, which leaves no
-State. A deployment controller `deploys` the Instances it rolls out, and the chart or manifests it
-rolls them out with are what each is `instantiatedFrom`. One job may do both: one that installs a
-chart `applies` the chart and `deploys` the software in it, and one that applies a root which rolls
-out a function `applies` the State and `deploys` the function. So what changes a Deployed Resource
-is reached through the State it is `madeBy`, the Instance it is for, or the Component its
-declaration is `partOf`, and two Pipelines that apply two roots for one Core Infrastructure are told
-apart. What deploys an Environment is what `deploys` the Instances `deployedInto` it and what
-`applies` the States that list the resources `provisionedFor` it.
+and rolls it out. `applies` runs only from a Pipeline. It ends at the Component the job applies,
+which the job's own file names, and, for infrastructure code, also at each State the job updates,
+once that State is known. A deployment controller `deploys` the Instances it rolls out, and the
+chart or manifests it rolls them out with are what each is `instantiatedFrom`. One job may do both:
+one that installs a chart `applies` the chart and `deploys` the software in it, and one that applies
+a root which rolls out a function `applies` the root and its State and `deploys` the function. So
+what changes a Deployed Resource is reached through the State it is `madeBy`, the Instance it is
+for, or the Component its declaration is `partOf`, and two Pipelines that apply two roots for one
+Core Infrastructure are told apart. What deploys an Environment is what `deploys` the Instances
+`deployedInto` it and what `applies` the States that list the resources `provisionedFor` it.
 
-Where no State is found for infrastructure code a job applies, `applies` ends at its Component too,
-and the target is a read of the cited job. Once the State is known, that relation is invalidated and
-one to the State is asserted. `applies`, and `deploys` from a Pipeline, carry the job and the
-variables the job sets, such as one that selects what it deploys.
+Both ends are kept, because they answer different questions: the Component says which Pipeline
+handles a piece of code, and the State says which job is prod's where one root is applied for
+several targets. Where no State is known, the target is a read of the cited job. `applies`, and
+`deploys` from a Pipeline, carry the job and the variables the job sets, such as one that selects
+what it deploys.
 
 What only reacts to something already applied in a cluster neither `deploys` nor `applies`. A
 controller that makes a load balancer a manifest asks for is not what deploys it, and an operator
