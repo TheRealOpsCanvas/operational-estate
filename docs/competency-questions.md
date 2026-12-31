@@ -45,9 +45,9 @@ Nine rules the questions are written against:
   `deployTarget` and says that what it names is not known yet, so a practitioner can be asked for
   it.
 - **What a resource is for is resolved one way.** It is the resource's own `provisionedFor`; where
-  it has none, that of the State it is `madeBy`; where that has none, the `declaredFor` of the
-  Declared Resource it is `declaredAs`, where that names one thing. Where none does, it is not
-  known, and the answer says so (specification, section 5, What a resource is for).
+  it has none, the `declaredFor` of the Declared Resource it is `declaredAs`, where that names one
+  thing. Where none does, it is not known, and the answer says so (specification, section 5, What a
+  resource is for).
 - **Up to the code, or down from it, never both.** A question about a deployed thing uses its own
   facts, then its declaration's, reported as read from the code. It never reaches what else the same
   declaration made, such as dev's copy of prod's database. A question about code covers everything
@@ -63,24 +63,25 @@ live half that belongs to a tool or git.
 ### Which code repositories deploy which application environments?
 
 Terms: Environment, `deployedInto`, `deployedFrom`; Pipeline, `deploys`, `applies`, `declaredIn`;
-State, `provisionedFor`, `appliedFrom`; Declared Resource, `declaredFor`, `partOf`; Component,
-`implementedIn`, Repository.
+Deployed Resource, `provisionedFor`, `madeBy`, State, `appliedFrom`; Declared Resource,
+`declaredFor`, `partOf`; Component, `implementedIn`, Repository.
 
 - **Start with.** Environment: every one.
 - **Walk.**
-  1. Deployed Instance `deployedInto` Environment; State `provisionedFor` Environment; Declared
-     Resource `declaredFor` Environment
-  2. State `provisionedFor` Deployed Instance; State `appliedFrom` Component; Declared Resource
-     `partOf` Component
-  3. Deployed Instance `deployedFrom` Repository; Component `implementedIn` Repository
+  1. Deployed Instance `deployedInto` Environment; Deployed Resource `provisionedFor` Environment;
+     Declared Resource `declaredFor` Environment
+  2. Deployed Resource `provisionedFor` Deployed Instance; Deployed Resource `madeBy` State;
+     Declared Resource `partOf` Component
+  3. Deployed Instance `deployedFrom` Repository; State `appliedFrom` Component; Component
+     `implementedIn` Repository
   4. Pipeline `deploys` Deployed Instance; Deployed Instance `deploys` Deployed Instance; Pipeline
      `applies` State, Component; Deployed Instance `applies` State, Component
   5. Pipeline `declaredIn` Repository
 - **Estate returns.** For every Environment, each Instance `deployedInto` it with the Repositories
-  it is `deployedFrom`, and each State `provisionedFor` it and block `declaredFor` it with the
-  Repository its code is in; for each, the Pipeline and job, or the deployment controller, that
-  `deploys` or `applies` it, with the Repository a Pipeline is `declaredIn`. The Repositories of an
-  Environment are these, each once.
+  it is `deployedFrom`, and each State that lists a resource for it, or for one of its Instances,
+  and each block `declaredFor` it, with the Repository its code is in; for each, the Pipeline and
+  job, or the deployment controller, that `deploys` or `applies` it, with the Repository a Pipeline
+  is `declaredIn`. The Repositories of an Environment are these, each once.
 - **Last mile.** None.
 - **Same for everyone.** Committed facts on stable keys with the citation that established each. An
   Environment with nothing deployed into it and nothing for it has no Repository, and the answer
@@ -130,36 +131,34 @@ Resource, `declaredAs`, `partOf`; `instantiatedFrom`; `deployedInto`.
 - **Walk.**
   1. Deployed Resource `madeBy` State; Deployed Resource `declaredAs` Declared Resource; Declared
      Resource `partOf` Component
-  2. State `provisionedFor` Application, Environment, Core Infrastructure, Deployed Instance;
-     Deployed Resource `provisionedFor` Application, Environment, Core Infrastructure, Deployed
+  2. Deployed Resource `provisionedFor` Application, Environment, Core Infrastructure, Deployed
      Instance; Declared Resource `declaredFor` Application, Environment, Core Infrastructure; State
      `appliedFrom` Component
   3. Deployed Instance `instantiatedFrom` Component; Deployed Instance `deployedInto` Environment,
      Core Infrastructure
 - **Estate returns.** The one Instance, Environment, Application, or Core Infrastructure the
-  resource is for, and whether that is stated on it, on the State it is `madeBy`, or on its
-  declaration; from an Instance, the Components it is `instantiatedFrom` and its Scope. Asked of a
-  Declared Resource, what it is `declaredFor`, which may be several Environments, the Component it
-  is `partOf`, and each Deployed Resource `declaredAs` it with the same.
+  resource is for, and whether that is stated on it or on its declaration; the State it is `madeBy`,
+  with the Component that State was `appliedFrom`; from an Instance, the Components it is
+  `instantiatedFrom` and its Scope. Asked of a Declared Resource, what it is `declaredFor`, which
+  may be several Environments, the Component it is `partOf`, and each Deployed Resource `declaredAs`
+  it with the same.
 - **Last mile.** None.
-- **Same for everyone.** What it is for is resolved one way and never matched by name. A load
-  balancer a Kubernetes manifest caused, which no State lists, says for itself what it serves. Where
-  nothing says it, the answer is that it is not known.
+- **Same for everyone.** What it is for is resolved one way and never matched by name. A State does
+  not say it: one State may list things for several Environments. Where nothing says it, the answer
+  is that it is not known.
 
 ### What team is accountable for this application, or for what it runs?
 
-Terms: Team, `ownedBy`, State, `madeBy`, `provisionedFor`, `deployedInto`, `placedUnder`.
+Terms: Team, `ownedBy`, `provisionedFor`, `deployedInto`, `placedUnder`.
 
 - **Start with.** Application or Core Infrastructure or Repository or Cloud Account or Deployed
   Instance or Deployed Resource: the application, or anything it runs or is made of.
 - **Walk.**
-  1. Deployed Resource `madeBy` State
-  2. State `provisionedFor` Application, Environment, Core Infrastructure, Deployed Instance;
-     Deployed Resource `provisionedFor` Application, Environment, Core Infrastructure, Deployed
+  1. Deployed Resource `provisionedFor` Application, Environment, Core Infrastructure, Deployed
      Instance
-  3. Deployed Instance `deployedInto` Environment, Core Infrastructure
-  4. Environment `placedUnder` Application
-  5. Application `ownedBy` Team; Core Infrastructure `ownedBy` Team; Repository `ownedBy` Team;
+  2. Deployed Instance `deployedInto` Environment, Core Infrastructure
+  3. Environment `placedUnder` Application
+  4. Application `ownedBy` Team; Core Infrastructure `ownedBy` Team; Repository `ownedBy` Team;
      Cloud Account `ownedBy` Team
 - **Estate returns.** For an Application, a Core Infrastructure, a Repository, or a Cloud Account,
   the Team it is stated to be `ownedBy`, with the catalog that names it or the agent that confirmed
@@ -193,21 +192,18 @@ file (tool).
 
 ### Which Environments are production, and what runs in them?
 
-Terms: Environment, `environmentTier`, `deployedInto`, State, `madeBy`, `provisionedFor`, `runsOn`,
-Core Infrastructure.
+Terms: Environment, `environmentTier`, `deployedInto`, `provisionedFor`, `runsOn`, Core
+Infrastructure.
 
 - **Start with.** Environment: every one confirmed as production.
 - **Walk.**
-  1. Deployed Instance `deployedInto` Environment; State `provisionedFor` Environment; Deployed
-     Resource `provisionedFor` Environment
-  2. Deployed Instance `runsOn` Deployed Resource; Deployed Resource `madeBy` State
-  3. State `provisionedFor` Core Infrastructure; Deployed Resource `provisionedFor` Core
-     Infrastructure
+  1. Deployed Instance `deployedInto` Environment; Deployed Resource `provisionedFor` Environment
+  2. Deployed Instance `runsOn` Deployed Resource
+  3. Deployed Resource `provisionedFor` Core Infrastructure
 - **Estate returns.** Every Environment whose confirmed `environmentTier` is `production`, with the
-  agent that confirmed it; each one's Deployed Instances, the resources provisioned for it,
-  themselves or through their State, and the resources its Instances run on; each Core
-  Infrastructure whose resources those Instances run on, reported as serving production; and, apart
-  from them, the Environments with no confirmed tier.
+  agent that confirmed it; each one's Deployed Instances, the resources provisioned for it, and the
+  resources its Instances run on; each Core Infrastructure whose resources those Instances run on,
+  reported as serving production; and, apart from them, the Environments with no confirmed tier.
 - **Last mile.** None.
 - **Same for everyone.** The tier is confirmed once and attributed, never read from a name, so an
   Environment called `live` and one called `prod` answer the same way for every reader. A Core
@@ -217,21 +213,21 @@ Core Infrastructure.
 ### What infrastructure is declared for prod?
 
 Terms: Environment, Declared Resource, `provisionedFor`, `declaredFor`, `partOf`, Component, State,
-`appliedFrom`, `requires`, `implementedIn`; Deployed Resource, `madeBy`, `declaredAs`;
-`deployedInto`.
+`appliedFrom`, `implementedIn`; Deployed Resource, `madeBy`, `declaredAs`; `deployedInto`.
 
 - **Start with.** Environment: prod.
 - **Walk.**
   1. Deployed Instance `deployedInto` Environment
-  2. State `provisionedFor` Environment, Deployed Instance; Declared Resource `declaredFor`
-     Environment; Deployed Resource `provisionedFor` Environment, Deployed Instance
-  3. State `appliedFrom` Component; Component `requires` Component
-  4. Declared Resource `partOf` Component; Component `implementedIn` Repository
-  5. Deployed Resource `madeBy` State; Deployed Resource `declaredAs` Declared Resource
-- **Estate returns.** The Declared Resources `declaredFor` prod, such as
-  a load balancer in Kubernetes manifests, and those in the Components prod's States were
-  `appliedFrom`, with the modules those `requires`; each with its Component, Repository, and line;
-  and beside each, the Deployed Resources for prod that are `declaredAs` it, or that none is known.
+  2. Declared Resource `declaredFor` Environment; Deployed Resource `provisionedFor` Environment,
+     Deployed Instance
+  3. Deployed Resource `declaredAs` Declared Resource; Deployed Resource `madeBy` State
+  4. Declared Resource `partOf` Component; State `appliedFrom` Component
+  5. Component `implementedIn` Repository
+- **Estate returns.** The Declared Resources `declaredFor` prod, such as a load balancer in
+  Kubernetes manifests, and those a resource for prod or one of its Instances is `declaredAs`; each
+  with its Component, Repository, and line; and beside each, the Deployed Resources for prod that
+  are `declaredAs` it, or that none is known. For a program, which has no Declared Resources, the
+  Component that the State listing prod's resources was `appliedFrom`.
 - **Last mile.** None. Whether a condition in the code leaves a block out for prod is one read of
   the cited declaration.
 - **Same for everyone.** It is answered before anything is deployed, from cited code. A block with
@@ -281,18 +277,19 @@ Deployed Resource, `madeBy`, `declaredAs`; `partOf`, `requires`, `applies`, `pro
 - **Walk.**
   1. Declared Resource `partOf` Component; Component `requires` Component
   2. State `appliedFrom` Component; Pipeline `applies` State, Component
-  3. State `recordedIn` Deployed Resource, External System, Cloud Account; State `provisionedFor`
-     Application, Environment, Core Infrastructure, Deployed Instance
+  3. State `recordedIn` Deployed Resource, External System, Cloud Account
   4. Deployed Resource `madeBy` State; Deployed Resource `declaredAs` Declared Resource
-- **Estate returns.** Each State the Component was applied as, with what it is `provisionedFor`;
-  where its record is kept: its `recordAddress`, the bucket, service, or Cloud Account it is
-  `recordedIn`, and the location in it as written, each cited to the lines that set it; whether a
-  scan read the record, and as of when; and the Deployed Resources it lists. A State with no
-  `recordedIn` is reported as kept somewhere the estate does not hold. For infrastructure code with
-  no State, the answer is that no State was found, with each Pipeline job that `applies` the
-  Component. A module is never applied by itself, so for a module the answer is the States and the
-  Pipeline jobs of the roots that `requires` it, directly or through others, never that no State was
-  found.
+  5. Deployed Resource `provisionedFor` Application, Environment, Core Infrastructure, Deployed
+     Instance
+- **Estate returns.** Each State the Component was applied as; where its record is kept: its
+  `recordAddress`, the bucket, service, or Cloud Account it is `recordedIn`, and the location in it
+  as written, each cited to the lines that set it; whether a scan read the record, and as of when;
+  and the Deployed Resources it lists, with what each is for, which is how the State of prod is told
+  from the State of dev. A State with no `recordedIn` is reported as kept somewhere the estate does
+  not hold. For infrastructure code with no State, the answer is that no State was found, with each
+  Pipeline job that `applies` the Component. A module is never applied by itself, so for a module
+  the answer is the States and the Pipeline jobs of the roots that `requires` it, directly or
+  through others, never that no State was found.
 - **Last mile.** Nothing more to learn where it is kept. To see what is in it, read the record at
   that location, with a credential that can reach it.
 - **Same for everyone.** The location is read from cited files and never guessed. Until the record
@@ -301,23 +298,25 @@ Deployed Resource, `madeBy`, `declaredAs`; `partOf`, `requires`, `applies`, `pro
 
 ### Which States are kept in this bucket or service?
 
-Terms: State, `recordedIn`, `recordLocation`, `provisionedFor`, `ownedBy`, `appliedFrom`;
-`deployedInto`, `placedUnder`.
+Terms: State, `recordedIn`, `recordLocation`, `appliedFrom`, Component, `implementedIn`, `madeBy`,
+`provisionedFor`, `ownedBy`; `deployedInto`, `placedUnder`.
 
 - **Start with.** Deployed Resource or External System: the place that keeps state: a bucket of
   state files or a hosted state service.
 - **Walk.**
   1. State `recordedIn` Deployed Resource, External System
-  2. State `appliedFrom` Component; State `provisionedFor` Application, Environment, Core
-     Infrastructure, Deployed Instance
-  3. Deployed Instance `deployedInto` Environment, Core Infrastructure; Environment `placedUnder`
-     Application
-  4. Application `ownedBy` Team; Core Infrastructure `ownedBy` Team
+  2. State `appliedFrom` Component; Deployed Resource `madeBy` State
+  3. Component `implementedIn` Repository; Component `ownedBy` Team; Deployed Resource
+     `provisionedFor` Application, Environment, Core Infrastructure, Deployed Instance
+  4. Deployed Instance `deployedInto` Environment, Core Infrastructure; Environment `placedUnder`
+     Application; Repository `ownedBy` Team
+  5. Application `ownedBy` Team; Core Infrastructure `ownedBy` Team
 - **Estate returns.** Every State `recordedIn` it, each with the location of its record there, such
-  as a state file's path; the Component it was `appliedFrom`, where one is known; what it is
-  `provisionedFor`, and that one's owner, or that neither is known. Listed apart, because any of
-  them could be kept there too: the States whose place is not known, and the infrastructure code
-  with no State found.
+  as a state file's path; the Component it was `appliedFrom`, where one is known, with its
+  Repository and the Team that maintains it; and what the resources it lists are for, which may be
+  several things, with each one's owner, or that its contents have not been read. Listed apart,
+  because any of them could be kept there too: the States whose place is not known, and the
+  infrastructure code with no State found.
 - **Last mile.** Nothing more for the States the estate knows. To find state files it does not know,
   list what is in the bucket or service and compare.
 - **Same for everyone.** The answer comes from the places cited files name, so everyone gets the
@@ -327,23 +326,24 @@ Terms: State, `recordedIn`, `recordLocation`, `provisionedFor`, `ownedBy`, `appl
 ### Why is this different in dev and prod?
 
 Terms: Component, `instantiatedFrom`, Deployed Instance, `deployedInto`, `deploys`, `deployedFrom`
-and its Declared Version; `appliedFrom`, State, `provisionedFor`, `applies`, `job`; file reads
-(tool).
+and its Declared Version; `appliedFrom`, State, `madeBy`, `provisionedFor`, `applies`, `job`; file
+reads (tool).
 
 - **Start with.** Component: the software or the infrastructure code that behaves differently in the
   two.
 - **Walk.**
   1. Deployed Instance `instantiatedFrom` Component; State `appliedFrom` Component; Pipeline
      `applies` Component
-  2. Deployed Instance `deployedInto` Environment, Core Infrastructure; State `provisionedFor`
-     Application, Environment, Core Infrastructure, Deployed Instance
+  2. Deployed Instance `deployedInto` Environment, Core Infrastructure; Deployed Resource `madeBy`
+     State
   3. Pipeline `deploys` Deployed Instance; Deployed Instance `deploys` Deployed Instance; Pipeline
-     `applies` State; Deployed Instance `applies` State
+     `applies` State; Deployed Instance `applies` State; Deployed Resource `provisionedFor`
+     Application, Environment, Core Infrastructure, Deployed Instance
   4. Deployed Instance `deployedFrom` Repository
 - **Estate returns.** For software, its Instance in each Environment and on each cluster, with its
   declared version and the job or the deployment controller that `deploys` it. For infrastructure
-  code, its State for each, with the job or controller that `applies` it. Each job comes with the
-  variables it sets and its definition, pinned to a commit.
+  code, the State that lists the resources for each, with the job or controller that `applies` it.
+  Each job comes with the variables it sets and its definition, pinned to a commit.
 - **Last mile.** Read the two jobs, or the controller's configuration for the two, and the settings
   files they name, and compare them.
 - **Same for everyone.** Which two jobs to compare is the estate's, so nobody compares the wrong
@@ -353,29 +353,30 @@ and its Declared Version; `appliedFrom`, State, `provisionedFor`, `applies`, `jo
 
 ### What software makes up this Application?
 
-Terms: Application, Environment, `placedUnder`, `deployedInto`, `instantiatedFrom`, State,
-`provisionedFor`, `declaredFor`, `appliedFrom`, Declared Resource, `partOf`, Component, `requires`,
-`implementedIn`.
+Terms: Application, Environment, `placedUnder`, `deployedInto`, `instantiatedFrom`, Deployed
+Resource, `provisionedFor`, `madeBy`, State, `declaredFor`, `appliedFrom`, Declared Resource,
+`partOf`, Component, `requires`, `implementedIn`.
 
 - **Start with.** Application: the one asked about.
 - **Walk.**
-  1. Environment `placedUnder` Application; State `provisionedFor` Application; Declared Resource
-     `declaredFor` Application
-  2. Deployed Instance `deployedInto` Environment; State `provisionedFor` Environment, Deployed
-     Instance; Declared Resource `declaredFor` Environment
-  3. Deployed Instance `instantiatedFrom` Component; State `appliedFrom` Component; Declared
+  1. Environment `placedUnder` Application; Deployed Resource `provisionedFor` Application; Declared
+     Resource `declaredFor` Application
+  2. Deployed Instance `deployedInto` Environment; Deployed Resource `provisionedFor` Environment,
+     Deployed Instance; Declared Resource `declaredFor` Environment
+  3. Deployed Instance `instantiatedFrom` Component; Deployed Resource `madeBy` State; Declared
      Resource `partOf` Component
-  4. Component `requires` Component
+  4. State `appliedFrom` Component; Component `requires` Component
   5. Component `implementedIn` Repository
 - **Estate returns.** The Components the Instances in its Environments are `instantiatedFrom`; the
-  Components of the States `provisionedFor` it, one of its Environments, or one of its Instances,
-  and of the Declared Resources `declaredFor` it or one of its Environments; and every Component
-  those `requires`, directly or through others, each with the Repository it is `implementedIn` and
-  its kind. Repositories whose requirements have not been read are reported as not read.
+  Components of the States that list a resource for it, one of its Environments, or one of its
+  Instances, and of the Declared Resources `declaredFor` it or one of its Environments; and every
+  Component those `requires`, directly or through others, each with the Repository it is
+  `implementedIn` and its kind. Repositories whose requirements have not been read are reported as
+  not read.
 - **Last mile.** None. Following `requires` may take more than one step.
-- **Same for everyone.** Membership is walked, never stored. Shared infrastructure code, which is
-  for a Core Infrastructure, is not returned, and public software an Instance runs is named by its
-  image reference, not as a Component.
+- **Same for everyone.** Membership is walked, never stored. Shared infrastructure code, whose
+  resources are for a Core Infrastructure, is not returned, and public software an Instance runs is
+  named by its image reference, not as a Component.
 
 ## Deployments and pipelines
 
@@ -545,8 +546,8 @@ system (tool).
 ### What changed in production since yesterday that explains the latency spike?
 
 Terms: `deployedFrom` and its Declared Version; Declared Resource, `declaredAs`, `runsOn`,
-`connectsTo`, `provisionedFor`, `declaredFor`, `observedBy` identifiers; `deployedInto`, `madeBy`;
-git diff and monitoring tool (tool).
+`connectsTo`, `provisionedFor`, `declaredFor`, `observedBy` identifiers; `deployedInto`; git diff
+and monitoring tool (tool).
 
 - **Start with.** Environment: prod.
 - **Walk.**
@@ -555,9 +556,9 @@ git diff and monitoring tool (tool).
      Deployed Instance, Deployed Resource
   3. Deployed Instance `runsOn` Deployed Resource; Deployed Instance `connectsTo` Deployed Resource,
      Deployed Instance, External System
-  4. Deployed Resource `declaredAs` Declared Resource; Deployed Resource `madeBy` State
-  5. State `provisionedFor` Core Infrastructure; Deployed Resource `provisionedFor` Core
-     Infrastructure; Declared Resource `declaredFor` Core Infrastructure
+  4. Deployed Resource `declaredAs` Declared Resource
+  5. Deployed Resource `provisionedFor` Core Infrastructure; Declared Resource `declaredFor` Core
+     Infrastructure
 - **Estate returns.** Prod's Instances and the pinned paths that declare their versions; the
   resources they `runsOn` and `connectsTo`, with the declared address each is `declaredAs`, and the
   Core Infrastructure the shared ones are for; the monitoring identifiers.
@@ -579,8 +580,7 @@ its Declared Version, `connectsTo`, `runsOn`, `within`, `appliedFrom`, State, `p
      Resource `partOf` Component
   3. Deployed Instance `deployedInto` Environment, Core Infrastructure; Deployed Instance
      `deployedFrom` Repository; Deployed Instance `connectsTo` Deployed Instance
-  4. State `provisionedFor` Application, Environment, Core Infrastructure, Deployed Instance;
-     Deployed Resource `provisionedFor` Application, Environment, Core Infrastructure, Deployed
+  4. Deployed Resource `provisionedFor` Application, Environment, Core Infrastructure, Deployed
      Instance; Declared Resource `declaredFor` Application, Environment, Core Infrastructure;
      Deployed Resource `madeBy` State; Deployed Resource `declaredAs` Declared Resource
   5. Deployed Instance `connectsTo` Deployed Resource; Deployed Instance `runsOn` Deployed Resource;
@@ -588,13 +588,13 @@ its Declared Version, `connectsTo`, `runsOn`, `within`, `appliedFrom`, State, `p
   6. Component `ownedBy` Team; Environment `placedUnder` Application; Application `ownedBy` Team
 - **Estate returns.** Every Component that `requires` it, directly or through others. For it and
   each of those: its Instances, with their Scope and declared version; what `connectsTo` each of
-  those Instances; its States, with what they are `provisionedFor` and the Deployed Resources they
-  list; its Declared Resources, with what those no State covers are `declaredFor` and the
-  Deployed Resources `declaredAs` them; and the one Team that owns it. For each Declared Resource
-  the Component holds and each Deployed Resource its States list, every Instance that `connectsTo`
-  it, or `runsOn` it or something `within` it, with its Environment and owner. Beside those, labeled
-  as sharing a resource, every other Instance that `connectsTo` a resource one of the Component's
-  Instances `connectsTo`, such as the reader of a queue it writes to.
+  those Instances; its States, with the Deployed Resources they list and what each is for; its
+  Declared Resources, with what they are `declaredFor` and the Deployed Resources `declaredAs` them;
+  and the one Team that owns it. For each Declared Resource the Component holds and each Deployed
+  Resource its States list, every Instance that `connectsTo` it, or `runsOn` it or something
+  `within` it, with its Environment and owner. Beside those, labeled as sharing a resource, every
+  other Instance that `connectsTo` a resource one of the Component's Instances `connectsTo`, such as
+  the reader of a queue it writes to.
 - **Last mile.** Narrow it to the part that changed, such as one route and the callers of that
   route, and check whether each has taken the changed version: reads of the change and of the cited
   files.
@@ -631,24 +631,20 @@ Terms: Application, `placedUnder`, Environment, `deployedInto`, `deployedFrom`, 
 
 ### How much does prod cost per month, and what are the most expensive resources?
 
-Terms: Deployed Resource, `madeBy`, State, `provisionedFor`, `deployedInto`, `runsOn`, `within`,
-Cloud Account; cost store (tool).
+Terms: Deployed Resource, `provisionedFor`, `deployedInto`, `runsOn`, `within`, Cloud Account; cost
+store (tool).
 
 - **Start with.** Environment: prod.
 - **Walk.**
-  1. Deployed Instance `deployedInto` Environment; State `provisionedFor` Environment; Deployed
-     Resource `provisionedFor` Environment
-  2. State `provisionedFor` Deployed Instance; Deployed Resource `provisionedFor` Deployed Instance;
-     Deployed Resource `madeBy` State
+  1. Deployed Instance `deployedInto` Environment; Deployed Resource `provisionedFor` Environment
+  2. Deployed Resource `provisionedFor` Deployed Instance
   3. Deployed Instance `runsOn` Deployed Resource
-  4. State `provisionedFor` Core Infrastructure; Deployed Resource `provisionedFor` Core
-     Infrastructure
+  4. Deployed Resource `provisionedFor` Core Infrastructure
   5. Deployed Resource `within` Cloud Account
 - **Estate returns.** The Deployed Resources for prod or one of its Instances, by provider id, with
-  what each is for; those for the Core Infrastructure prod's Instances run on, as shared; the States
-  and the resources no State lists whose purpose is not known, whose cost may be prod's and is not
-  counted as it; the Cloud Accounts all of these are `within`, for charges that belong to no
-  resource.
+  what each is for; those for the Core Infrastructure prod's Instances run on, as shared; the
+  resources whose purpose is not known, whose cost may be prod's and is not counted as it; the Cloud
+  Accounts all of these are `within`, for charges that belong to no resource.
 - **Last mile.** Sum the rows those provider ids match and sort; report shared Core Infrastructure
   cost as shared.
 - **Same for everyone.** Provider ids and what each resource is for are pinned. How shared
@@ -663,14 +659,14 @@ Terms: Component, `instantiatedAs`, State, `provisionedFor`, Deployed Resource, 
 - **Start with.** Component: the service, as the code that is built.
 - **Walk.**
   1. Deployed Instance `instantiatedFrom` Component
-  2. State `provisionedFor` Deployed Instance; Deployed Resource `provisionedFor` Deployed Instance;
-     Deployed Instance `runsOn` Deployed Resource
+  2. Deployed Resource `provisionedFor` Deployed Instance; Deployed Instance `runsOn` Deployed
+     Resource
   3. Deployed Resource `madeBy` State
-- **Estate returns.** The Component's Instances; the Deployed Resources for those Instances,
-  themselves or through their State, such as a queue or a load balancer; and each resource one of
-  them `runsOn` whose type only ever hosts one Instance, such as a function or a container service,
-  never a cluster or a machine. Each resource is there once. Beside them, labeled as shared,
-  everything else that a State listing such a resource lists.
+- **Estate returns.** The Component's Instances; the Deployed Resources for those Instances, such as
+  a queue or a load balancer; and each resource one of them `runsOn` whose type only ever hosts one
+  Instance, such as a function or a container service, never a cluster or a machine. Each resource
+  is there once. Beside them, labeled as shared, everything else that a State listing such a
+  resource lists.
 - **Last mile.** Sum the rows of the first set, by provider id.
 - **Same for everyone.** Whether a type hosts one Instance is a property of the type, copied exactly
   from its source. Shared cost is reported beside the sum and never split.
@@ -683,8 +679,7 @@ Terms: Deployed Resource, `madeBy`, `declaredAs`; `provisionedFor`, `declaredFor
 - **Start with.** Deployed Resource: every one.
 - **Walk.**
   1. Deployed Resource `madeBy` State; Deployed Resource `declaredAs` Declared Resource
-  2. State `provisionedFor` Application, Environment, Core Infrastructure, Deployed Instance;
-     Deployed Resource `provisionedFor` Application, Environment, Core Infrastructure, Deployed
+  2. Deployed Resource `provisionedFor` Application, Environment, Core Infrastructure, Deployed
      Instance; Declared Resource `declaredFor` Application, Environment, Core Infrastructure
 - **Estate returns.** Every Deployed Resource by provider id, with the State it is `madeBy`, what it
   is for, and the Declared Resource it is `declaredAs`.
@@ -701,8 +696,7 @@ Cloud Account, `ownedBy`; cost store (tool).
 - **Walk.**
   1. Deployed Resource `madeBy` State; Deployed Resource `within` Cloud Account; Deployed Resource
      `provisionedFor` Application, Environment, Core Infrastructure, Deployed Instance
-  2. State `appliedFrom` Component; State `provisionedFor` Application, Environment, Core
-     Infrastructure, Deployed Instance; Cloud Account `ownedBy` Team
+  2. State `appliedFrom` Component; Cloud Account `ownedBy` Team
 - **Estate returns.** Every Deployed Resource with no current `declaredAs`, by provider id, with the
   source that reported it and as of when, and the Cloud Account it is `within` with the Team that
   account is `ownedBy`, in three lists: those a State lists whose Component's code the scan has not
@@ -713,9 +707,9 @@ Cloud Account, `ownedBy`; cost store (tool).
 - **Last mile.** Sum each one's rows from the cost store by provider id.
 - **Same for everyone.** The set is a query over the graph, never a search of the cloud, and each
   member cites what reported it. Whether it was built by hand, imported, or declared somewhere
-  unread is said by what the scan read, not guessed. One still climbs to what it is for, where it or
-  its State says so; one that is for nothing the estate can name has its cost on its Cloud Account,
-  reported as unattributed, and that account's Team is who to ask.
+  unread is said by what the scan read, not guessed. One still climbs to what it is for, where it
+  says so; one that is for nothing the estate can name has its cost on its Cloud Account, reported
+  as unattributed, and that account's Team is who to ask.
 
 ### What spend could a change to this declaration affect?
 
@@ -743,14 +737,13 @@ Terms: Declared Resource, `partOf`, Component, `requires`, `appliedFrom`, State,
 
 ### Can I upgrade my EKS clusters from 1.28 to 1.32 without issues? Which pods need upgrading?
 
-Terms: Core Infrastructure, `resourceType`, Declared Resource address, `declaredAs`, `madeBy`,
-State, `provisionedFor`, `runsOn`, `within`, `deployedFrom`; file reads (tool).
+Terms: Core Infrastructure, `resourceType`, Declared Resource address, `declaredAs`,
+`provisionedFor`, `runsOn`, `within`, `deployedFrom`; file reads (tool).
 
 - **Start with.** Deployed Resource: every cluster.
 - **Walk.**
-  1. Deployed Resource `declaredAs` Declared Resource; Deployed Resource `madeBy` State
-  2. State `provisionedFor` Core Infrastructure; Deployed Resource `provisionedFor` Core
-     Infrastructure
+  1. Deployed Resource `declaredAs` Declared Resource
+  2. Deployed Resource `provisionedFor` Core Infrastructure
   3. Deployed Instance `runsOn` Deployed Resource; Deployed Resource `within` Deployed Resource
   4. Deployed Instance `deployedFrom` Repository
 - **Estate returns.** Each cluster, a Deployed Resource with the declared address it is
@@ -844,16 +837,15 @@ Terms: Deployed Resource, `attachedTo`, `runsOn`, `deployTarget`; route reads (t
 
 ### Which credential on this workstation do I activate to operate this, and with which tool?
 
-Terms: Deployed Resource, Deployed Instance, `runsOn`, `within`, Cloud Account,
-Workstation Identity, `actsOn`, `assumes`, Identity, `accessedAs`, `credentialName`; `deployedInto`,
-`provisionedFor`, `madeBy`.
+Terms: Deployed Resource, Deployed Instance, `runsOn`, `within`, Cloud Account, Workstation
+Identity, `actsOn`, `assumes`, Identity, `accessedAs`, `credentialName`; `deployedInto`,
+`provisionedFor`.
 
 - **Start with.** Deployed Resource or Deployed Instance or Environment: the thing to operate, such
   as prod's state bucket, a function, prod's cluster, or a workload in it; or a whole Environment,
   for each thing in it.
 - **Walk.**
-  1. Deployed Instance `deployedInto` Environment; State `provisionedFor` Environment; Deployed
-     Resource `provisionedFor` Environment; Deployed Resource `madeBy` State
+  1. Deployed Instance `deployedInto` Environment; Deployed Resource `provisionedFor` Environment
   2. Deployed Instance `runsOn` Deployed Resource
   3. Deployed Resource `within` Deployed Resource, Cloud Account
   4. Workstation Identity `actsOn` Deployed Resource, Cloud Account
@@ -862,9 +854,9 @@ Workstation Identity, `actsOn`, `assumes`, Identity, `accessedAs`, `credentialNa
   a Deployed Instance at the resource it `runsOn`; each Workstation Identity on this workstation
   that `actsOn` one of them, nearest first, with what activates it, and the Identity it `assumes`
   where it assumes one; and the Identities that Cloud Account is `accessedAs`, with each credential
-  name. Asked of an Environment, the same for each resource provisioned for it, itself or through
-  its State, and each Deployed Instance `deployedInto` it, so that an Environment spanning accounts,
-  clouds, and tools gets a credential per thing, not one for all.
+  name. Asked of an Environment, the same for each resource provisioned for it and each Deployed
+  Instance `deployedInto` it, so that an Environment spanning accounts, clouds, and tools gets a
+  credential per thing, not one for all.
 - **Last mile.** None: activate the first credential and, where it acts on several accounts or
   clusters, point it at the one the walk matched, never at its stored default. Where several act on
   the same thing, one that `assumes` an Identity the account is `accessedAs` is the team's agreed
@@ -879,15 +871,13 @@ Workstation Identity, `actsOn`, `assumes`, Identity, `accessedAs`, `credentialNa
 
 ### Which account does each of prod's credentials sign in to, and what can it do there?
 
-Terms: Environment, State, `provisionedFor`, `madeBy`, `runsOn`, `within`, Cloud Account,
-`accessedAs`, `credentialName`, Identity; `deployedInto`; a local credential and the provider's
-reads (tool).
+Terms: Environment, `provisionedFor`, `runsOn`, `within`, Cloud Account, `accessedAs`,
+`credentialName`, Identity; `deployedInto`; a local credential and the provider's reads (tool).
 
 - **Start with.** Environment: prod.
 - **Walk.**
-  1. Deployed Instance `deployedInto` Environment; State `provisionedFor` Environment; Deployed
-     Resource `provisionedFor` Environment
-  2. Deployed Instance `runsOn` Deployed Resource; Deployed Resource `madeBy` State
+  1. Deployed Instance `deployedInto` Environment; Deployed Resource `provisionedFor` Environment
+  2. Deployed Instance `runsOn` Deployed Resource
   3. Deployed Resource `within` Cloud Account
   4. Cloud Account `accessedAs` Identity
   5. Identity `within` Cloud Account
@@ -910,12 +900,12 @@ Terms: State, `recordedIn`, `provisionedFor`, `madeBy`, Declared Resource, `decl
   state service.
 - **Walk.**
   1. State `recordedIn` Deployed Resource, External System
-  2. State `provisionedFor` Application, Environment, Core Infrastructure, Deployed Instance;
-     Deployed Resource `madeBy` State
+  2. Deployed Resource `madeBy` State
   3. Deployed Instance `readsSecretsFrom` Deployed Resource; Pipeline `readsSecretsFrom` Deployed
-     Resource
-- **Estate returns.** Every State `recordedIn` the holder, with its location there and what it is
-  `provisionedFor`; and, for each, the resources it lists, including those a secret is read from
+     Resource; Deployed Resource `provisionedFor` Application, Environment, Core Infrastructure,
+     Deployed Instance
+- **Estate returns.** Every State `recordedIn` the holder, with its location there; and, for each,
+  the resources it lists and what each is for, including those a secret is read from
   (`readsSecretsFrom`), whose values its record may hold.
 - **Last mile.** Read the holder's access policy for who can read it.
 - **Same for everyone.** The set is a walk over cited `recordedIn`, never a listing of the holder.
@@ -965,7 +955,7 @@ Terms: Pipeline, Identity, `runsAs`, `within`, Cloud Account; policy reads (tool
 ### Where is this identity declared, and what applies its declaration?
 
 Terms: Identity, `declaredAs`, Declared Resource, `declaredIn`, `partOf`, Component,
-`appliedFrom`, State, `provisionedFor`, `declaredFor`, `applies`.
+`appliedFrom`, State, `declaredFor`, `applies`.
 
 - **Start with.** Identity: the one asked about.
 - **Walk.**
@@ -973,15 +963,13 @@ Terms: Identity, `declaredAs`, Declared Resource, `declaredIn`, `partOf`, Compon
   2. Declared Resource `declaredIn` Repository; Declared Resource `partOf` Component
   3. State `appliedFrom` Component; Pipeline `applies` Component; Deployed Instance `applies`
      Component
-  4. State `provisionedFor` Application, Environment, Core Infrastructure, Deployed Instance;
-     Declared Resource `declaredFor` Application, Environment, Core Infrastructure; Pipeline
+  4. Declared Resource `declaredFor` Application, Environment, Core Infrastructure; Pipeline
      `applies` State; Deployed Instance `applies` State
 - **Estate returns.** The Declared Resource the Identity is `declaredAs`, with the line that
   declares it, pinned to a commit; the Repository that resource is `declaredIn` and the Component it
-  is `partOf`; what that Component's States are `provisionedFor`, or what the declaration is
-  `declaredFor` where no State says; and what `applies` each State, with its job, or `applies` the
-  Component, for a service account in a chart or manifests. For an Identity with no `declaredAs`, no
-  declaration, and the answer says so.
+  is `partOf`; what the declaration is `declaredFor`; and what `applies` each State, with its job,
+  or `applies` the Component, for a service account in a chart or manifests. For an Identity with no
+  `declaredAs`, no declaration, and the answer says so.
 - **Last mile.** Nothing more to learn where it is declared and what applies it. How it is
   configured is one read of the cited declaration.
 - **Same for everyone.** The declaration is joined by the provider's identifier, never by a matching
@@ -1056,17 +1044,15 @@ Terms: `within`, `attachedTo`, `runsOn`, `networkRole`, `deployedInto`; `deployT
 
 ### Which networks are prod's own, and which hold Instances of more than one Environment?
 
-Terms: `networkRole`, `madeBy`, `provisionedFor`, `deployedInto`; the placement walk; `runsOn`,
-`attachedTo`, `within`.
+Terms: `networkRole`, `provisionedFor`, `deployedInto`; the placement walk; `runsOn`, `attachedTo`,
+`within`.
 
 - **Start with.** Environment: prod.
 - **Walk.**
-  1. State `provisionedFor` Environment; Deployed Resource `provisionedFor` Environment; Deployed
-     Instance `deployedInto` Environment
-  2. Deployed Resource `madeBy` State; Deployed Instance `runsOn` Deployed Resource
+  1. Deployed Resource `provisionedFor` Environment; Deployed Instance `deployedInto` Environment
+  2. Deployed Instance `runsOn` Deployed Resource
   3. Deployed Resource `attachedTo` Deployed Resource; Deployed Resource `within` Deployed Resource
-  4. State `provisionedFor` Core Infrastructure; Deployed Resource `provisionedFor` Core
-     Infrastructure
+  4. Deployed Resource `provisionedFor` Core Infrastructure
 - **Estate returns.** The networks that are for prod; for each network prod's Instances are placed
   in, what it is for, and the Scopes of every Instance placed in it.
 - **Last mile.** None.
@@ -1228,15 +1214,13 @@ External System, `networkRole`.
 
 ### How much traffic crossed this link or gateway last week?
 
-Terms: `observedBy` and its identifiers, Deployed Resource, `madeBy`, `provisionedFor`; the
-observing tool (tool).
+Terms: `observedBy` and its identifiers, Deployed Resource, `provisionedFor`; the observing tool
+(tool).
 
 - **Start with.** Deployed Resource: the link or gateway.
 - **Walk.**
   1. Deployed Resource `observedBy` External System, Deployed Instance, Deployed Resource
-  2. Deployed Resource `madeBy` State
-  3. State `provisionedFor` Application, Environment, Core Infrastructure, Deployed Instance;
-     Deployed Resource `provisionedFor` Application, Environment, Core Infrastructure, Deployed
+  2. Deployed Resource `provisionedFor` Application, Environment, Core Infrastructure, Deployed
      Instance
 - **Estate returns.** The tool the link or gateway is `observedBy` and the
   identifiers the tool knows it by, as the tool spells them; what it is for.
@@ -1317,8 +1301,7 @@ Terms: `declaredAs`, `declaredIn`, `partOf`, `madeBy`, `provisionedFor`, `declar
 - **Walk.**
   1. Deployed Resource `declaredAs` Declared Resource; Deployed Resource `madeBy` State
   2. Declared Resource `declaredIn` Repository; Declared Resource `partOf` Component
-  3. State `provisionedFor` Application, Environment, Core Infrastructure, Deployed Instance;
-     Deployed Resource `provisionedFor` Application, Environment, Core Infrastructure, Deployed
+  3. Deployed Resource `provisionedFor` Application, Environment, Core Infrastructure, Deployed
      Instance; Declared Resource `declaredFor` Application, Environment, Core Infrastructure;
      Pipeline `applies` State, Component; Deployed Instance `applies` State, Component
 - **Estate returns.** The Declared Resource it is, or is `declaredAs`, with its Repository, address,
@@ -1345,13 +1328,12 @@ Terms: `prov:wasDerivedFrom`, `prov:wasGeneratedBy`, `prov:wasAttributedTo`,
 
 ### Which networks and connectors are Core Infrastructure's rather than one Environment's?
 
-Terms: `networkRole`, `madeBy`, `provisionedFor`, `declaredFor`, `declaredAs`.
+Terms: `networkRole`, `provisionedFor`, `declaredFor`, `declaredAs`.
 
 - **Start with.** Deployed Resource: every network and connector.
 - **Walk.**
-  1. Deployed Resource `madeBy` State; Deployed Resource `declaredAs` Declared Resource
-  2. State `provisionedFor` Application, Environment, Core Infrastructure, Deployed Instance;
-     Deployed Resource `provisionedFor` Application, Environment, Core Infrastructure, Deployed
+  1. Deployed Resource `declaredAs` Declared Resource
+  2. Deployed Resource `provisionedFor` Application, Environment, Core Infrastructure, Deployed
      Instance; Declared Resource `declaredFor` Application, Environment, Core Infrastructure
 - **Estate returns.** Each Deployed Resource whose role is `network` or `connector`, with what it is
   for: an Environment, a Core Infrastructure, an Application, or a Deployed Instance; and those for
@@ -1443,15 +1425,14 @@ read (specification, section 8).
 
 ### If prod's data is deleted or corrupted, which copies survive it, and where are they?
 
-Terms: `copiedTo`, `copyKind`, `managedBackup`, `region`, `within`, `madeBy`, `provisionedFor`,
-`connectsTo`; `deployedInto`; declaration reads (tool).
+Terms: `copiedTo`, `copyKind`, `managedBackup`, `region`, `within`, `provisionedFor`, `connectsTo`;
+`deployedInto`; declaration reads (tool).
 
 - **Start with.** Environment: prod.
 - **Walk.**
-  1. Deployed Instance `deployedInto` Environment; State `provisionedFor` Environment; Deployed
-     Resource `provisionedFor` Environment
-  2. Deployed Resource `madeBy` State; State `provisionedFor` Deployed Instance; Deployed Resource
-     `provisionedFor` Deployed Instance; Deployed Instance `connectsTo` Deployed Resource
+  1. Deployed Instance `deployedInto` Environment; Deployed Resource `provisionedFor` Environment
+  2. Deployed Resource `provisionedFor` Deployed Instance; Deployed Instance `connectsTo` Deployed
+     Resource
   3. Deployed Instance `copiedTo` Deployed Resource, Deployed Instance, External System; Deployed
      Resource `copiedTo` Deployed Resource, Deployed Instance, External System
   4. Deployed Resource `within` Cloud Account
@@ -1474,15 +1455,15 @@ Terms: `copiedTo`, `copyKind`, `managedBackup`, `region`, `within`, `madeBy`, `p
 ### If this account or region is lost, where else does prod's data exist?
 
 Terms: `copiedTo`, `copyKind`, `managedBackup`, `region`, `within`; Cloud Account; Environment,
-`deployedInto`, `runsOn`, State, `madeBy`, `provisionedFor`.
+`deployedInto`, `runsOn`, `provisionedFor`.
 
 - **Start with.** Cloud Account or Deployed Resource: the lost account, or the resources in the lost
   region.
 - **Walk.**
   1. Deployed Resource `within` Cloud Account
-  2. Deployed Resource `madeBy` State; Deployed Instance `runsOn` Deployed Resource
-  3. State `provisionedFor` Environment, Deployed Instance; Deployed Resource `provisionedFor`
-     Environment, Deployed Instance; Deployed Instance `deployedInto` Environment
+  2. Deployed Instance `runsOn` Deployed Resource
+  3. Deployed Resource `provisionedFor` Environment, Deployed Instance; Deployed Instance
+     `deployedInto` Environment
   4. Deployed Resource `copiedTo` Deployed Resource, Deployed Instance, External System; Deployed
      Instance `copiedTo` Deployed Resource, Deployed Instance, External System
 - **Estate returns.** Prod's resources, for prod or one of its Instances, that are `within` the
@@ -1550,14 +1531,12 @@ Terms: `copiedTo`, `managedBackup`, `restoresFrom`, `restoresCopyOf`, Pipeline, 
 ### Which of prod's backups have no recorded restore job, and which jobs are tests?
 
 Terms: `copiedTo`, `copyKind`, `managedBackup`, `restoresFrom`, `restoredBy`, `restoresCopyOf`;
-Environment, `deployedInto`, State, `madeBy`, `provisionedFor`.
+Environment, `deployedInto`, `provisionedFor`.
 
 - **Start with.** Environment: prod.
 - **Walk.**
-  1. Deployed Instance `deployedInto` Environment; State `provisionedFor` Environment; Deployed
-     Resource `provisionedFor` Environment
-  2. Deployed Resource `madeBy` State; State `provisionedFor` Deployed Instance; Deployed Resource
-     `provisionedFor` Deployed Instance
+  1. Deployed Instance `deployedInto` Environment; Deployed Resource `provisionedFor` Environment
+  2. Deployed Resource `provisionedFor` Deployed Instance
   3. Deployed Resource `copiedTo` Deployed Resource, Deployed Instance, External System; Deployed
      Instance `copiedTo` Deployed Resource, Deployed Instance, External System
   4. Pipeline `restoresFrom` Deployed Resource, Deployed Instance, External System; Deployed
@@ -1633,8 +1612,7 @@ Resource, Declared Resource; `within`, `applies`; `deployTarget`.
   3. Deployed Resource `madeBy` State
   4. Identity `trusts` Deployed Resource
   5. Identity `declaredAs` Declared Resource
-  6. State `provisionedFor` Core Infrastructure; Deployed Resource `provisionedFor` Core
-     Infrastructure; Pipeline `applies` State
+  6. Deployed Resource `provisionedFor` Core Infrastructure; Pipeline `applies` State
 - **Estate returns.** The Instances that `runsOn` it or a resource `within` it, and, listed apart,
   the Instances with no `runsOn`, each with its `deployTarget`, because what it names is not known
   yet; what it is `attachedTo`, its subnets and security groups, and whatever else is `attachedTo`

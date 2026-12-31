@@ -19,10 +19,9 @@ tests it against estates other than the one it was first drawn from.
   region, zone, or environment tier, at most one network role and one tier, from its listed values;
   a Deployed Resource carrying only the values its Declared Resource carries; a subnet within at
   most one network; a warning for an account zone with no Cloud Account; a warning for a restore
-  from something that holds no recorded copy; what each kind of Component can have; a State or a
-  Deployed Resource provisioned for at most one thing, and never both where one made the other; and
-  exactly one deploy target per Deployed Instance. `check.py` checks that the shapes name only
-  declared terms and the values the vocabulary lists.
+  from something that holds no recorded copy; what each kind of Component can have; a Deployed
+  Resource provisioned for at most one thing; and exactly one deploy target per Deployed Instance.
+  `check.py` checks that the shapes name only declared terms and the values the vocabulary lists.
 - To come in `estate-shapes.ttl`: SHACL for the rest of what OWL cannot state. Key derivation;
   exactly one Scope per Deployed Instance; relation endpoint classes; the rules every detail keeps,
   moved from SPARQL once SHACL 1.2 is published and a validator reads RDF 1.2; no individual
@@ -48,8 +47,9 @@ tests it against estates other than the one it was first drawn from.
   platform team and a service shared across applications; serverless on managed services with no
   cluster; virtual machines deployed by scripts with no pipeline. Any fact that has to be forced in
   is recorded as a defect in the model.
-- A deliberately wrong example the shapes must reject: an environment with two applications, a State
-  provisioned for two things, a `prov:Person` individual, and a secret reference carrying a value.
+- A deliberately wrong example the shapes must reject: an environment with two applications, a
+  resource provisioned for two things, a `prov:Person` individual, and a secret reference carrying a
+  value.
 
 ## Tooling
 

@@ -180,14 +180,12 @@ shape:DeployTargetShape
 
 shape:PurposeShape
     a sh:NodeShape ;
-    rdfs:comment "Only a State or a Deployed Resource is provisionedFor anything, and only an Environment, a Core Infrastructure, an Application, or a Deployed Instance."@en ;
+    rdfs:comment "Only a Deployed Resource is provisionedFor anything, and at most one thing: an Environment, a Core Infrastructure, an Application, or a Deployed Instance."@en ;
     sh:targetSubjectsOf estate:provisionedFor ;
-    sh:or (
-        [ sh:class estate:State ]
-        [ sh:class estate:DeployedResource ]
-    ) ;
+    sh:class estate:DeployedResource ;
     sh:property [
         sh:path estate:provisionedFor ;
+        sh:maxCount 1 ;
         sh:or (
             [ sh:class estate:Environment ]
             [ sh:class estate:CoreInfrastructure ]
@@ -208,27 +206,6 @@ shape:DeclaredForShape
             [ sh:class estate:CoreInfrastructure ]
             [ sh:class estate:Application ]
         ) ;
-    ] .
-
-shape:ResourcePurposeShape
-    a sh:NodeShape ;
-    rdfs:comment "A Deployed Resource is provisionedFor at most one thing, and nothing where the State it is madeBy is provisionedFor one. A Declared Resource is declaredFor nothing where a State appliedFrom its Component, or from one that requires it, is provisionedFor something."@en ;
-    sh:targetSubjectsOf estate:provisionedFor, estate:declaredFor ;
-    sh:sparql [
-        a sh:SPARQLConstraint ;
-        sh:message "Is provisioned for two things, or for something of its own where its State already says what it is for." ;
-        sh:prefixes <https://w3id.org/operational-estate/shapes> ;
-        sh:select """
-            SELECT $this WHERE {
-                {
-                    $this a estate:DeployedResource ; estate:provisionedFor ?one, ?two .
-                    FILTER (?one != ?two)
-                } UNION {
-                    $this a estate:DeployedResource ; estate:madeBy/estate:provisionedFor ?one .
-                } UNION {
-                    $this estate:declaredFor ?for ; estate:partOf/^estate:requires*/^estate:appliedFrom/estate:provisionedFor ?one .
-                }
-            }""" ;
     ] .
 
 shape:ObservedShape
@@ -414,16 +391,13 @@ shape:ImplementedShape
 
 shape:StateShape
     a sh:NodeShape ;
-    rdfs:comment "A State has exactly one recordAddress, is provisionedFor at most one thing, and is appliedFrom at most one Component."@en ;
+    rdfs:comment "A State has exactly one recordAddress and is appliedFrom at most one Component."@en ;
     sh:targetClass estate:State ;
     sh:property [
         sh:path estate:recordAddress ;
         sh:minCount 1 ;
         sh:maxCount 1 ;
         sh:datatype xsd:string ;
-    ] , [
-        sh:path estate:provisionedFor ;
-        sh:maxCount 1 ;
     ] , [
         sh:path estate:appliedFrom ;
         sh:maxCount 1 ;

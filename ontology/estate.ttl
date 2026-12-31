@@ -90,7 +90,7 @@ estate:Environment
     rdfs:subClassOf estate:Scope ;
     rdfs:label "Environment"@en ;
     skos:altLabel "app-env"@en, "the environment"@en, "stage"@en ;
-    skos:definition "A named set of runtime things belonging to one Application, as a practitioner means it, across whatever clouds, accounts, and clusters it spans. Each Application has its own. A Deployed Resource provisionedFor it, itself or through its State, is for it; a Deployed Instance deployed into it is deployedInto it."@en ;
+    skos:definition "A named set of runtime things belonging to one Application, as a practitioner means it, across whatever clouds, accounts, and clusters it spans. Each Application has its own. A Deployed Resource provisionedFor it is for it; a Deployed Instance deployed into it is deployedInto it."@en ;
     skos:scopeNote "Not the cluster or account it runs in, and not shared between Applications: what several Applications' Environments share is Core Infrastructure. It does not run; its Deployed Instances do."@en ;
     estate:keyRule "Its asserted Application name and its identifying name when its key is first established; descriptive renames of either entity preserve this key."@en ;
     estate:maturity "draft" .
@@ -109,7 +109,7 @@ estate:CoreInfrastructure
     rdfs:subClassOf estate:Scope ;
     rdfs:label "Core Infrastructure"@en ;
     skos:altLabel "landing zone"@en ;
-    skos:definition "One Repository's shared infrastructure for one target: everything that Repository applies for the target and for no single Environment, Application, or Deployed Instance. States, and resources no State covers, are provisioned for it, and the Deployed Instances of the software it installs are in it. What is applied once for everyone has no target name. Code is shared where it is kept for no single Application, decided for each Component and not for a whole Repository, and not by how many Environments use it today."@en ;
+    skos:definition "One Repository's shared infrastructure for one target: everything that Repository applies for the target and for no single Environment, Application, or Deployed Instance. Deployed Resources are provisionedFor it, and the Deployed Instances of the software it installs are in it. What is applied once for everyone has no target name. Code is shared where it is kept for no single Application, decided for each Component and not for a whole Repository, and not by how many Environments use it today."@en ;
     skos:scopeNote "Not a place and not the cluster or network provisioned for it, which are Deployed Resources. Not an Application. It carries no environment tier: its target name is never proof that it serves production. Shared infrastructure split across Repositories is one Core Infrastructure in each."@en ;
     estate:keyRule "The Repository that holds its code and the name of its target; no target name for what is applied once for everyone."@en ;
     estate:maturity "draft" .
@@ -118,7 +118,7 @@ estate:State
     a owl:Class ;
     rdfs:subClassOf estate:Entity ;
     rdfs:label "State"@en ;
-    skos:definition "The record an infrastructure tool keeps of what applying a Component for one target made: a provisioning tool's state file, or a stack the provider holds. A later run for the same target updates it. It lists the Deployed Resources made for that target, is appliedFrom the one Component it was applied from where one is known, and is provisionedFor at most one thing. It exists once the location of its record is known, whether or not its contents have been read or what it is for is known."@en ;
+    skos:definition "The record an infrastructure tool keeps of what applying a Component for one target made: a provisioning tool's state file, or a stack the provider holds. A later run for the same target updates it. It joins what is real to the code and the run that made it: the Deployed Resources it lists are madeBy it, it is appliedFrom the one Component it was applied from where one is known, and a Pipeline applies it. It exists once the location of its record is known, whether or not its contents have been read."@en ;
     skos:scopeNote "Not the code, which is a Component. Not a new record for every run. A chart, a directory of Kubernetes manifests, and what a deployment controller applies leave none: what they put in a cluster is a Deployed Instance. A State with no known Component is normal where nobody in the estate holds the code. Not a record kept only on whatever machine applied it, which no other reader can reach. Where no location is known no State exists, and the Component is reported as having no State found, never as not applied."@en ;
     estate:keyRule "Its kind and the address of its record, one string written the way its tool identifies that record. The key holds no Component."@en ;
     estate:maturity "draft" .
@@ -128,7 +128,7 @@ estate:DeclaredResource
     rdfs:subClassOf estate:Entity ;
     rdfs:label "Declared Resource"@en ;
     skos:definition "One block of infrastructure code that declares a resource, as written and counted once wherever it is in its Repository: a database, a bucket, a load balancer, a cluster, a role, or a call to a module. It is partOf the Component whose path holds the block. What was made of it is a Deployed Resource declaredAs it. It answers where the code is, what a change touches, and what spend a change could affect."@en ;
-    skos:scopeNote "Not a confirmation that the thing exists or is running. It is declaredFor an Application, one or more Environments, or a Core Infrastructure only where no State says what it is for. It has no cost and no owner of its own: the Team that maintains it is its Component's owner. A program or a templated chart has none. Not an Identity and not a Cloud Account: a role or service account a repository declares is a Declared Resource, and the principal something acts as is an Identity declaredAs it."@en ;
+    skos:scopeNote "Not a confirmation that the thing exists or is running. It is declaredFor an Application, one or more Environments, or a Core Infrastructure. It has no cost and no owner of its own: the Team that maintains it is its Component's owner. A program or a templated chart has none. Not an Identity and not a Cloud Account: a role or service account a repository declares is a Declared Resource, and the principal something acts as is an Identity declaredAs it."@en ;
     estate:keyRule "Its Component's key, which holds the Repository, the source kind, and the path, and its declared address within that Component: the block's address, never an instance address."@en ;
     estate:maturity "draft" .
 
@@ -137,7 +137,7 @@ estate:DeployedResource
     rdfs:subClassOf estate:Runtime ;
     rdfs:label "Deployed Resource"@en ;
     skos:definition "Something a provider supplies and runs, such as a cluster, a virtual machine, a managed database, a bucket, a function, or a load balancer, as it is reported to exist, by a State or by the provider itself, such as in its billing export, as of when it was reported, or as a practitioner confirms it. It is madeBy the State that lists it, where one does, and declaredAs the innermost block its Repository holds for it. One declaredAs nothing is a gap in what has been read of the code, except where its Component is a program or a templated chart or has no code in the estate, where it is normal; one madeBy nothing is something no known State lists, such as a load balancer a Kubernetes manifest caused."@en ;
-    skos:scopeNote "Not software the organization puts somewhere to run, which is a Deployed Instance, such as the code in a function. Not a confirmation that the thing is running now, which is a query to the provider. It is for what the State it is madeBy is provisioned for; one no State covers is provisionedFor what it serves directly. Its owner is the owner of what it is for. Not a State's entry with no provider id, such as a generated password. Not a replica, pod, or task, a namespace, or the workload object a Deployed Instance deploys. Not an Identity and not a Cloud Account, even where a module creates one."@en ;
+    skos:scopeNote "Not software the organization puts somewhere to run, which is a Deployed Instance, such as the code in a function. Not a confirmation that the thing is running now, which is a query to the provider. It is provisionedFor what it serves. Its owner is the owner of what it is for. Not a State's entry with no provider id, such as a generated password. Not a replica, pod, or task, a namespace, or the workload object a Deployed Instance deploys. Not an Identity and not a Cloud Account, even where a module creates one."@en ;
     skos:altLabel "cloud resource"@en ;
     estate:keyRule "Its provider and the provider's full name for it: unique across the provider, in the one form the provider uses in its own references, never a short id."@en ;
     estate:maturity "draft" .
@@ -311,17 +311,17 @@ estate:DeclaredVersion
 estate:provisionedFor
     a owl:ObjectProperty ;
     rdfs:label "provisioned for"@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:State estate:DeployedResource ) ] ;
+    rdfs:domain estate:DeployedResource ;
     rdfs:range [ a owl:Class ; owl:unionOf ( estate:Environment estate:CoreInfrastructure estate:Application estate:DeployedInstance ) ] ;
     owl:inverseOf estate:hasProvisioned ;
-    skos:definition "This State, or this Deployed Resource no State covers, is for this Environment, Core Infrastructure, Application, or Deployed Instance. It is the first that fits: the Deployed Instance it is applied as part of deploying or serves alone, the Core Infrastructure whose shared code it comes from, the Environment it is applied for or serves, or the Application it is applied once for."@en ;
-    skos:scopeNote "Each has at most one. What a block of code is for is its declaredFor. Everything a State lists is for what the State is for, so what a State that has one covers has none of its own. A Deployed Resource is for its own provisionedFor, else its State's, else its declaration's declaredFor where that is one thing. Absent where it is not known, which is a gap and not an error. Nothing is provisioned for a Component. Not an owner: a thing's owner is the Team what it is provisioned for is ownedBy. Not which workloads use it. Not who or what applied it."@en ;
+    skos:definition "This Deployed Resource is for this Environment, Core Infrastructure, Application, or Deployed Instance. It is the first that fits: the Deployed Instance it is applied as part of deploying or serves alone, the Core Infrastructure whose shared code it comes from, the Environment it is applied for or serves, or the Application it is applied once for."@en ;
+    skos:scopeNote "It has at most one. Where it has none, it is for what its declaration is declaredFor, where that is one thing. What a block of code is for is its declaredFor. Not from a State, which is a record and may list resources for several things. Absent where it is not known, which is a gap and not an error. Nothing is provisioned for a Component. Not an owner: a thing's owner is the Team what it is provisioned for is ownedBy. Not which workloads use it. Not who or what applied it."@en ;
     estate:maturity "draft" .
 
 estate:hasProvisioned
     a owl:ObjectProperty ;
     rdfs:label "has provisioned"@en ;
-    skos:definition "A State, or a Deployed Resource no State covers, provisioned for it."@en ;
+    skos:definition "A Deployed Resource provisioned for it."@en ;
     estate:maturity "draft" .
 
 estate:declaredFor
@@ -331,7 +331,7 @@ estate:declaredFor
     rdfs:range [ a owl:Class ; owl:unionOf ( estate:Environment estate:CoreInfrastructure estate:Application ) ] ;
     owl:inverseOf estate:hasDeclared ;
     skos:definition "This block of code is for this Environment, Core Infrastructure, or Application. It may have several, one for each Environment the block is applied for."@en ;
-    skos:scopeNote "Stated only where no State that is provisionedFor something covers the block. Not declaredIn, the Repository the code is written in, which does not say whom it is for. Not provisionedFor, which is what a real thing or a State is for. Never a Deployed Instance, because each place the block is applied has an Instance of its own. Absent where it is not known, which is a gap and not an error."@en ;
+    skos:scopeNote "Not declaredIn, the Repository the code is written in, which does not say whom it is for. Not provisionedFor, which is what a real thing is for. Never a Deployed Instance, because each place the block is applied has an Instance of its own. Absent where it is not known, which is a gap and not an error."@en ;
     estate:maturity "draft" .
 
 estate:hasDeclared
@@ -372,7 +372,7 @@ estate:madeBy
     rdfs:range estate:State ;
     owl:inverseOf estate:made ;
     skos:definition "This Deployed Resource is listed in this State, the record of the run that made it. When the State stops listing it, the relation is invalidated, never deleted."@en ;
-    skos:scopeNote "What a Deployed Resource's cost climbs through, to what the State is provisioned for. Holds whether or not the code has been read. A Deployed Resource has at most one current madeBy; one reported only by the provider has none."@en ;
+    skos:scopeNote "Not what the resource is for, which is its provisionedFor: one State may list resources for several things. Holds whether or not the code has been read. A Deployed Resource has at most one current madeBy; one reported only by the provider has none."@en ;
     estate:maturity "draft" .
 
 estate:made
@@ -609,7 +609,7 @@ estate:ownedBy
     rdfs:range estate:Team ;
     owl:inverseOf estate:owns ;
     skos:definition "This thing is owned by this Team, because a source that names owners, such as a catalog, or a practitioner says so."@en ;
-    skos:scopeNote "Only a stated owner: what a code owners file says of a path is read from the Repository when asked and is not stored. Evidence that names only individuals establishes none. A Declared Resource has none; its Component's owner maintains it. A Deployed Resource has none; the owner of what its State is provisioned for is accountable for it."@en ;
+    skos:scopeNote "Only a stated owner: what a code owners file says of a path is read from the Repository when asked and is not stored. Evidence that names only individuals establishes none. A Declared Resource has none; its Component's owner maintains it. A Deployed Resource has none; the owner of what it is provisionedFor is accountable for it."@en ;
     estate:maturity "draft" .
 
 estate:owns
