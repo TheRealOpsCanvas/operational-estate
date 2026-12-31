@@ -1205,8 +1205,6 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
   of its key.
 - A State is `appliedFrom` at most one Component; one with none is not an error.
 - An Environment has exactly one asserted Application.
-- A Pipeline that `deploys` an Instance is in one of the Repositories the Instance is
-  `deployedFrom`.
 
 - `ownedBy` targets only a Team.
 - A `readsSecretsFrom` carries no secret value, and no key carries one.
