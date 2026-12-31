@@ -269,7 +269,7 @@ Terms: `key`, `name`, `alternateName`, `componentPath`, `placedUnder`, `deployed
 
 ### Where is the state of this Component kept, and has it been read?
 
-Terms: Component, `appliedFrom`, State, `recordAddress`, `recordedIn`, Record, `recordLocation`,
+Terms: Component, `appliedFrom`, State, `recordAddress`, `recordedIn`,
 Deployed Resource, `trackedBy`, `declaredAs`; `partOf`, `requires`, `updates`, `provisionedFor`.
 
 - **Start with.** Component or Declared Resource: a root, a module, or a block of code in one. A
@@ -283,15 +283,15 @@ Deployed Resource, `trackedBy`, `declaredAs`; `partOf`, `requires`, `updates`, `
   5. Deployed Resource `provisionedFor` Application, Environment, Core Infrastructure, Deployed
      Instance
 - **Estate returns.** Each State the Component was applied as; where its record is kept: its
-  `recordAddress`, the bucket or service it is `recordedIn`, and the location in it as written, each
-  cited to the lines that set it; whether a scan read the record, and as of when; and the Deployed
-  Resources it lists, with what each is for, which is how the State of prod is told from the State
-  of dev. A stack the provider holds has no `recordedIn`, and the answer says the provider keeps it,
-  in the account and region its address names. Any other State with none is reported as kept
-  somewhere the estate does not hold. For infrastructure code with no State, the answer is that no
-  State was found, and where it is kept is a question to ask. A module is never applied by
-  itself, so for a module the answer is the States of the roots that
-  `requires` it, directly or through others, never that no State was found.
+  `recordAddress`, and the bucket or service it is `recordedIn`, each cited to the lines that set
+  it; whether a scan read the record, and as of when; and the Deployed Resources it lists, with what
+  each is for, which is how the State of prod is told from the State of dev. A stack the provider
+  holds has no `recordedIn`, and the answer says the provider keeps it, in the account and region
+  its address names. Any other State with none is reported as kept somewhere the estate does not
+  hold. For infrastructure code with no State, the answer is that no State was found, and where it
+  is kept is a question to ask. A module is never applied by itself, so for a module the answer is
+  the States of the roots that `requires` it, directly or through others, never that no State was
+  found.
 - **Last mile.** Nothing more to learn where it is kept. To see what is in it, read the record at
   that location, with a credential that can reach it.
 - **Same for everyone.** The location is read from cited files and never guessed. Until the record
@@ -300,7 +300,7 @@ Deployed Resource, `trackedBy`, `declaredAs`; `partOf`, `requires`, `updates`, `
 
 ### Which States are kept in this bucket or service?
 
-Terms: State, `recordedIn`, `recordLocation`, `appliedFrom`, Component, `implementedIn`,
+Terms: State, `recordedIn`, `recordAddress`, `appliedFrom`, Component, `implementedIn`,
 `trackedBy`, `provisionedFor`, `ownedBy`; `deployedInto`, `placedUnder`.
 
 - **Start with.** Deployed Resource or External System: the place that keeps state: a bucket of
@@ -313,8 +313,8 @@ Terms: State, `recordedIn`, `recordLocation`, `appliedFrom`, Component, `impleme
   4. Deployed Instance `deployedInto` Environment, Core Infrastructure; Environment `placedUnder`
      Application; Repository `ownedBy` Team
   5. Application `ownedBy` Team; Core Infrastructure `ownedBy` Team
-- **Estate returns.** Every State `recordedIn` it, each with the location of its record there, such
-  as a state file's path; the Component it was `appliedFrom`, where one is known, with its
+- **Estate returns.** Every State `recordedIn` it, each with its `recordAddress`, which gives a
+  state file's path in it; the Component it was `appliedFrom`, where one is known, with its
   Repository and the Team that maintains it; and what the resources it lists are for, which may be
   several things, with each one's owner, or that its contents have not been read. Listed apart,
   because any of them could be kept there too: the States whose place is not known, and the
@@ -895,8 +895,8 @@ Terms: Environment, `provisionedFor`, `runsOn`, `within`, Cloud Account, `access
 
 ### If this state bucket is exposed, which States' records does it expose?
 
-Terms: State, `recordedIn`, `provisionedFor`, `trackedBy`, Declared Resource, `declaredAs`,
-`readsSecretsFrom`.
+Terms: State, `recordedIn`, `recordAddress`, `provisionedFor`, `trackedBy`, Declared Resource,
+`declaredAs`, `readsSecretsFrom`.
 
 - **Start with.** Deployed Resource or External System: the exposed place: a bucket, or a hosted
   state service.
@@ -906,7 +906,7 @@ Terms: State, `recordedIn`, `provisionedFor`, `trackedBy`, Declared Resource, `d
   3. Deployed Instance `readsSecretsFrom` Deployed Resource; Pipeline `readsSecretsFrom` Deployed
      Resource; Deployed Resource `provisionedFor` Application, Environment, Core Infrastructure,
      Deployed Instance
-- **Estate returns.** Every State `recordedIn` the holder, with its location there; and, for each,
+- **Estate returns.** Every State `recordedIn` the holder, with its `recordAddress`; and, for each,
   the resources it lists and what each is for, including those a secret is read from
   (`readsSecretsFrom`), whose values its record may hold.
 - **Last mile.** Read the holder's access policy for who can read it.

@@ -411,7 +411,7 @@ asserted too; the annotation syntax does this, and section 7 requires it of ever
 | `partOf` | Declared Resource | Component | |
 | `requires` | Component | Component | |
 | `appliedFrom` | State | Component | |
-| `recordedIn` | State | Deployed Resource, External System | record location |
+| `recordedIn` | State | Deployed Resource, External System | |
 | `trackedBy` | Deployed Resource | State | |
 | `declaredAs` | Deployed Resource, Identity | Declared Resource | |
 | `deployedInto` | Deployed Instance | Scope | |
@@ -525,12 +525,13 @@ export, has none.
 `recordedIn` runs from a State to what holds its record now: the bucket or other resource a state
 file is kept in, or an External System, for a hosted service that keeps it. A stack the provider
 holds has none: its `recordAddress` names the account and region it is in, and an answer says the
-provider keeps it. It is how the States kept in a resource are found. Its Record carries
-`recordLocation`, the place in that holder as the tool's configuration writes it, exactly as written
-and never normalized. A location assembled from several files cites each. A part no cited file sets
-is not filled in: the State waits, as any value computed from unread variables does, until it is
-read or confirmed. Where the holder is not in the estate, or is known only from its declaration, the
-State has no `recordedIn`, still has its `recordAddress`, and the holder is reported as not read.
+provider keeps it. It is how the States kept in a resource are found. It carries nothing: where in
+the holder the record is, such as a state file's path in its bucket, is in the State's
+`recordAddress`, exactly as the tool writes it and never normalized. An address assembled from
+several files cites each. A part no cited file sets is not filled in: the State waits, as any value
+computed from unread variables does, until it is read or confirmed. Where the holder is not in the
+estate, or is known only from its declaration, the State has no `recordedIn`, still has its
+`recordAddress`, and the holder is reported as not read.
 
 A record kept only on whatever machine applies a Component is not a State, and is in no estate
 graph: no other reader can read it, and two machines applying the Component keep two records that
@@ -1253,7 +1254,7 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
 - No Declared Resource is `observedBy` anything, and nothing is `observedBy` one.
 - Only a Declared or Deployed Resource carries `managedBackup`, at most one boolean value.
 - A State has at most one `recordedIn` with no `prov:invalidatedAtTime`.
-- A `recordedIn` has a Record, and the Record carries exactly one `recordLocation`.
+
 
 - Only a Deployed Resource or an Identity is `declaredAs` anything, and what it is `declaredAs` is a
   Declared Resource. An Identity has at most one with no `prov:invalidatedAtTime`.
@@ -1579,10 +1580,12 @@ infrastructure is for; a State answers what one application of a Component made.
 Infrastructure for every root, which splits a platform into many pieces; and the record's location
 on each resource, which repeats one location and lets them disagree.
 
-**A record's location is carried as the tool writes it.** Each tool, and each place a tool can keep
-its record, has its own form of location. Naming those forms would make the vocabulary a catalog of
-tools and storage products. The estate holds the connection, the State to its record's holder, and
-the location as written, which the reader, who knows the tool, reads.
+**A record's address is carried as the tool writes it, once.** Each tool, and each place a tool can
+keep its record, has its own form of location. Naming those forms would make the vocabulary a
+catalog of tools and storage products. The estate holds the connection, the State to its record's
+holder, and the address as written, which the reader, who knows the tool, reads. Rejected: the place
+within the holder on `recordedIn` as well, which repeats part of the address and could disagree with
+it.
 
 **A record kept where it was applied is not in the estate.** Recording the machine would identify a
 workstation and, through it, a person. A State is keyed by an address every reader agrees on, and

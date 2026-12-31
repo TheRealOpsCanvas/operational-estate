@@ -226,7 +226,7 @@ estate:Identifier
 
 [] a owl:AllDisjointClasses ;
     owl:members ( estate:Trigger estate:Deployment estate:Update estate:Build estate:Delivery estate:SecretRead estate:Observation estate:Listing estate:Access estate:Pull
-                  estate:Record estate:Assumption estate:Copy estate:Restore
+                  estate:Assumption estate:Copy estate:Restore
                   estate:DeclaredVersion ) .
 
 #################################################################
@@ -435,7 +435,7 @@ estate:recordedIn
     rdfs:domain estate:State ;
     rdfs:range [ a owl:Class ; owl:unionOf ( estate:DeployedResource estate:ExternalSystem ) ] ;
     owl:inverseOf estate:holdsRecordOf ;
-    skos:definition "This State's record is kept here now: in this bucket, or in this hosted service."@en ;
+    skos:definition "This State's record is kept here now: in this bucket, or in this hosted service. Where in it is in the State's recordAddress."@en ;
     skos:scopeNote "Never a Declared Resource, which is a block of code. A State has at most one current recordedIn. A stack the provider holds has none, and its recordAddress names the account and region it is in. One whose holder is not in the estate, or is known only from its declaration, has none and keeps its address, and the holder is reported as not read."@en ;
     estate:maturity "draft" .
 
@@ -443,25 +443,6 @@ estate:holdsRecordOf
     a owl:ObjectProperty ;
     rdfs:label "holds record of"@en ;
     skos:definition "The inverse of recordedIn."@en ;
-    estate:maturity "draft" .
-
-estate:Record
-    a owl:Class ;
-    rdfs:subClassOf estate:Detail ;
-    rdfs:label "Record"@en ;
-    estate:detailOf estate:recordedIn ;
-    skos:definition "The details of a recordedIn: where in its holder the State's record is, as the tool's configuration writes it."@en ;
-    skos:scopeNote "Never normalized across tools."@en ;
-    estate:keyRule "The relation it reifies."@en ;
-    estate:maturity "draft" .
-
-estate:recordLocation
-    a owl:DatatypeProperty, owl:FunctionalProperty ;
-    rdfs:label "record location"@en ;
-    rdfs:domain estate:Record ;
-    rdfs:range xsd:string ;
-    skos:definition "The place in a record's holder where a State's record is, exactly as the tool's configuration writes it, such as a state file's path or a workspace's name, with each file it is assembled from cited."@en ;
-    skos:scopeNote "The place within the holder; the whole address is the State's recordAddress."@en ;
     estate:maturity "draft" .
 
 estate:declaredAs
@@ -1057,7 +1038,7 @@ estate:recordAddress
     rdfs:domain estate:State ;
     rdfs:range xsd:string ;
     skos:definition "The address of a State's record, one string written the way its tool identifies that record, which is part of the State's key."@en ;
-    skos:scopeNote "Not the place within the holder, which is the Record's recordLocation."@en ;
+    skos:scopeNote "The whole address, with the place within what holds the record, such as a state file's path in its bucket. What holds it is the State's recordedIn."@en ;
     estate:maturity "draft" .
 
 estate:definitionPath
