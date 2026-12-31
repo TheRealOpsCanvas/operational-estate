@@ -410,9 +410,18 @@ shape:StateShape
         sh:class estate:Component ;
     ] .
 
+shape:DeclaredInShape
+    a sh:NodeShape ;
+    rdfs:comment "Only a Pipeline or a Core Infrastructure is declaredIn a Repository."@en ;
+    sh:targetSubjectsOf estate:declaredIn ;
+    sh:or (
+        [ sh:class estate:Pipeline ]
+        [ sh:class estate:CoreInfrastructure ]
+    ) .
+
 shape:DeclaredResourceComponentShape
     a sh:NodeShape ;
-    rdfs:comment "A Declared Resource is partOf exactly one Component, whose sourceKind it carries and whose Repository it is declaredIn."@en ;
+    rdfs:comment "A Declared Resource is partOf exactly one Component, whose sourceKind it carries."@en ;
     sh:targetClass estate:DeclaredResource ;
     sh:property [
         sh:path estate:partOf ;
@@ -422,14 +431,13 @@ shape:DeclaredResourceComponentShape
     ] ;
     sh:sparql [
         a sh:SPARQLConstraint ;
-        sh:message "Has a source kind or a Repository its Component does not." ;
+        sh:message "Has a source kind its Component does not." ;
         sh:prefixes <https://w3id.org/operational-estate/shapes> ;
         sh:select """
             SELECT $this WHERE {
-                $this estate:partOf ?component .
-                { $this estate:sourceKind ?kind . ?component estate:sourceKind ?other . FILTER (?kind != ?other) }
-                UNION
-                { $this estate:declaredIn ?repository . ?component estate:implementedIn ?holder . FILTER (?repository != ?holder) }
+                $this estate:partOf ?component ; estate:sourceKind ?kind .
+                ?component estate:sourceKind ?other .
+                FILTER (?kind != ?other)
             }""" ;
     ] .
 

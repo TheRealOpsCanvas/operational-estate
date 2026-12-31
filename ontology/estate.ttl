@@ -240,7 +240,7 @@ estate:implementedIn
     rdfs:range estate:Repository ;
     owl:inverseOf estate:implements ;
     skos:definition "This Component's code is in this Repository. A Component has exactly one, which is part of its key."@en ;
-    skos:scopeNote "Not declaredIn, the Repository whose files declare a Pipeline, a Core Infrastructure, or a Declared Resource. Never from an Application, which groups Components and has no code of its own."@en ;
+    skos:scopeNote "Not declaredIn, the Repository whose files declare a Pipeline or a Core Infrastructure. Never from an Application, which groups Components and has no code of its own."@en ;
     estate:maturity "draft" .
 
 estate:implements
@@ -252,11 +252,11 @@ estate:implements
 estate:declaredIn
     a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:label "declared in"@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:Pipeline estate:CoreInfrastructure estate:DeclaredResource ) ] ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( estate:Pipeline estate:CoreInfrastructure ) ] ;
     rdfs:range estate:Repository ;
     owl:inverseOf estate:declares ;
-    skos:definition "This Pipeline, Core Infrastructure, or Declared Resource is written in this Repository's files. The Repository is part of its key."@en ;
-    skos:scopeNote "Containment in the key, not a relation resolved later."@en ;
+    skos:definition "This Pipeline or Core Infrastructure is declared in this Repository's files. The Repository is part of its key."@en ;
+    skos:scopeNote "Containment in the key, not a relation resolved later. Never from a Declared Resource, which is partOf a Component, whose Repository is its own."@en ;
     estate:maturity "draft" .
 
 estate:declares
@@ -289,7 +289,7 @@ estate:configuredIn
     rdfs:range estate:Repository ;
     owl:inverseOf estate:holdsConfigurationOf ;
     skos:definition "This Deployed Instance's settings are written in this Repository, such as the values file its chart is deployed with or the manifest a deployment controller picks up. It may have several. Where a file there states the version to deploy, the relation carries the file, the field, the commit, and the value, one detail for each file."@en ;
-    skos:scopeNote "Not what deployed the Instance, which is deploys, nor where its code is, which is the Repository its Component is implementedIn. Not declaredIn, which is where a block of code is written. Never from an Environment: the Repositories behind it are those of what is in it and for it."@en ;
+    skos:scopeNote "Not what deployed the Instance, which is deploys, nor where its code is, which is the Repository its Component is implementedIn. Never from an Environment: the Repositories behind it are those of what is in it and for it."@en ;
     estate:maturity "draft" .
 
 estate:holdsConfigurationOf
@@ -331,7 +331,7 @@ estate:declaredFor
     rdfs:range [ a owl:Class ; owl:unionOf ( estate:Environment estate:CoreInfrastructure estate:Application ) ] ;
     owl:inverseOf estate:hasDeclared ;
     skos:definition "This block of code is for this Environment, Core Infrastructure, or Application. It may have several, one for each Environment the block is applied for."@en ;
-    skos:scopeNote "Not declaredIn, the Repository the code is written in, which does not say whom it is for. Not provisionedFor, which is what a real thing is for. Never a Deployed Instance, because each place the block is applied has an Instance of its own. Absent where it is not known, which is a gap and not an error."@en ;
+    skos:scopeNote "Not where the code is, which is its partOf. Not provisionedFor, which is what a real thing is for. Never a Deployed Instance, because each place the block is applied has an Instance of its own. Absent where it is not known, which is a gap and not an error."@en ;
     estate:maturity "draft" .
 
 estate:hasDeclared
@@ -388,7 +388,7 @@ estate:partOf
     rdfs:range estate:Component ;
     owl:inverseOf estate:hasPart ;
     skos:definition "This Declared Resource, a block of code, belongs to this Component, the root or module whose path holds it."@en ;
-    skos:scopeNote "Not declaredIn, the Repository whose files hold the block."@en ;
+    skos:scopeNote "The Repository a block is in is the one its Component is implementedIn."@en ;
     estate:maturity "draft" .
 
 estate:hasPart
@@ -471,7 +471,7 @@ estate:declaredAs
     rdfs:range estate:DeclaredResource ;
     owl:inverseOf estate:deployedAs ;
     skos:definition "This Deployed Resource or Identity was made from this Declared Resource: this is the code that made it. For a resource it is as whatever reported the resource says; for an Identity, the two are joined where the block gives the Identity's provider identifier."@en ;
-    skos:scopeNote "Not declaredIn, the Repository whose files hold a declaration. Not a claim that the resource is running now. Each has at most one current declaredAs, and an Identity with none is normal. Not part of an Identity's key, and not who uses or assumes it: that is runsAs, accessedAs, trusts, and assumes. The one relation from what is real to code. A walk crosses declaredAs up from a deployed thing or down from its declaration, never both, because one declaration makes things for several targets."@en ;
+    skos:scopeNote "Not a claim that the resource is running now. Each has at most one current declaredAs, and an Identity with none is normal. Not part of an Identity's key, and not who uses or assumes it: that is runsAs, accessedAs, trusts, and assumes. The one relation from what is real to code. A walk crosses declaredAs up from a deployed thing or down from its declaration, never both, because one declaration makes things for several targets."@en ;
     estate:maturity "draft" .
 
 estate:deployedAs

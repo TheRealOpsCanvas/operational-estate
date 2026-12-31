@@ -463,13 +463,13 @@ system (tool).
 ### Which recent deployments changed both infrastructure and application behavior?
 
 Terms: `deploys` and `applies` with their variables; `configuredIn` and its Declared Version;
-Declared Resource address; `appliedFrom`, `partOf`, `declaredIn`; git diff (tool).
+Declared Resource address; `appliedFrom`, `partOf`, `implementedIn`; git diff (tool).
 
 - **Start with.** Pipeline: every one that deploys or applies anything.
 - **Walk.**
   1. Pipeline `deploys` Deployed Instance; Pipeline `applies` State, Component
   2. Deployed Instance `configuredIn` Repository; State `appliedFrom` Component
-  3. Declared Resource `partOf` Component; Declared Resource `declaredIn` Repository
+  3. Declared Resource `partOf` Component; Component `implementedIn` Repository
 - **Estate returns.** The `deploys` and `applies` edges, the variables each job sets, such as one
   selecting infrastructure or configuration, and the paths that declare each version; every Declared
   Resource's address in the same Repository.
@@ -956,23 +956,23 @@ Terms: Pipeline, Identity, `runsAs`, `within`, Cloud Account; policy reads (tool
 
 ### Where is this identity declared, and what applies its declaration?
 
-Terms: Identity, `declaredAs`, Declared Resource, `declaredIn`, `partOf`, Component,
+Terms: Identity, `declaredAs`, Declared Resource, `partOf`, Component, `implementedIn`,
 `appliedFrom`, State, `declaredFor`, `applies`; Deployed Instance, `instantiatedFrom`, `deploys`.
 
 - **Start with.** Identity: the one asked about.
 - **Walk.**
   1. Identity `declaredAs` Declared Resource
-  2. Declared Resource `declaredIn` Repository; Declared Resource `partOf` Component
-  3. State `appliedFrom` Component; Pipeline `applies` Component; Deployed Instance
-     `instantiatedFrom` Component
+  2. Declared Resource `partOf` Component
+  3. Component `implementedIn` Repository; State `appliedFrom` Component; Pipeline `applies`
+     Component; Deployed Instance `instantiatedFrom` Component
   4. Declared Resource `declaredFor` Application, Environment, Core Infrastructure; Pipeline
      `applies` State; Deployed Instance `deploys` Deployed Instance
 - **Estate returns.** The Declared Resource the Identity is `declaredAs`, with the line that
-  declares it, pinned to a commit; the Repository that resource is `declaredIn` and the Component it
-  is `partOf`; what the declaration is `declaredFor`; and what `applies` each State, with its job,
-  or, for a service account in a chart or manifests, `applies` the Component, or the deployment
-  controller that `deploys` the Instance `instantiatedFrom` it. For an Identity with no
-  `declaredAs`, no declaration, and the answer says so.
+  declares it, pinned to a commit; the Component that resource is `partOf` and the Repository that
+  Component is `implementedIn`; what the declaration is `declaredFor`; and what `applies` each
+  State, with its job, or, for a service account in a chart or manifests, `applies` the Component,
+  or the deployment controller that `deploys` the Instance `instantiatedFrom` it. For an Identity
+  with no `declaredAs`, no declaration, and the answer says so.
 - **Last mile.** Nothing more to learn where it is declared and what applies it. How it is
   configured is one read of the cited declaration.
 - **Same for everyone.** The declaration is joined by the provider's identifier, never by a matching
@@ -1297,17 +1297,18 @@ walk; `runsOn`, `within`; route reads (tool).
 
 ### Which declaration declares this resource, and which pipeline applies it?
 
-Terms: `declaredAs`, `declaredIn`, `partOf`, `madeBy`, `provisionedFor`, `declaredFor`, `applies`,
-`instantiatedFrom`, `deploys`.
+Terms: `declaredAs`, `partOf`, `implementedIn`, `madeBy`, `provisionedFor`, `declaredFor`,
+`applies`, `instantiatedFrom`, `deploys`.
 
 - **Start with.** Deployed Resource: the one asked about, such as a network, a connector, or a load
   balancer.
 - **Walk.**
   1. Deployed Resource `declaredAs` Declared Resource; Deployed Resource `madeBy` State
-  2. Declared Resource `declaredIn` Repository; Declared Resource `partOf` Component
-  3. Deployed Resource `provisionedFor` Application, Environment, Core Infrastructure, Deployed
-     Instance; Declared Resource `declaredFor` Application, Environment, Core Infrastructure;
-     Pipeline `applies` State, Component; Deployed Instance `instantiatedFrom` Component
+  2. Declared Resource `partOf` Component
+  3. Component `implementedIn` Repository; Deployed Resource `provisionedFor` Application,
+     Environment, Core Infrastructure, Deployed Instance; Declared Resource `declaredFor`
+     Application, Environment, Core Infrastructure; Pipeline `applies` State, Component; Deployed
+     Instance `instantiatedFrom` Component
   4. Deployed Instance `deploys` Deployed Instance
 - **Estate returns.** The Declared Resource it is, or is `declaredAs`, with its Repository, address,
   and Component; the State it is `madeBy`, where one lists it; what it is for; and the Pipeline and

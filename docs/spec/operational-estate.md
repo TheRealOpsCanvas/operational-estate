@@ -407,7 +407,7 @@ asserted too; the annotation syntax does this, and section 7 requires it of ever
 
 | Relation | From | To | Carries |
 |---|---|---|---|
-| `declaredIn` | Pipeline, Core Infrastructure, Declared Resource | Repository | |
+| `declaredIn` | Pipeline, Core Infrastructure | Repository | |
 | `partOf` | Declared Resource | Component | |
 | `requires` | Component | Component | |
 | `appliedFrom` | State | Component | |
@@ -445,9 +445,10 @@ asserted too; the annotation syntax does this, and section 7 requires it of ever
 ### Containment
 
 `declaredIn` and `deployedInto` are containment: the parent is part of the child's key, so each has
-exactly one. `declaredIn` is the Repository whose files declare a Pipeline, a Core Infrastructure,
-or a Declared Resource. `deployedInto` is the one Scope a Deployed Instance is deployed into: an
-Environment, or the Core Infrastructure that installs it.
+exactly one. `declaredIn` is the Repository whose files declare a Pipeline or a Core Infrastructure.
+A Declared Resource has none: it is `partOf` a Component, and its Repository is the one that
+Component is `implementedIn`. `deployedInto` is the one Scope a Deployed Instance is deployed into:
+an Environment, or the Core Infrastructure that installs it.
 
 `implementedIn` is the Repository that holds a Component's code. A Component has exactly one, which
 is part of its key. `partOf` runs from a Declared Resource to the one Component whose path holds its
@@ -477,15 +478,14 @@ gives the identifier and the declaration together. It is not `declaredIn`: an Id
 its provider's identifier, so no Repository is part of its key, and an Identity that comes to be
 declared in another Repository is the same Identity, its earlier `declaredAs` invalidated and never
 rewritten, `declaredAs` another Declared Resource. The Repository that declares it and what it is
-for are the Declared Resource's, its `declaredIn` and its `declaredFor`.
+for are the Declared Resource's: its Component's Repository, and its `declaredFor`.
 
 ### Declaration and deployment
 
 `declaredAs` runs from a real thing, a Deployed Resource or an Identity, to the Declared Resource
 whose declaration produced it: this is the code that made it. For a Deployed Resource it is as
 whatever reported the resource says; for an Identity, by its provider's identifier (see *Identity
-declarations*). It is not `declaredIn`, the Repository whose files hold a declaration. Each has at
-most one current `declaredAs`.
+declarations*). Each has at most one current `declaredAs`.
 
 **What is real is never joined to a block of code, except to the block it was made from.** An
 Instance connects to a database, not to the code that declares one, and a Pipeline pushes to a
@@ -546,9 +546,8 @@ whatever can read its holder can read every State `recordedIn` it.
 
 Two relations say what a thing is for. `provisionedFor` runs from a Deployed Resource, which is
 real, and `declaredFor` from a Declared Resource, which is code: nothing is provisioned by being
-written. Neither is `declaredIn`, which is the Repository the code is written in and says nothing of
-whom it is for. Each ends at the first of these that fits, so that two readers with the same
-evidence name the same one:
+written. Neither says where the code is, which its `partOf` does. Each ends at the first of these
+that fits, so that two readers with the same evidence name the same one:
 
 1. A **Deployed Instance**, for `provisionedFor` only, where it is applied as part of deploying that
    Instance alone, or serves that Instance alone, such as its queue or its load balancer.
@@ -725,7 +724,7 @@ deploys.
 Repository, as the policy names it, another Identity, or a federation provider, such as a cluster's
 OIDC provider that workloads assume roles through. A policy that names a Repository trusts every
 Pipeline in it, now or later, so it ends at the Repository and never at the Pipelines recorded there
-today. It is not where the principal is declared, which is `declaredIn`: most roles trust no
+today. It is not where the principal is declared, which is its `declaredAs`: most roles trust no
 Repository.
 
 It starts at an Identity, never at the block that declares one, so a dev role and a prod role one
@@ -789,8 +788,7 @@ role:
     {| estate:credentialName "prod-admin" |} .
 :role-shop-prod-admin estate:within :identity-host ;
     estate:declaredAs :platform.role.shop_prod_admin .
-:platform.role.shop_prod_admin estate:declaredIn :platform ;
-    estate:partOf :platform.identity .
+:platform.role.shop_prod_admin estate:partOf :platform.identity .
 :platform.identity estate:implementedIn :platform .
 :workstation.prod-admin estate:assumes :role-shop-prod-admin ;
     estate:actsOn :shop-prod-account .
@@ -1218,8 +1216,8 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
   `cdk`, or `pulumi` of an `appliedFrom`.
 - A State's `sourceKind` is `terraform`, `cloudformation`, or `pulumi`, and no Declared Resource's
   is `code`.
-- A Declared Resource is `partOf` exactly one Component, whose `sourceKind` it carries and whose
-  Repository it is `declaredIn`.
+- A Declared Resource is `partOf` exactly one Component, whose `sourceKind` it carries. Only a
+  Pipeline or a Core Infrastructure is `declaredIn` a Repository.
 - A Component has exactly one `componentPath`, and a State exactly one `recordAddress`: each is part
   of its key.
 - A State is `appliedFrom` at most one Component; one with none is not an error.
@@ -1234,9 +1232,9 @@ SPARQL 1.2 queries, until SHACL 1.2 is published:
   Infrastructure.
 - A Deployed Instance has exactly one `deployTarget` and at most one `runsOn` with no
   `prov:invalidatedAtTime`.
-- Nothing but a `declaredAs` runs from what is real to a Declared Resource, and
-  no relation joins one Declared Resource to another. Beside its Repository, its Component, and what
-  it is `declaredFor`, a Declared Resource is joined to nothing, and is `within` nothing.
+- Nothing but a `declaredAs` runs from what is real to a Declared Resource, and no relation joins
+  one Declared Resource to another. Beside its Component and what it is `declaredFor`, a Declared
+  Resource is joined to nothing, and is `within` nothing.
 - Only a Pipeline `applies` anything.
 - `connectsTo` runs only from a Deployed Instance, and `attachedTo` only from a Deployed Resource.
 - `runsOn` ends only at a Deployed Resource or an External System, and at an External System only
@@ -1635,6 +1633,11 @@ left out until its end is known keeps every relation in the estate true, and wha
 asked for or found. Rejected: ending at the block until the resource is reported, which fills the
 graph with relations a reader has to qualify; and the address a configuration names, carried on the
 Instance until it is matched, which adds a term to hold what is one read of the cited file.
+
+**A block's Repository is its Component's.** Every block is in one Component and every Component in
+one Repository. Rejected: a relation of its own from the block to the Repository, which repeats the
+two and could disagree with them; and that relation instead of `partOf`, which loses which folder of
+a Repository the block is in, and with it what applies it and who maintains it.
 
 **A block's references to other blocks are not relations.** Each is in the file the block is cited
 in, which a reader opens, and what it leads to is held between the real things. Rejected: a relation
